@@ -1,4 +1,0 @@
-#!/bin/bash
-MODEL="s7ev"
-TAG_NAME="SAMPLE_BSW_0.9.0"
-F195={11,22,33}

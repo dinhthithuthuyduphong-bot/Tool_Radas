@@ -10,6 +10,7 @@ export function createMockGithub({ repoDir, queueMs = 2000, runMs = 8000 }) {
 
   return createMockServer(({ req, res, url, origin, body }) => {
     const match = url.pathname.match(/^(\/repos)?(\/[^/]+\/[^/]+)(\/.*)$/);
+    if (url.pathname.startsWith('/azure-blob/')) return page(res, 'File output giả lập');
     if (!match) return false;
     const [, isApi, repo, path] = match;
     if (!isApi) return page(res, `Trang GitHub giả lập\n${repo}${path}`);
@@ -50,7 +51,7 @@ export function createMockGithub({ repoDir, queueMs = 2000, runMs = 8000 }) {
         workflow_runs: list.slice(0, Number(url.searchParams.get('per_page')) || 30).map((r) => {
           const status = stateOf(r.startedAt, { queueMs, runMs });
           return {
-            id: r.id, run_number: r.number, head_branch: r.branch, head_sha: r.sha, status,
+            id: r.id, run_attempt: 1, run_number: r.number, head_branch: r.branch, head_sha: r.sha, status,
             conclusion: status === 'completed' ? (succeeds(r) ? 'success' : 'failure') : null,
             html_url: `${origin}${repo}/actions/runs/${r.id}`,
             created_at: new Date(r.startedAt).toISOString(),
@@ -58,15 +59,21 @@ export function createMockGithub({ repoDir, queueMs = 2000, runMs = 8000 }) {
         }),
       });
     }
-    if ((m = path.match(/^\/actions\/runs\/(\d+)\/artifacts$/))) {
+    // Mỗi lần chạy có đúng một job, dùng chung id.
+    if ((m = path.match(/^\/actions\/runs\/(\d+)\/jobs$/))) {
+      return json(res, { total_count: 1, jobs: [{ id: Number(m[1]), name: 'build', conclusion: 'success' }] });
+    }
+    if ((m = path.match(/^\/actions\/jobs\/(\d+)\/logs$/))) {
       const run = runs.find((r) => r.id === Number(m[1]));
       if (!run) return false;
-      const name = `ota-package-${run.workflow === 'byd.yaml' ? 'KmsOn' : 'KmsOff'}`;
-      return json(res, {
-        artifacts: [{ id: run.id, name, expired: false, archive_download_url: `${origin}/repos${repo}/actions/artifacts/${run.id}/zip` }],
-      });
+      const target = run.workflow === 'byd.yaml' ? 'KmsOn' : 'KmsOff';
+      const time = new Date(run.startedAt).toISOString();
+      return page(res, [
+        '##[group]Run echo "Output: $BLOB_URL/$FILE"',
+        `Uploading ota_package_${target}.zip`,
+        `Output: ${origin}/azure-blob/ota/${run.sha.slice(0, 10)}/ota_package_${target}.zip?sig=mock`,
+      ].map((line) => `${time} ${line}`).join('\n'));
     }
-    if (/^\/actions\/artifacts\/\d+\/zip$/.test(path)) return page(res, 'File output giả lập');
     return false;
   });
 }

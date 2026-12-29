@@ -2,6 +2,7 @@ import { callApi } from '../../server/call-api.js';
 import { HttpError } from '../../server/errors.js';
 import { createGithub, listTargetRuns } from '../../server/github.js';
 import { createJira } from '../../server/jira.js';
+import { findOutputLinks } from './output-links.js';
 import { findTicketBranches, getTicketBranch } from '../../server/ticket-branches.js';
 
 export default function create({ config, env }) {
@@ -13,12 +14,21 @@ export default function create({ config, env }) {
   // "folder/job" -> /job/folder/job/job
   const jobUrl = baseUrl + path.split('/').map((p) => `/job/${encodeURIComponent(p)}`).join('');
 
+  // Trang web hỏi lại liên tục, nên nhớ link đã tìm được thay vì tải lại log.
+  const linkCache = new Map();
+  const getLinks = async (run) => {
+    const key = `${run.id}/${run.attempt}`;
+    if (linkCache.has(key)) return linkCache.get(key);
+    const links = findOutputLinks(await github.getLogs(run.id), config.outputLinkPattern);
+    if (links.length) linkCache.set(key, links);
+    return links;
+  };
+
   // Output của lần chạy mới nhất, chỉ tính lần chạy trên đúng commit hiện tại của branch.
   const findOutputs = async (ticket, branchName) => {
     const { name, sha } = await getTicketBranch(services, ticket, branchName);
     const [run] = await listTargetRuns(github, config.targets, { branch: name, head_sha: sha });
-    const artifacts = run?.status === 'success' ? await github.listArtifacts(run.id) : [];
-    return { run: run ?? null, outputs: artifacts.map((a) => ({ name: a.name, url: a.archive_download_url })) };
+    return { run: run ?? null, outputs: run?.status === 'success' ? await getLinks(run) : [] };
   };
 
   return {

@@ -7,7 +7,6 @@ const createTickets = (webUrl) => [
     id: '10101', key: 'TNR-101', summary: 'SW Integration s6hc 1.0.0', status: 'Open', priority: 'High', assignee: 'An',
     description: `Yêu cầu integration cho s6hc.
 
-Target: KmsOn
 Base branch: ${BASE_BRANCH}
 Release branch: int/TNR-101
 Tag name: SAMPLE_BSW_1.0.0
@@ -19,7 +18,6 @@ Revert: ${webUrl}/pull/10`,
     id: '10102', key: 'TNR-102', summary: 'SW Integration có conflict khi cherry-pick', status: 'Open', priority: 'High', assignee: 'Bình',
     description: `Ticket mẫu để thử xử lý conflict: PR 14 sửa cùng dòng với base branch.
 
-Target: KmsOff
 Base branch: ${BASE_BRANCH}
 Release branch: int/TNR-102
 Tag name: SAMPLE_BSW_1.0.1
@@ -30,10 +28,19 @@ Cherry-pick: ${webUrl}/pull/14`,
     id: '10103', key: 'TNR-103', summary: 'SW Integration chỉ đổi tag', status: 'In Progress', priority: 'Medium', assignee: null,
     description: `Không có cherry-pick, revert hay F195.
 
-Target: KmsOff
 Base branch: main
 Release branch: int/TNR-103
 Tag name: SAMPLE_BSW_1.1.0`,
+  },
+  {
+    id: '10104', key: 'TNR-104', summary: 'SW Integration, ticket viết tự do', status: 'Open', priority: 'Medium', assignee: 'Chi',
+    description: `Hi team, nhờ mọi người làm bản mới cho s7ev.
+
+* Tag name là *SAMPLE_BSW_1.2.0*, base branch = {{${BASE_BRANCH}}}
+* F195 của s7ev đổi thành 77 88 99
+* Nhờ cherry pick [PR diagnostic|${webUrl}/pull/12] và ${webUrl}/pull/15, sau đó revert giúp ${webUrl}/pull/10.
+
+Tham khảo thêm ${webUrl}/pull/14 (không cần lấy).`,
   },
 ];
 

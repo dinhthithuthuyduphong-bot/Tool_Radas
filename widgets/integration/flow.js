@@ -10,9 +10,9 @@ export async function runIntegration({ input, config, github, log, pause }) {
   const workspaces = resolve(config.dataDir, 'workspaces');
   const dir = join(workspaces, repo.name);
   const git = createGit(dir, log);
-  const { ticket, target, baseBranch, releaseBranch, tag } = input;
+  const { ticket, baseBranch, releaseBranch, tag } = input;
 
-  log('step', `Chuẩn bị ${ticket}, target ${target}`);
+  log('step', `Chuẩn bị ${ticket}`);
   const cloneUrl = /:/.test(repo.cloneUrl) ? repo.cloneUrl : resolve(repo.cloneUrl);
   if (existsSync(dir)) {
     await git.run('remote', 'set-url', 'origin', cloneUrl);
@@ -49,7 +49,7 @@ export async function runIntegration({ input, config, github, log, pause }) {
 
   log('step', 'Sửa tag name, F195 và bsw_path');
   const tracked = (await git.read('ls-files', '-z')).join('\n').split('\0').filter(Boolean);
-  const changed = applyEdits(dir, tracked, input, options);
+  const changed = applyEdits(dir, tracked, input, options, (text) => log('warning', text));
   await git.run('diff', '-U0', '--', ...changed);
 
   log('step', 'Commit, tạo tag và push');

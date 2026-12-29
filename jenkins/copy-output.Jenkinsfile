@@ -14,14 +14,12 @@ pipeline {
       }
     }
     // Nháy đơn: để shell đọc biến môi trường, tránh chèn lệnh qua tham số.
+    // Nếu Azure Blob không cho tải trực tiếp thì thay curl bằng az storage blob download.
     stage('Download') {
-      steps {
-        withCredentials([string(credentialsId: 'github-token', variable: 'GITHUB_TOKEN')]) {
-          sh 'curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -o output.zip "$SOURCE_URL"'
-        }
-      }
+      steps { sh 'mkdir -p out && url="${SOURCE_URL%%[?]*}" && curl -fsSL -o "out/${url##*/}" "$SOURCE_URL"' }
     }
-    stage('Copy') { steps { sh 'mkdir -p -- "$DEST_PATH" && cp -- output.zip "$DEST_PATH/"' } }
-    stage('Verify') { steps { sh 'cmp -- output.zip "$DEST_PATH/output.zip"' } }
+    stage('Copy') { steps { sh 'mkdir -p -- "$DEST_PATH" && cp -- out/* "$DEST_PATH/"' } }
+    stage('Verify') { steps { sh 'for f in out/*; do cmp -- "$f" "$DEST_PATH/${f##*/}"; done' } }
   }
+  post { always { deleteDir() } }
 }

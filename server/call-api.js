@@ -3,7 +3,7 @@ import { HttpError } from './errors.js';
 export async function callApi(service, url, options) {
   let res;
   try {
-    res = await fetch(url, { ...options, signal: AbortSignal.timeout(10_000) });
+    res = await fetch(url, { signal: AbortSignal.timeout(10_000), ...options });
   } catch {
     throw new HttpError(502, `Không kết nối được ${service}`);
   }

@@ -26,15 +26,21 @@ export function createGithub({ config, env }) {
       const { workflow_runs: runs } = await get(`/actions/workflows/${workflow}/runs?${query}`);
       return runs.map((r) => ({
         id: r.id,
+        attempt: r.run_attempt,
         label: `#${r.run_number}`,
         status: r.status === 'completed' ? r.conclusion : r.status,
         url: r.html_url,
         startedAt: r.created_at,
       }));
     },
-    async listArtifacts(runId) {
-      const { artifacts } = await get(`/actions/runs/${runId}/artifacts?per_page=100`);
-      return artifacts.filter((a) => !a.expired);
+    // Log của mọi job trong lần chạy.
+    async getLogs(runId) {
+      const { jobs } = await get(`/actions/runs/${runId}/jobs?per_page=100`);
+      const logs = await Promise.all(jobs.filter((j) => j.conclusion === 'success').map(async ({ id }) => {
+        const options = { headers, signal: AbortSignal.timeout(60_000) };
+        return (await callApi('GitHub', `${base}/actions/jobs/${id}/logs`, options)).text();
+      }));
+      return logs.join('\n');
     },
   };
 }

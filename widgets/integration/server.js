@@ -2,7 +2,8 @@ import { HttpError } from '../../server/errors.js';
 import { createGithub } from '../../server/github.js';
 import { createJira, parseTicketKey } from '../../server/jira.js';
 import { runIntegration } from './flow.js';
-import { parseDescription, parseInput } from './input.js';
+import { parseDescription } from './description.js';
+import { parseInput } from './input.js';
 
 export default function create({ config, env }) {
   const github = createGithub({ config, env });
@@ -39,10 +40,10 @@ export default function create({ config, env }) {
   return {
     title: '1. Trigger Integration',
     routes: {
-      'GET /targets': () => Object.keys(config.targets),
       'GET /ticket': async ({ query }) => {
         const issue = await jira.getIssue(parseTicketKey(query.get('ticket')));
-        return parseDescription(issue.fields.description);
+        const description = issue.fields.description ?? '';
+        return { fields: parseDescription(description), description };
       },
       // from: số dòng console mà trang web đã có.
       'GET /run': ({ query }) => run && {

@@ -1,26 +1,30 @@
 import { h, STATUS } from '/web/dom.js';
 
+const LABELS = {
+  baseBranch: 'Base branch', releaseBranch: 'Release branch', tag: 'Tag name',
+  f195: 'F195', cherryPick: 'Cherry-pick', revert: 'Revert',
+};
+
 export default async function render(el, api) {
-  const targets = await api.get('targets');
   const field = (name, label, props = {}) =>
     h('label', {}, label, h('input', { name, required: true, autocomplete: 'off', ...props }));
-  const target = h('select', { name: 'target', required: true },
-    h('option', { value: '' }, 'Chọn'), ...targets.map((t) => h('option', { value: t }, t)));
   const fill = h('button', { type: 'button', className: 'plain' }, 'Lấy thông tin từ ticket');
   const submit = h('button', {}, 'Chạy và push');
   const message = h('p', { className: 'message', role: 'status' });
+  const ticketText = h('p', { className: 'description' });
+  const ticketBox = h('details', { hidden: true, open: true }, h('summary', {}, 'Nội dung ticket'), ticketText);
   const optional = (name, label, placeholder) =>
     h('label', {}, label, h('textarea', { name, rows: 2, placeholder }));
   const form = h('form', {},
-    h('div', { className: 'fields' }, field('ticket', 'Ticket', { placeholder: 'TNR-101' }), h('label', {}, 'Target', target)),
-    fill,
+    h('div', { className: 'fields' }, field('ticket', 'Ticket', { placeholder: 'TNR-101' })),
+    fill, message, ticketBox,
     h('div', { className: 'fields' },
       field('baseBranch', 'Base branch'), field('releaseBranch', 'Release branch'),
       field('tag', 'Tag name'), field('bswPath', 'Path BSW')),
     optional('f195', 'F195 (không bắt buộc)', 's6hc = 66 77 88; s7ev = 11 22 33'),
     optional('cherryPick', 'Cherry-pick link, cách nhau bởi ; (không bắt buộc)', ''),
     optional('revert', 'Revert link, cách nhau bởi ; (không bắt buộc)', ''),
-    submit, message);
+    submit);
 
   const state = h('span', { className: 'status' }, 'Chưa chạy');
   const output = h('pre', { className: 'console', tabIndex: 0, ariaLabel: 'Console output' });
@@ -78,9 +82,13 @@ export default async function render(el, api) {
   });
 
   fill.onclick = () => attempt(async () => {
-    const data = await api.get(`ticket?ticket=${encodeURIComponent(form.elements.ticket.value)}`);
-    for (const [name, value] of Object.entries(data)) form.elements[name].value = value;
-    message.textContent = 'Đã điền từ ticket. Kiểm tra lại và điền Path BSW.';
+    const { fields, description } = await api.get(`ticket?ticket=${encodeURIComponent(form.elements.ticket.value)}`);
+    for (const [name, value] of Object.entries(fields)) form.elements[name].value = value;
+    ticketText.textContent = description || 'Ticket không có mô tả';
+    ticketBox.hidden = false;
+    const missing = Object.keys(LABELS).filter((name) => !fields[name]).map((name) => LABELS[name]);
+    message.textContent = 'Đã điền từ ticket. Đối chiếu với nội dung ticket rồi điền Path BSW.'
+      + (missing.length ? ` Không tìm thấy: ${missing.join(', ')}.` : '');
   });
   form.onsubmit = (event) => {
     event.preventDefault();

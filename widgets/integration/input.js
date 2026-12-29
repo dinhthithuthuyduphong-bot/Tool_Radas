@@ -1,35 +1,9 @@
 import { HttpError } from '../../server/errors.js';
 import { parseTicketKey } from '../../server/jira.js';
 
-const LABELS = {
-  target: 'Target',
-  baseBranch: 'Base branch',
-  releaseBranch: 'Release branch',
-  tag: 'Tag name',
-  f195: 'F195',
-  cherryPick: 'Cherry-pick',
-  revert: 'Revert',
-};
-
-// Đọc các dòng "Nhãn: giá trị" trong mô tả ticket để điền sẵn form.
-export function parseDescription(description) {
-  const lines = (description ?? '').replaceAll('*', '').split(/\r?\n/);
-  const result = {};
-  for (const [field, label] of Object.entries(LABELS)) {
-    const line = lines.find((l) => l.trim().toLowerCase().startsWith(`${label.toLowerCase()}:`));
-    let value = line?.slice(line.indexOf(':') + 1).trim() ?? '';
-    if (field === 'cherryPick' || field === 'revert') {
-      value = (value.match(/https?:\/\/[^\s|\];]+/g) ?? []).join('; ');
-    }
-    result[field] = value;
-  }
-  return result;
-}
-
 export function parseInput(body, config) {
   const input = {
     ticket: parseTicketKey(body.ticket),
-    target: String(body.target ?? ''),
     baseBranch: parseRef(body.baseBranch, 'Base branch'),
     releaseBranch: parseRef(body.releaseBranch, 'Release branch'),
     tag: parseRef(body.tag, 'Tag name'),
@@ -38,7 +12,6 @@ export function parseInput(body, config) {
     cherryPick: parseLinks(body.cherryPick, config.repo.webUrl),
     revert: parseLinks(body.revert, config.repo.webUrl),
   };
-  if (!Object.hasOwn(config.targets, input.target)) throw new HttpError(400, 'Chưa chọn target');
   if (input.releaseBranch === input.baseBranch) throw new HttpError(400, 'Release branch phải khác base branch');
   if (input.releaseBranch === input.tag) throw new HttpError(400, 'Tag name phải khác release branch');
   // Giá trị được đặt trong dấu "" của file shell, nên chặn ký tự làm hỏng hoặc chèn lệnh vào chuỗi.

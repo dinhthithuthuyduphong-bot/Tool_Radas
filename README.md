@@ -22,6 +22,7 @@ Ticket mẫu:
 | TNR-101 | Luồng đầy đủ: cherry-pick 2 PR, revert 1 PR, đổi F195 |
 | TNR-102 | Cherry-pick bị conflict |
 | TNR-103 | Chỉ đổi tag, không cherry-pick hay revert |
+| TNR-104 | Ticket viết tự do, thiếu release branch |
 
 Path BSW có chữ `fail` làm GitHub Actions giả lập thất bại. Path đích không phải đường dẫn tuyệt đối làm Jenkins giả lập thất bại.
 
@@ -31,13 +32,13 @@ Path BSW có chữ `fail` làm GitHub Actions giả lập thất bại. Path đ�
    Mọi lệnh git làm thay đổi repo đều hiện trong console. Lỗi trước bước push thì GitHub chưa thay đổi gì.
    Khi conflict, tool dừng lại: sửa file trong thư mục được báo rồi bấm chạy tiếp, hoặc hủy.
 2. **GitHub Actions**: ticket → commit gắn với ticket trên Jira → branch. KmsOn chạy `byd.yaml`, KmsOff chạy `OTA.yaml`.
-3. **Jenkins Copy**: ticket → branch → lần chạy mới nhất trên đúng commit hiện tại. Nếu pass thì lấy link artifact và
-   gọi pipeline với link đó cùng path đích.
+3. **Jenkins Copy**: ticket → branch → lần chạy mới nhất trên đúng commit hiện tại. Nếu pass thì tìm link
+   Azure trong log và gọi pipeline với link đó cùng path đích.
 
-Nút "Lấy thông tin từ ticket" đọc các dòng sau trong mô tả ticket:
+Nút "Lấy thông tin từ ticket" đọc tốt nhất khi mô tả ticket theo mẫu dưới đây. Với ticket viết tự do, tool cố đoán,
+báo trường không tìm thấy và hiện nội dung ticket để đối chiếu.
 
 ```
-Target: KmsOn
 Base branch: release/2026.12
 Release branch: int/TNR-101
 Tag name: SAMPLE_BSW_1.0.0
@@ -66,17 +67,20 @@ và `client.js` (export default `render(el, api)`, có thể trả về hàm d�
 Tạo `config/config.local.json` (đã gitignore). Mỗi khóa cấp một ở đây thay toàn bộ khóa tương ứng trong config mẫu.
 
 - `repo`: `webUrl` và `cloneUrl` thật. Git dùng quyền có sẵn của máy chạy tool (SSH key hoặc credential helper).
-- `integration`: `tagVariable` là tên biến chứa tag trong `bsw_config*.sh`. Bỏ `gitUser` để dùng tên git của máy.
+- `integration`: `tagField` là tên trường chứa tag trong `bsw_config*.sh` hoặc `bsw_config*.json`. File không có
+  trường này được bỏ qua kèm cảnh báo trong console. Bỏ `gitUser` để dùng tên git của máy.
+- `outputLinkPattern`: regex nhận ra link output trong log. Mẫu có sẵn khớp với `*.blob.core.windows.net`.
 - `github.baseUrl`: `https://api.github.com`, hoặc `https://<host>/api/v3` với GitHub Enterprise Server.
 - `jira`: `searchPath` là `/rest/api/2/search` với Jira Server/Data Center, `/rest/api/2/search/jql` với Jira Cloud.
-  `devApplicationType` có thể khác khi dùng GitHub Enterprise.
+  Config mẫu theo Jira Server. `devApplicationType` là loại kết nối GitHub của Jira, có thể là `github`, `githube`
+  hoặc `GitHub`. Mở `<jira>/rest/dev-status/1.0/issue/summary?issueId=<id>` để xem giá trị Jira đang dùng.
 - `jenkins`: `path` của job trong folder viết dạng `folder/job`. `params` là tên parameter của pipeline.
 
 Token đặt qua biến môi trường rồi chạy `npm start`:
 
 - `GITHUB_TOKEN`: quyền Actions read/write, Contents read và Pull requests read.
 - `JENKINS_USER`, `JENKINS_TOKEN`: quyền Read và Build trên job.
-- `JIRA_TOKEN`: personal access token. Jira Cloud cần thêm `JIRA_USER` là email.
+- `JIRA_TOKEN`: personal access token của Jira Server. Có thêm `JIRA_USER` thì dùng Basic auth (Jira Cloud: email + API token).
 
 GitHub chỉ cho chạy workflow bằng tay khi file workflow cũng có trên default branch.
 
@@ -85,5 +89,7 @@ GitHub chỉ cho chạy workflow bằng tay khi file workflow cũng có trên de
 - **Chưa có đăng nhập.** Ai mở được trang đều push được code và chạy được job bằng quyền của server, nên mặc định
   chỉ nghe ở `127.0.0.1`. Cần thêm xác thực trước khi mở cho nhiều người.
 - Việc tìm commit từ ticket dùng API nội bộ của Jira (`dev-status`), cần thử lại trên Jira thật.
+- Link Azure có chữ ký SAS (`sig=...`) là link có quyền tải. Nó được hiện trong tham số của build Jenkins. Nếu GitHub che
+  link bằng `***` trong log thì tool không lấy được.
 - Console của lần chạy gần nhất chỉ giữ trong bộ nhớ, tắt tool là mất.
 - Danh sách máy nhập tay, lưu ở `data/machines.json`.

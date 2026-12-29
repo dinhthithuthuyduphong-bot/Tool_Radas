@@ -63,3 +63,4 @@ textarea { resize: vertical; }
 .branch { margin: 12px 0; }
 .branch small { display: block; min-height: 1.5em; }
 .branch button { padding: 3px 10px; font-size: 13px; }
+.console .warning { color: #f0a868; }

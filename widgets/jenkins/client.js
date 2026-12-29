@@ -28,7 +28,7 @@ export default async function render(el, api) {
     if (!run) sourceInfo.textContent = 'Commit mới nhất của branch chưa chạy GitHub Actions';
     else {
       sourceInfo.textContent = `GitHub Actions ${run.label} ${run.target}: ${STATUS[run.status] ?? run.status}`
-        + (run.status === 'success' && !outputs.length ? ', không có output' : '');
+        + (run.status === 'success' && !outputs.length ? ', không thấy link output trong log' : '');
     }
   };
   const loadBuilds = async () => {

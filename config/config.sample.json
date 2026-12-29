@@ -19,9 +19,10 @@
     "KmsOn": "byd.yaml",
     "KmsOff": "OTA.yaml"
   },
+  "outputLinkPattern": "https?://(?:[\\w-]+\\.blob\\.core\\.windows\\.net|127\\.0\\.0\\.1:\\d+/azure-blob)/[^\\s\"'<>]+",
   "integration": {
     "configDir": "byd",
-    "tagVariable": "TAG_NAME",
+    "tagField": "TAG_NAME",
     "otaScript": "create_ota.sh",
     "gitUser": {
       "name": "SW INT Tool",
@@ -35,7 +36,7 @@
     "baseUrl": "http://127.0.0.1:4003",
     "searchPath": "/rest/api/2/search",
     "jql": "project = TNR ORDER BY updated DESC",
-    "devApplicationType": "GitHub"
+    "devApplicationType": "github"
   },
   "jenkins": {
     "baseUrl": "http://127.0.0.1:4002",

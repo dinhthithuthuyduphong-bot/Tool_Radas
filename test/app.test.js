@@ -22,7 +22,7 @@ test('mượn máy, không cho mượn trùng, dữ liệu còn sau khi khởi �
 
 test('đọc ticket từ Jira', async () => {
   const tickets = await env.get('/api/tnr-tickets/list');
-  assert.deepEqual(tickets.map((t) => t.id), ['TNR-101', 'TNR-102', 'TNR-103']);
+  assert.deepEqual(tickets.map((t) => t.id), ['TNR-101', 'TNR-102', 'TNR-103', 'TNR-104']);
   assert.match(tickets[0].url, /\/browse\/TNR-101$/);
 });
 

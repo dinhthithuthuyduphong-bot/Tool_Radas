@@ -15,7 +15,7 @@ test('ticket mẫu đi hết 3 widget', async () => {
   assert.equal(env.git('log', '-1', '--format=%s', branch), 'TNR-101 SW INT trigger auto for SAMPLE_BSW_1.0.0');
   assert.equal(env.git('rev-parse', 'SAMPLE_BSW_1.0.0^{commit}'), env.git('rev-parse', branch));
   assert.match(show('byd/config/bsw_config_s6hc.sh'), /TAG_NAME="SAMPLE_BSW_1.0.0"\nF195=\{66,77,88\}/);
-  assert.match(show('byd/config/bsw_config_s7ev.sh'), /TAG_NAME="SAMPLE_BSW_1.0.0"\nF195=\{11,22,33\}/);
+  assert.deepEqual(JSON.parse(show('byd/config/bsw_config_s7ev.json')), { MODEL: 's7ev', TAG_NAME: 'SAMPLE_BSW_1.0.0', F195: '{11,22,33}' });
   assert.match(show('other/bsw_config_demo.sh'), /TAG_NAME="KEEP_ME"/);
   assert.match(show('byd/create_ota.sh'), /^bsw_path="\/srv\/bsw\/v1"$/m);
   assert.match(show('src/diagnostic.h'), /DIAG_LEVEL 2/); // PR 12
@@ -36,7 +36,8 @@ test('ticket mẫu đi hết 3 widget', async () => {
 
   // Widget 3
   const { outputs: [output] } = await env.get(`/api/jenkins/outputs?${query}`);
-  assert.equal(output.name, 'ota-package-KmsOn');
+  assert.equal(output.name, 'ota_package_KmsOn.zip');
+  assert.match(output.url, /\/azure-blob\/.*\.zip\?sig=mock$/);
   const copy = async (destination) => {
     const { data } = await env.post('/api/jenkins/trigger', { ticket: 'TNR-101', branch, source: output.url, destination });
     const find = async () => (await env.get('/api/jenkins/builds')).find((b) => b.queueId === data.queueId);

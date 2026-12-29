@@ -5,10 +5,15 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      AZURE_STORAGE_ACCOUNT: sampleaccount
+      BLOB: ${{ github.sha }}/ota_package_KmsOn.txt
     steps:
       - uses: actions/checkout@v4
       - run: bash byd/create_ota.sh KmsOn
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ota-package-KmsOn
-          path: dist/
+      - name: Upload lên Azure Blob và in link ra log
+        env:
+          AZURE_STORAGE_KEY: ${{ secrets.AZURE_STORAGE_KEY }}
+        run: |
+          az storage blob upload --container-name ota --file dist/ota_package.txt --name "$BLOB"
+          echo "Output: https://$AZURE_STORAGE_ACCOUNT.blob.core.windows.net/ota/$BLOB"
