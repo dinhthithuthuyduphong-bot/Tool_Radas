@@ -1,11 +1,11 @@
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { applyResolution, describeFile } from './conflicts.js';
 import { applyEdits } from './edits.js';
 import { createGit } from './git.js';
 import { findRelated, parentsOf, resolveLink } from './links.js';
 
-// Runs the whole integration flow. Only the final push changes GitHub.
+// Runs the whole integration flow and returns the pushed commit. Only the final push changes GitHub.
 // ask(prompt) waits for the user's answer on the web page and throws if the user cancels.
 export async function runIntegration(context) {
   const { input, config, log, ask } = context;
@@ -46,10 +46,12 @@ export async function runIntegration(context) {
     const { user } = await ask({ type: 'review', items: resolved, releaseBranch, tag });
     log('output', `Confirmed by ${user}`);
   }
+  context.beforePush();
   log('step', 'Push branch and tag');
   // --atomic: branch and tag are pushed together or not at all.
   await git.run('push', '--atomic', 'origin', `refs/heads/${releaseBranch}`, `refs/tags/${tag}`);
   log('step', `Done: ${repo.webUrl}/tree/${releaseBranch}`);
+  return (await git.read('rev-parse', 'HEAD'))[0];
 }
 
 // Dry run: commits to no branch and pushes nothing. Returns a report for each link.
@@ -94,22 +96,28 @@ const listLinks = (input) => [
   ...input.revert.map((link) => ['revert', link]),
 ];
 
-async function prepare({ input, config, log }) {
+async function prepare({ input, config, log, signal }) {
   const { repo, integration: options } = config;
   const workspaces = resolve(config.dataDir, 'workspaces');
   const dir = join(workspaces, repo.name);
-  const git = createGit(dir, log);
+  const git = createGit(dir, log, signal);
 
   log('step', `Prepare ${input.ticket}`);
   const cloneUrl = /:/.test(repo.cloneUrl) ? repo.cloneUrl : resolve(repo.cloneUrl);
   if (existsSync(dir)) {
+    // Left behind when git was killed. No other run uses this workspace.
+    rmSync(join(dir, '.git', 'index.lock'), { force: true });
     await git.run('remote', 'set-url', 'origin', cloneUrl);
     await git.run('fetch', '--prune', 'origin');
     await git.run('reset', '--hard');
     await git.run('clean', '-fd');
   } else {
     mkdirSync(workspaces, { recursive: true });
-    await git.clone(cloneUrl, workspaces);
+    // Clone next to the final folder first, so an interrupted clone is never mistaken for a workspace.
+    const partial = `${dir}.partial`;
+    rmSync(partial, { recursive: true, force: true });
+    await git.clone(cloneUrl, partial, workspaces);
+    renameSync(partial, dir);
   }
   const settings = {
     ...(options.gitUser && { 'user.name': options.gitUser.name, 'user.email': options.gitUser.email }),

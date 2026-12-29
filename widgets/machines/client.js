@@ -1,4 +1,4 @@
-import { h, formatTime } from '/web/dom.js';
+import { h, formatTime, poll } from '/web/dom.js';
 
 export default async function render(el, api) {
   const message = h('p', { className: 'message', role: 'status' });
@@ -19,7 +19,9 @@ export default async function render(el, api) {
     }
   };
 
-  const show = (machines) => rows.replaceChildren(...machines.map((m) => {
+  const show = (machines) => {
+    api.setStatus(`${machines.filter((m) => !m.usedBy).length} of ${machines.length} free`);
+    rows.replaceChildren(...machines.map((m) => {
     const buttons = m.usedBy
       ? [h('button', {
           onclick: () => confirm(`Return ${m.name}? It is in use by ${m.usedBy}.`) && act('release', { id: m.id }),
@@ -37,6 +39,7 @@ export default async function render(el, api) {
         m.usedBy ? h('small', {}, [m.note, `since ${formatTime(m.since)}`].filter(Boolean).join(', ')) : ''),
       h('td', { className: 'actions' }, ...buttons));
   }));
+  };
 
   const field = (name, label) => h('label', {}, label, h('input', { name, required: true }));
   const form = h('form', { className: 'fields' },
@@ -52,5 +55,7 @@ export default async function render(el, api) {
     h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Machine'), h('th', {}, 'User'), h('th'))), rows),
     h('details', {}, h('summary', {}, 'Add a machine'), form),
   );
-  show(await api.get('list'));
+  // Other people reserve machines too.
+  const updates = poll(async () => show(await api.get('list')), () => 15_000, (err) => { message.textContent = err.message; });
+  api.onShow(updates.now);
 }

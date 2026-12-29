@@ -2,8 +2,8 @@ import { h } from '/web/dom.js';
 
 // One ticket shared by every widget: entering it in one place fills in the others.
 let current = localStorage.getItem('ticket') ?? '';
-const changeListeners = new Set();
-const loadListeners = new Set();
+const changeListeners = [];
+const openListeners = [];
 
 export const getTicket = () => current;
 // Asks listeners to look the ticket up again, e.g. after its branch was pushed.
@@ -20,15 +20,11 @@ export function setTicket(value) {
 // Selects a ticket and asks the integration widget to load its details.
 export function openTicket(ticket) {
   setTicket(ticket);
-  loadListeners.forEach((listener) => listener());
+  openListeners.forEach((listener) => listener());
 }
 
-const subscribe = (listeners, listener) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
-export const onTicketChange = (listener) => subscribe(changeListeners, listener);
-export const onTicketOpen = (listener) => subscribe(loadListeners, listener);
+export const onTicketChange = (listener) => changeListeners.push(listener);
+export const onTicketOpen = (listener) => openListeners.push(listener);
 
 export function createTicketInput() {
   const input = h('input', { value: current, required: true, placeholder: 'TNR-101', autocomplete: 'off' });
@@ -36,5 +32,6 @@ export function createTicketInput() {
     setTicket(input.value);
     input.value = current;
   };
-  return { input, stop: onTicketChange((ticket) => { input.value = ticket; }) };
+  onTicketChange((ticket) => { input.value = ticket; });
+  return input;
 }

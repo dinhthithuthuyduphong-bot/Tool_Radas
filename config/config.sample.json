@@ -2,6 +2,7 @@
   "host": "127.0.0.1",
   "port": 3000,
   "dataDir": "data",
+  "contact": { "name": "", "email": "", "chatUrl": "" },
   "widgets": [
     "integration",
     "github-actions",

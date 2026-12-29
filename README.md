@@ -30,7 +30,12 @@ mock Jenkins build fail.
 
 ## The flow
 
-The ticket is shared: entering it in one widget fills in the others.
+Every widget opens in its own window from the home page. The three steps form one chain, but each can be run on its own,
+so a failed step can be retried without starting over. The ticket is shared: entering it in one widget fills in the others.
+
+"Continue automatically" starts the next step when the current one passes: 1 → 2, 1 → 2 → 3, or 2 → 3. It runs on the
+server, so the page can be closed. The chain ends when a step fails, when the branch gets newer commits before the copy,
+when the build log does not hold exactly one output link, or when someone selects "Stop after this step".
 
 1. **Trigger Integration** creates the release branch, cherry-picks, reverts, edits the files, commits, then pushes the
    branch and tag together. Every git command that changes the repo is shown in the console. If anything fails before the
@@ -41,10 +46,11 @@ The ticket is shared: entering it in one widget fills in the others.
    - After resolving a conflict you must review and confirm before the push. Without conflicts it pushes automatically.
    - The resolver's name and the files are recorded in the cherry-pick/revert commit. Each run is logged in `data/logs/`.
    - If the form holds details from another ticket, Check and Run stay disabled until you reload or clear them.
+   - **Stop** ends a run until the push starts.
 2. **GitHub Actions**: ticket → commits linked to it in Jira → branch. KmsOn runs `byd.yaml`, KmsOff runs `OTA.yaml`.
    It asks before starting a second run of the same target on the same branch.
-3. **Jenkins Copy**: ticket → branch → latest run on the branch's current commit. If it passed, the tool finds the Azure
-   link in its log and starts the pipeline with that link and the destination path.
+3. **Jenkins Copy**: ticket → branch → latest run of each target on the branch's current commit. For runs that passed, the
+   tool finds the Azure link in the log and starts the pipeline with that link and the destination path.
 
 "Load details from ticket" works best when the ticket description follows this template. For free-form tickets, in English
 or Vietnamese, the tool makes a best guess, lists what it could not find, and shows the ticket text for comparison.
@@ -64,20 +70,27 @@ Revert: <link>
 config/          sample config
 server/          the server, holds tokens and calls APIs
 web/             the page and shared UI code
-widgets/<id>/    one folder per widget: server.js + client.js
+widgets/<id>/    one folder per widget: server.js + client.js + client-help.js
 sample-repo/     content of the sample BSW repo, including byd.yaml and OTA.yaml
 jenkins/         sample Jenkinsfile
 mock/            mock GitHub, Jenkins and Jira
 ```
 
-To add a widget, create `widgets/<id>/server.js` (default export: a function that takes `{ config, env }` and returns
-`{ title, routes }`) and `client.js` (default export: `render(el, api)`, may return a cleanup function; name extra files
-`client-*.js`). Then add `<id>` to `widgets` in the config.
+To add a widget, create a folder `widgets/<id>/` and add `<id>` to `widgets` in the config:
+
+- `server.js`: default export is a function that takes `{ config, env, github, jira, chain }` and returns
+  `{ title, description, routes }`. `step` puts it in the chain on the home page.
+- `client.js`: default export is `render(el, api)`. `api.setStatus(text, kind)` updates the card on the home page. Name extra
+  files `client-*.js`.
+- `client-help.js` (optional): default export is `{ steps, topics }`, shown by the Help button of the window.
 
 ## Using real systems
 
 Create `config/config.local.json` (gitignored). Each top-level key replaces the whole matching key of the sample config.
 
+- `contact`: who to ask for help, shown on the Contact page: `{ "name": "", "email": "", "chatUrl": "" }`. `npm run dev` reads
+  only this key from the local config.
+- `allowedHosts`: host names people use to open the tool, when it is not `localhost`.
 - `repo`: the real `webUrl` and `cloneUrl`. Git uses the access already set up on the machine (SSH key or credential helper).
 - `integration`: `tagField` is the name of the tag field in `bsw_config*.sh` or `bsw_config*.json`. Files without it are
   skipped with a warning in the console. Remove `gitUser` to use the machine's own git identity.
@@ -103,7 +116,8 @@ GitHub only allows starting a workflow by hand when its file also exists on the 
 - Finding commits from a ticket uses an internal Jira API (`dev-status`) and needs testing on the real Jira.
 - Azure links with a SAS signature (`sig=...`) grant download access, and they are visible in the Jenkins build
   parameters. If GitHub masks the link as `***` in the log, the tool cannot read it.
-- Closing the page keeps the run, but a half-finished conflict resolution is lost. Stopping the tool while it waits for a
+- Automatic chains are kept in memory. Restarting the tool ends them, and the next step must be started by hand.
+- Closing or reloading the page keeps the run, but a half-finished conflict resolution is lost. Stopping the tool while it waits for a
   conflict means starting the run again.
 - Names of people resolving conflicts are typed in by the user.
 - No conflicts does not mean the code is right. It still needs a build and a review by someone who knows the change.

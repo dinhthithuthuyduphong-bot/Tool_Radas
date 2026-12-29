@@ -1,9 +1,7 @@
-import { createJira } from '../../server/jira.js';
-
-export default function create({ config, env }) {
-  const jira = createJira({ config, env });
+export default function create({ jira }) {
   return {
     title: 'TnR Tickets',
+    description: 'Browse Jira tickets and open one in Trigger Integration.',
     routes: {
       'GET /list': async () => (await jira.search()).map(({ key, fields }) => ({
         id: key,

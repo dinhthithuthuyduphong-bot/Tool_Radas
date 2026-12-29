@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { after, before, test } from 'node:test';
+import { createGithub } from '../server/github.js';
 import { startEnvironment } from './helpers.js';
 
 let env;
@@ -32,4 +34,28 @@ test('rejects non-JSON POSTs and files outside the web folder', async () => {
   for (const path of ['/config/config.sample.json', '/widgets/machines/server.js', '/widgets/integration/conflicts.js', '/web/..%2fpackage.json']) {
     assert.equal((await fetch(env.base + path)).status, 404);
   }
+});
+
+test('only answers under known host names', async () => {
+  const status = (host) => new Promise((resolve, reject) => {
+    http.get(`${env.base}/api/widgets`, { headers: { host } }, (res) => { res.resume(); resolve(res.statusCode); }).on('error', reject);
+  });
+  assert.equal(await status('localhost:3000'), 200);
+  assert.equal(await status('evil.example'), 403);
+});
+
+test('GitHub answers are reused for a short time', async () => {
+  let calls = 0;
+  const server = http.createServer((req, res) => { calls++; res.end('{"workflow_runs":[]}'); });
+  await new Promise((resolve) => { server.listen(0, '127.0.0.1', resolve); });
+  const github = createGithub({
+    config: { ...env.config, github: { baseUrl: `http://127.0.0.1:${server.address().port}`, cacheMs: 200 } }, env: {},
+  });
+  await Promise.all([github.listRuns('a.yaml', {}), github.listRuns('a.yaml', {})]);
+  assert.equal(calls, 1);
+  await new Promise((resolve) => { setTimeout(resolve, 250); });
+  await github.listRuns('a.yaml', {});
+  assert.equal(calls, 2);
+  server.close();
+  server.closeAllConnections();
 });

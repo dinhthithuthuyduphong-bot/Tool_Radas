@@ -24,7 +24,7 @@ test('a sample ticket goes through all 3 widgets', async () => {
 
   // Widget 3 has no output before GitHub Actions has run
   const query = `ticket=TNR-101&branch=${branch}`;
-  assert.deepEqual(await env.get(`/api/jenkins/outputs?${query}`), { run: null, outputs: [] });
+  assert.deepEqual(await env.get(`/api/jenkins/outputs?${query}`), { runs: [], outputs: [] });
 
   // Widget 2
   assert.deepEqual((await env.get('/api/github-actions/branches?ticket=tnr-101')).map((b) => b.name), [branch]);
@@ -62,12 +62,62 @@ test('a sample ticket goes through all 3 widgets', async () => {
   assert.match(again.lines.at(-1).text, /Already on GitHub/);
 });
 
+test('outputs of both targets can be copied', async () => {
+  await env.integrate('TNR-104', { releaseBranch: 'int/TNR-104' });
+  const branch = 'int/TNR-104';
+  for (const target of ['KmsOn', 'KmsOff']) await env.post('/api/github-actions/trigger', { ticket: 'TNR-104', branch, target });
+  const load = () => env.get(`/api/jenkins/outputs?ticket=TNR-104&branch=${branch}`);
+  const { outputs } = await env.waitFor(load, (o) => o.runs.length === 2 && o.runs.every((r) => !r.active));
+  assert.deepEqual(outputs.map((o) => [o.target, o.name]),
+    [['KmsOn', 'ota_package_KmsOn.zip'], ['KmsOff', 'ota_package_KmsOff.zip']]);
+});
+
+const chainOf = async (ticket) => (await env.get('/api/chain')).find((j) => j.ticket === ticket);
+const chainEnd = (ticket) => env.waitFor(() => chainOf(ticket), (j) => j && j.status !== 'active');
+
+test('the chain continues through all steps, and can also start at step 2', async () => {
+  const start = (next) => env.integrate('TNR-101', { releaseBranch: 'int/chain', tag: 'CHAIN', next });
+  await assert.rejects(start({ target: 'nope' }), /Select KmsOn/);
+  await assert.rejects(start({ target: 'KmsOn', copy: true, destination: ' ' }), /destination/);
+  await start({ target: 'KmsOn', copy: true, destination: '/mnt/chain' });
+  const job = await chainEnd('TNR-101');
+  assert.equal(job.status, 'success', job.message);
+  assert.deepEqual([job.step, job.run.status, job.build.status], ['jenkins', 'success', 'success']);
+  assert.ok((await (await fetch(job.build.url)).text()).includes('"DEST_PATH": "/mnt/chain"'));
+
+  await env.post('/api/github-actions/trigger', {
+    ticket: 'TNR-101', branch: 'int/chain', target: 'KmsOff', next: { copy: true, destination: 'relative' },
+  });
+  const second = await chainEnd('TNR-101');
+  assert.notEqual(second.id, job.id);
+  assert.deepEqual([second.status, second.step, second.build.status], ['failure', 'jenkins', 'failure']);
+});
+
+test('the chain ends at a failed build or when the user stops it', async () => {
+  const builds = (await env.get('/api/jenkins/builds')).length;
+  const next = { target: 'KmsOn', copy: true, destination: '/mnt/x' };
+  await env.integrate('TNR-103', { releaseBranch: 'int/bad', tag: 'BAD', bswPath: '/fail', next });
+  const failed = await chainEnd('TNR-103');
+  assert.deepEqual([failed.status, failed.step], ['failure', 'github-actions']);
+
+  await env.integrate('TNR-103', { releaseBranch: 'int/stopped', tag: 'STOPPED', next });
+  assert.equal((await env.post('/api/chain/stop', { id: (await chainOf('TNR-103')).id })).status, 200);
+  await env.waitFor(() => env.get('/api/github-actions/runs?branch=int/stopped'), (l) => l.every((x) => !x.active));
+  await new Promise((resolve) => { setTimeout(resolve, 200); });
+  assert.equal((await chainOf('TNR-103')).status, 'stopped');
+
+  // A failed first step starts nothing.
+  await env.integrate('TNR-103', { releaseBranch: 'int/stopped', tag: 'STOPPED', next });
+  assert.deepEqual([(await chainOf('TNR-103')).status, (await chainOf('TNR-103')).step], ['failure', 'integration']);
+  assert.equal((await env.get('/api/jenkins/builds')).length, builds);
+});
+
 test('a failed GitHub Actions run has no output to copy', async () => {
   await env.integrate('TNR-103', { bswPath: '/fail' });
   const branch = 'int/TNR-103';
   await env.post('/api/github-actions/trigger', { ticket: 'TNR-103', branch, target: 'KmsOff' });
   const load = () => env.get(`/api/jenkins/outputs?ticket=TNR-103&branch=${branch}`);
-  const { run, outputs } = await env.waitFor(load, (o) => o.run?.status === 'failure');
+  const { runs: [run], outputs } = await env.waitFor(load, (o) => o.runs[0]?.status === 'failure');
   assert.equal(run.target, 'KmsOff');
   assert.deepEqual(outputs, []);
 });

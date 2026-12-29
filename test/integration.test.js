@@ -142,6 +142,20 @@ test('writing resolutions: several blocks, CRLF, non-UTF-8 files, file deleted o
   }
 });
 
+test('a run can be stopped before the push, and the next run still works', async () => {
+  const { fields } = await env.get('/api/integration/ticket?ticket=TNR-103');
+  const form = { ...fields, ticket: 'TNR-103', bswPath: '/a', releaseBranch: 'int/stop', tag: 'STOP' };
+  await env.post('/api/integration/start', form);
+  const { id } = await env.get('/api/integration/run');
+  assert.equal((await env.post('/api/integration/stop', { runId: id + 1 })).status, 409);
+  assert.equal((await env.post('/api/integration/stop', { runId: id })).status, 200);
+  const run = await env.settled();
+  assert.equal(run.status, 'cancelled');
+  assert.match(run.error, /Nothing was pushed/);
+  assert.ok(!branches().includes('int/stop'));
+  assert.equal((await env.integrate('TNR-103', { releaseBranch: 'int/stop', tag: 'STOP' })).status, 'success');
+});
+
 test('rebased PR, unmerged PR, commit link and already applied commit', async () => {
   const existing = env.git('rev-parse', 'refs/pull/10/head');
   const run = await env.integrate('TNR-103', {

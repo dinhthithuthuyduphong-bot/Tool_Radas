@@ -1,22 +1,33 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
+import { createChain } from './chain.js';
 import { HttpError } from './errors.js';
+import { createGithub } from './github.js';
+import { createJira } from './jira.js';
 
 const root = new URL('../', import.meta.url);
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
 
 export async function createApp(config, env) {
+  // Shared by every widget, so they also share the GitHub cache.
+  const services = { config, env, github: createGithub({ config, env }), jira: createJira({ config, env }) };
   const widgets = new Map();
+  services.chain = createChain({ config, github: services.github, getActions: (id) => widgets.get(id)?.actions });
   for (const id of config.widgets) {
     const { default: create } = await import(`../widgets/${id}/server.js`);
-    widgets.set(id, create({ config, env }));
+    widgets.set(id, create(services));
   }
+
+  // Only answer under known names, so a foreign website cannot reach the tool through its own domain name.
+  const hosts = new Set(['localhost', '127.0.0.1', '[::1]', config.host, ...(config.allowedHosts ?? [])]);
 
   return http.createServer(async (req, res) => {
     try {
+      const { hostname } = new URL(`http://${req.headers.host}`);
+      if (!hosts.has(hostname)) throw new HttpError(403, `Add ${hostname} to allowedHosts in the config to use this address`);
       const url = new URL(req.url, 'http://localhost');
       if (url.pathname.startsWith('/api/')) {
-        sendJson(res, 200, await handleApi(widgets, req, url));
+        sendJson(res, 200, await handleApi(widgets, services, req, url));
       } else {
         await sendStatic(widgets, req, res, url.pathname);
       }
@@ -27,10 +38,15 @@ export async function createApp(config, env) {
   });
 }
 
-async function handleApi(widgets, req, url) {
+async function handleApi(widgets, { config, chain }, req, url) {
   if (req.method === 'GET' && url.pathname === '/api/widgets') {
-    return [...widgets].map(([id, w]) => ({ id, title: w.title }));
+    return [...widgets].map(([id, w]) => ({
+      id, title: w.title, description: w.description, step: w.step ?? null,
+    }));
   }
+  if (req.method === 'GET' && url.pathname === '/api/contact') return config.contact ?? {};
+  if (url.pathname === '/api/chain' && req.method === 'GET') return chain.list();
+  if (url.pathname === '/api/chain/stop' && req.method === 'POST') return chain.stop((await readJson(req)).id);
   const [, , id, ...rest] = url.pathname.split('/');
   const routes = widgets.get(id)?.routes ?? {};
   const key = `${req.method} /${rest.join('/')}`;

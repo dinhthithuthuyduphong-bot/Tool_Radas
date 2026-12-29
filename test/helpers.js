@@ -28,8 +28,9 @@ export async function startEnvironment() {
   const config = {
     ...sample,
     dataDir,
+    chainPollMs: 30,
     repo: { ...sample.repo, webUrl, cloneUrl: repoDir },
-    github: { baseUrl: githubUrl },
+    github: { baseUrl: githubUrl, cacheMs: 0 },
     jenkins: { ...sample.jenkins, baseUrl: await start(createMockJenkins(fast)) },
     jira: { ...sample.jira, baseUrl: await start(createMockJira({ repoDir, webUrl })) },
   };

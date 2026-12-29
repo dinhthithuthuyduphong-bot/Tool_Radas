@@ -1,4 +1,5 @@
-import { formatTime, h, STATUS } from '/web/dom.js';
+import { formatTime, h, labeled, STATUS } from '/web/dom.js';
+import { createContinueOptions, refreshChain } from '/web/chain.js';
 import { createLinkList } from '/web/link-list.js';
 import { createTicketInput, getTicket, onTicketChange, onTicketOpen, refreshTicket } from '/web/ticket.js';
 import { conflictPanel, reportPanel, reviewPanel } from '/widgets/integration/client-panels.js';
@@ -7,6 +8,15 @@ const STORE = 'integrationForm';
 const LABELS = {
   baseBranch: 'Base branch', releaseBranch: 'Release branch', tag: 'Tag name',
   f195: 'F195', cherryPick: 'Cherry-pick', revert: 'Revert',
+};
+const HELP = {
+  baseBranch: 'The existing branch to start from. The tool uses its latest commit on GitHub.',
+  releaseBranch: 'The name of the new branch to create. It must not exist on GitHub yet.',
+  tag: 'Written to every bsw_config file in the byd folder, and also pushed as a git tag.',
+  bswPath: 'Where the BSW is stored. The tool puts it between the quotes of bsw_path="" in create_ota.sh.',
+  f195: 'Model, equals sign, then the bytes. s6hc = 66 77 88 changes F195 in bsw_config_s6hc to {66,77,88}. Separate models with ;',
+  cherryPick: 'PRs or commits to add to the release branch, applied from top to bottom. Press Enter for the next link.',
+  revert: 'PRs or commits to undo on the release branch, after the cherry-picks.',
 };
 const NAMES = [...Object.keys(LABELS), 'bswPath'];
 
@@ -18,13 +28,13 @@ export default async function render(el, api) {
     control.name = name;
     controls[name] = control;
     errors[name] = h('span', { className: 'field-error' });
-    return h('label', {}, label, control, errors[name]);
+    return labeled(label, control, HELP[name], errors[name]);
   };
   const linkField = (name, label) => {
     controls[name] = createLinkList(label);
     controls[name].el.dataset.field = name;
     errors[name] = h('span', { className: 'field-error' });
-    return h('div', { className: 'link-field' }, h('small', {}, `${label} (optional)`), controls[name].el, errors[name]);
+    return labeled(`${label} (optional)`, controls[name].el, HELP[name], errors[name]);
   };
   const text = () => h('input', { required: true, autocomplete: 'off' });
   const area = (placeholder) => h('textarea', { rows: 2, placeholder });
@@ -33,7 +43,14 @@ export default async function render(el, api) {
   const loadMessage = h('p', { className: 'message', role: 'status' });
   const check = h('button', { className: 'plain', value: 'check' }, 'Check');
   const submit = h('button', { value: 'start' }, 'Run and push');
+  const stop = h('button', { type: 'button', className: 'plain', hidden: true }, 'Stop');
   const hint = h('span', { role: 'status' });
+  const options = createContinueOptions({
+    targets: await api.getTargets(),
+    onChange() {
+      submit.textContent = ['Run and push', 'Run steps 1 and 2', 'Run all 3 steps'][options.count()];
+    },
+  });
   const outcome = h('p', { className: 'message', role: 'status' });
   const mismatchText = h('p');
   const mismatchLoad = h('button', { type: 'button' });
@@ -41,14 +58,14 @@ export default async function render(el, api) {
   const mismatch = h('div', { className: 'panel alert', hidden: true }, mismatchText,
     h('div', { className: 'choices' }, mismatchLoad, mismatchClear));
   const form = h('form', {},
-    h('div', { className: 'fields' }, field('ticket', 'Ticket', ticket.input)),
+    h('div', { className: 'fields' }, field('ticket', 'Ticket', ticket)),
     loadButton, loadMessage,
     h('div', { className: 'fields' },
       field('baseBranch', 'Base branch', text()), field('releaseBranch', 'Release branch', text()),
       field('tag', 'Tag name', text()), field('bswPath', 'BSW path', text())),
     field('f195', 'F195 (optional)', area('s6hc = 66 77 88; s7ev = 11 22 33')),
     linkField('cherryPick', 'Cherry-pick links'), linkField('revert', 'Revert links'),
-    mismatch, h('div', { className: 'choices' }, check, submit, hint), outcome);
+    options.el, mismatch, h('div', { className: 'choices' }, check, submit, stop, hint), outcome);
 
   const valueOf = (name) => controls[name].value.trim();
   const hasValues = () => NAMES.some(valueOf);
@@ -86,7 +103,6 @@ export default async function render(el, api) {
   let panelKey = '';
   let report = null;
   let timer;
-  let stopped = false;
 
   const update = () => {
     const wrongTicket = isMismatch();
@@ -99,6 +115,7 @@ export default async function render(el, api) {
       mismatchLoad.hidden = !getTicket();
     }
     check.disabled = submit.disabled = Boolean(run?.active) || wrongTicket;
+    stop.hidden = !run?.canStop;
     hint.textContent = run?.active ? `${run.ticket}: ${STATUS[run.status]}` : wrongTicket ? 'Fix the ticket mismatch first' : '';
     if (report) {
       report.setOutdated(valueOf('ticket').toUpperCase() !== run.form.ticket.toUpperCase()
@@ -148,7 +165,9 @@ export default async function render(el, api) {
   };
 
   form.oninput = (event) => {
-    if (event.target === ticket.input) return;
+    // The message belongs to what was submitted before this edit.
+    if (outcome.classList.contains('bad')) outcome.textContent = '';
+    if (event.target === ticket) return;
     if (!owner || !hasValues()) owner = getTicket();
     const name = event.target.closest('[data-field]')?.dataset.field ?? event.target.name;
     if (errors[name]) errors[name].textContent = '';
@@ -156,7 +175,7 @@ export default async function render(el, api) {
     save();
     update();
   };
-  const stopChange = onTicketChange((key) => {
+  onTicketChange((key) => {
     // Details typed before a ticket was entered belong to the first ticket.
     if (!owner || !hasValues()) owner = key;
     if (owner !== key) {
@@ -165,11 +184,23 @@ export default async function render(el, api) {
     }
     save();
     update();
+    showStatus();
   });
-  const stopOpen = onTicketOpen(() => {
-    el.scrollIntoView({ behavior: 'smooth' });
+  onTicketOpen(() => {
+    location.hash = 'integration';
     load();
   });
+  stop.onclick = async () => {
+    stop.disabled = true;
+    try {
+      await api.post('stop', { runId: run.id });
+      await refresh();
+    } catch (err) {
+      hint.textContent = err.message;
+    } finally {
+      stop.disabled = false;
+    }
+  };
 
   form.onsubmit = async (event) => {
     event.preventDefault();
@@ -177,17 +208,22 @@ export default async function render(el, api) {
     showErrors();
     outcome.textContent = '';
     outcome.className = 'message';
+    options.showError();
     check.disabled = submit.disabled = true;
+    const action = event.submitter?.value ?? 'check';
     try {
-      await api.post(event.submitter?.value ?? 'check', {
+      await api.post(action, {
+        ...(action === 'start' && { next: options.value() }),
         ...Object.fromEntries(NAMES.map((name) => [name, valueOf(name)])), ticket: getTicket(),
       });
+      refreshChain();
       await refresh();
     } catch (err) {
       outcome.textContent = `Not started. ${err.message}`;
       outcome.className = 'message bad';
       update();
       showErrors(err.field, err.message);
+      options.showError(err.field);
     }
   };
 
@@ -205,7 +241,7 @@ export default async function render(el, api) {
     } catch (err) {
       state.textContent = err.message;
     }
-    if (!stopped) timer = setTimeout(refresh, run?.status === 'running' ? 500 : 3000);
+    timer = setTimeout(refresh, run?.status === 'running' ? 500 : 3000);
   };
   const showRun = (next) => {
     run = next;
@@ -224,13 +260,26 @@ export default async function render(el, api) {
     showPanel();
     update();
   };
+  // On the home page the chain is about the current ticket, so a finished run of another one is not shown.
+  const showStatus = () => {
+    if (!run || (!run.active && run.ticket !== getTicket())) {
+      api.setStatus(getTicket() ? 'Ready' : 'Enter a ticket first');
+      return;
+    }
+    const kinds = { success: 'success', failure: 'failure', paused: 'attention', review: 'attention', running: 'active' };
+    const text = run.kind === 'check' && run.status === 'running' ? 'Checking' : STATUS[run.status] ?? run.status;
+    api.setStatus(`${run.ticket}: ${text}`, kinds[run.status], run.error);
+  };
   const showOutcome = () => {
     const label = `${run.ticket}: ${STATUS[run.status] ?? run.status}`;
     state.textContent = label;
     state.className = `status ${run.status}`;
     outcome.className = `message status ${run.status}`;
     outcome.replaceChildren(run.active ? '' : `${label}. ${run.error ?? ''}`,
-      run.branchUrl ? h('a', { href: run.branchUrl, target: '_blank', rel: 'noreferrer' }, 'Open the branch on GitHub') : '');
+      run.branchUrl ? h('a', { href: run.branchUrl, target: '_blank', rel: 'noreferrer' }, 'Open the branch on GitHub') : '',
+      run.branchUrl ? h('a', { className: 'next', href: '#github-actions' }, 'Next: GitHub Actions') : '',
+      run.status === 'failure' ? h('a', { href: '#contact' }, 'Get help') : '');
+    showStatus();
   };
 
   // Only redraw for a new step, so the user's unfinished edits are kept.
@@ -297,17 +346,13 @@ export default async function render(el, api) {
     panel);
   if (!hasValues()) owner = getTicket();
   update();
+  showStatus();
   if (owner && owner === getTicket() && hasValues()) {
     api.get(`ticket?ticket=${encodeURIComponent(owner)}`).then((t) => {
       if (owner === getTicket()) showDescription(t.description);
     }, () => {});
   }
+  // The console cannot scroll while its window is closed.
+  api.onShow(() => { output.scrollTop = output.scrollHeight; });
   await refresh();
-  return () => {
-    stopped = true;
-    clearTimeout(timer);
-    stopChange();
-    stopOpen();
-    ticket.stop();
-  };
 }

@@ -26,6 +26,7 @@ export default function create({ config }) {
 
   return {
     title: 'Machines',
+    description: 'See who is using which machine, and reserve or return one.',
     routes: {
       'GET /list': () => machines,
       'POST /add': ({ body }) => {

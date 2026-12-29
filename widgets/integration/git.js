@@ -14,7 +14,8 @@ const HINTS = {
 };
 const failure = (command, code) => new Error(`git ${command} failed (exit code ${code}). ${HINTS[command] ?? ''}`.trim());
 
-export function createGit(cwd, log) {
+// signal: aborting it kills the running command and refuses new ones.
+export function createGit(cwd, log, signal) {
   // Never prompt for a password or open an editor: missing access fails right away instead of hanging.
   const env = {
     ...process.env,
@@ -26,8 +27,9 @@ export function createGit(cwd, log) {
 
   // Returns { code, lines }. visible: show the command and its output in the console.
   const exec = (args, visible, dir = cwd) => new Promise((resolve, reject) => {
+    signal?.throwIfAborted();
     if (visible) log('command', hideSecrets(`git ${args.map(quote).join(' ')}`));
-    const child = spawn('git', args, { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const child = spawn('git', args, { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'], signal });
     const lines = [];
     createInterface({ input: child.stdout }).on('line', (line) => {
       lines.push(line);
@@ -47,8 +49,8 @@ export function createGit(cwd, log) {
       if (code !== 0) throw failure(args[0], code);
       return lines;
     },
-    async clone(url, parent) {
-      const { code } = await exec(['clone', url, cwd], true, parent);
+    async clone(url, target, parent) {
+      const { code } = await exec(['clone', url, target], true, parent);
       if (code !== 0) throw failure('clone', code);
     },
     // Read-only commands that are not shown in the console.

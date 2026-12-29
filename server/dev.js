@@ -5,9 +5,9 @@ import { createMockJenkins } from '../mock/jenkins.js';
 import { createMockJira } from '../mock/jira.js';
 import { createSampleRepo } from '../mock/sample-repo.js';
 import { createApp } from './app.js';
-import { loadSampleConfig } from './config.js';
+import { loadTrialConfig } from './config.js';
 
-const config = loadSampleConfig();
+const config = loadTrialConfig();
 const repoDir = config.repo.cloneUrl;
 createSampleRepo(repoDir);
 createMockGithub({ repoDir }).listen(4001, '127.0.0.1');

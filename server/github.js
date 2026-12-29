@@ -8,7 +8,20 @@ export function createGithub({ config, env }) {
     'User-Agent': 'internal-tool',
     ...(env.GITHUB_TOKEN && { Authorization: `Bearer ${env.GITHUB_TOKEN}` }),
   };
-  const get = async (path, notFound) => (await callApi('GitHub', base + path, { headers, notFound })).json();
+  // Several widgets and browser tabs poll the same data. Reusing answers for a few seconds keeps
+  // the tool well below GitHub's hourly request limit.
+  const cacheMs = config.github.cacheMs ?? 4000;
+  const cache = new Map();
+  const get = (path, notFound) => {
+    const now = Date.now();
+    for (const [key, entry] of cache) if (entry.expires <= now) cache.delete(key);
+    if (!cache.has(path)) {
+      const data = callApi('GitHub', base + path, { headers, notFound }).then((res) => res.json());
+      cache.set(path, { data, expires: now + cacheMs });
+      data.catch(() => cache.delete(path));
+    }
+    return cache.get(path).data;
+  };
 
   return {
     getPull: (number) => get(`/pulls/${number}`, `PR ${number} was not found on GitHub`),
@@ -16,12 +29,14 @@ export function createGithub({ config, env }) {
     getCommitPulls: (sha) => get(`/commits/${sha}/pulls`),
     // Branches whose latest commit is this one.
     getBranchesAtHead: (sha) => get(`/commits/${sha}/branches-where-head`),
-    dispatch: (workflow, ref) =>
-      callApi('GitHub', `${base}/actions/workflows/${workflow}/dispatches`, {
+    async dispatch(workflow, ref) {
+      await callApi('GitHub', `${base}/actions/workflows/${workflow}/dispatches`, {
         method: 'POST',
         headers: { ...headers, 'Content-Type': 'application/json' },
         body: JSON.stringify({ ref }),
-      }),
+      });
+      cache.clear();
+    },
     async listRuns(workflow, filter) {
       const query = new URLSearchParams({ ...filter, per_page: 5 });
       const { workflow_runs: runs } = await get(`/actions/workflows/${workflow}/runs?${query}`);

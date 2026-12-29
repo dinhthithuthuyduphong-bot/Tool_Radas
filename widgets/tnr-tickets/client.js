@@ -34,6 +34,7 @@ export default async function render(el, api) {
         ...names.map((name) => h('option', { value: name }, name)));
       if (names.includes(selected)) status.value = selected;
       show();
+      api.setStatus(`${tickets.length} tickets`);
     } catch (err) {
       message.textContent = err.message;
     } finally {

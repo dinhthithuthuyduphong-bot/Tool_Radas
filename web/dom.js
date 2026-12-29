@@ -9,6 +9,7 @@ export const formatTime = (iso) =>
   new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
 export const STATUS = {
+  stopped: 'Stopped',
   success: 'Passed', failure: 'Failed', cancelled: 'Cancelled', aborted: 'Cancelled', unstable: 'Unstable',
   timed_out: 'Timed out', queued: 'Queued', in_progress: 'Running', running: 'Running',
   paused: 'Waiting for you to resolve a conflict', review: 'Waiting for your confirmation',
@@ -20,10 +21,38 @@ export const runItem = (run, label) => h('li', {},
   h('span', { className: `status ${run.status}` }, STATUS[run.status] ?? run.status),
   h('small', {}, formatTime(run.startedAt)));
 
-// Calls load now, then again after every interval.
-export function poll(load, interval, onError) {
-  const now = () => load().catch(onError);
-  const timer = setInterval(now, interval);
+// Calls load now, then again after getInterval() milliseconds. Pauses while the browser tab is hidden.
+export function poll(load, getInterval, onError) {
+  let timer;
+  const now = async () => {
+    clearTimeout(timer);
+    try {
+      if (!document.hidden) await load();
+    } catch (err) {
+      onError(err);
+    }
+    clearTimeout(timer);
+    timer = setTimeout(now, getInterval());
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) now(); });
   now();
-  return { now, stop: () => clearInterval(timer) };
+  return { now };
+}
+
+// Refresh quickly while something is running, and slowly otherwise.
+export const pollSpeed = (isActive) => (isActive ? 5000 : 30_000);
+
+// A field with its label. help: explanation shown by the "?" button.
+let fieldCount = 0;
+export function labeled(text, control, help, ...after) {
+  control.id ||= `field-${++fieldCount}`;
+  const label = h('label', { htmlFor: control.id }, text);
+  if (!help) return h('div', { className: 'field' }, label, control, ...after);
+  const hint = h('p', { className: 'hint', hidden: true }, help);
+  const tip = h('button', { type: 'button', className: 'tip', ariaLabel: `Help: ${text}`, ariaExpanded: 'false' }, '?');
+  tip.onclick = () => {
+    hint.hidden = !hint.hidden;
+    tip.ariaExpanded = String(!hint.hidden);
+  };
+  return h('div', { className: 'field' }, h('div', { className: 'label-row' }, label, tip), hint, control, ...after);
 }
