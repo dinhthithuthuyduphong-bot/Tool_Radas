@@ -23,7 +23,7 @@ main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 3
 section { min-width: 0; padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
 section label { display: block; color: var(--muted); font-size: 13px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 12px 0; }
-section input, select { width: 100%; padding: 7px 9px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
+section input, select, textarea { width: 100%; padding: 7px 9px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
 button { padding: 7px 14px; color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent); border-radius: 4px; font: inherit; cursor: pointer; }
 button.plain { color: var(--text); background: none; border-color: var(--line); }
 button:disabled { opacity: .5; cursor: default; }
@@ -34,7 +34,7 @@ button:disabled { opacity: .5; cursor: default; }
 .runs small { margin-left: auto; }
 a { color: var(--accent); }
 small { color: var(--muted); }
-.status.failure { color: var(--bad); }
+.status.failure, .status.paused { color: var(--bad); }
 .status.success { color: var(--accent); }
 table { width: 100%; border-collapse: collapse; }
 th { color: var(--muted); font-size: 13px; font-weight: normal; text-align: left; }
@@ -47,3 +47,19 @@ summary { margin-top: 12px; cursor: pointer; }
 .tickets summary { margin: 0; padding: 8px 0; }
 .tickets summary small { display: block; }
 .tickets p { margin: 0 0 8px; }
+.description { white-space: pre-wrap; overflow-wrap: anywhere; }
+textarea { resize: vertical; }
+#widget-integration { grid-column: 1 / -1; }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 24px; }
+.split > * { min-width: 0; }
+.split form > label { margin-bottom: 10px; }
+.split h3 { margin-top: 0; }
+.console { height: 440px; margin: 10px 0 0; padding: 12px; overflow: auto; color: #dbe5e2; background: #141918; border-radius: 4px; font: 13px/1.5 ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+.console .step { color: #7fd6c1; font-weight: bold; }
+.console .command { color: #f0d58a; }
+.console .error { color: #ff9b92; font-weight: bold; }
+.conflict { margin-top: 10px; padding: 12px; border: 1px solid var(--bad); border-radius: 4px; }
+.conflict p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.branch { margin: 12px 0; }
+.branch small { display: block; min-height: 1.5em; }
+.branch button { padding: 3px 10px; font-size: 13px; }

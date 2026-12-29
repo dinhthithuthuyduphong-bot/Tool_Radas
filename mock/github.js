@@ -1,30 +1,72 @@
-// Giả lập phần GitHub REST API mà tool dùng, cùng đường dẫn với API thật.
-import http from 'node:http';
-import { createRunStore, readBody } from './runs.js';
+// Giả lập phần GitHub REST API mà tool dùng, đọc dữ liệu từ repo git mẫu.
+// Workflow thất bại khi bsw_path trống hoặc có chữ "fail".
+import { createMockServer, json, page, stateOf } from './http.js';
+import { gitRead, readPulls } from './sample-repo.js';
 
-export function createMockGithub() {
-  const store = createRunStore();
-  return http.createServer(async (req, res) => {
-    const { pathname } = new URL(req.url, 'http://localhost');
-    const match = pathname.match(/^(\/repos\/[^/]+\/[^/]+\/actions\/workflows\/[^/]+)\/(dispatches|runs)$/);
-    if (req.method === 'POST' && match?.[2] === 'dispatches') {
-      const { ref, inputs } = JSON.parse(await readBody(req));
-      if (!ref) return res.writeHead(422).end();
-      store.add(match[1], inputs);
+export function createMockGithub({ repoDir, queueMs = 2000, runMs = 8000 }) {
+  const runs = [];
+  const git = (...args) => gitRead(repoDir, ...args);
+  const succeeds = (n) => /bsw_path="(?!.*fail)[^"]+"/.test(git('show', `${n.sha}:byd/create_ota.sh`));
+
+  return createMockServer(({ req, res, url, origin, body }) => {
+    const match = url.pathname.match(/^(\/repos)?(\/[^/]+\/[^/]+)(\/.*)$/);
+    if (!match) return false;
+    const [, isApi, repo, path] = match;
+    if (!isApi) return page(res, `Trang GitHub giả lập\n${repo}${path}`);
+    let m;
+
+    if ((m = path.match(/^\/pulls\/(\d+)(\/commits)?$/))) {
+      const pull = readPulls(repoDir).find((p) => p.number === Number(m[1]));
+      if (!pull) return false;
+      const { shas, ...info } = pull;
+      return json(res, !m[2] ? { ...info, commits: shas.length } : shas.map((sha) => ({
+        sha,
+        commit: { message: git('show', '-s', '--format=%B', sha) },
+        parents: git('show', '-s', '--format=%P', sha).split(' ').map((p) => ({ sha: p })),
+      })));
+    }
+    if ((m = path.match(/^\/commits\/([0-9a-f]+)\/branches-where-head$/))) {
+      const names = git('for-each-ref', '--format=%(refname:lstrip=2)', `--points-at=${m[1]}`, 'refs/heads');
+      return json(res, names.split('\n').filter(Boolean).map((name) => ({ name, commit: { sha: m[1] } })));
+    }
+    if ((m = path.match(/^\/actions\/workflows\/([^/]+)\/dispatches$/)) && req.method === 'POST') {
+      const { ref } = JSON.parse(body);
+      let sha;
+      try {
+        sha = git('rev-parse', '--verify', `refs/heads/${ref}`);
+        git('cat-file', '-e', `${sha}:.github/workflows/${m[1]}`);
+      } catch {
+        return json(res, { message: 'No ref or workflow found' }, 422);
+      }
+      const number = runs.filter((r) => r.workflow === m[1]).length + 1;
+      runs.unshift({ id: runs.length + 1, number, workflow: m[1], branch: ref, sha, startedAt: Date.now() });
       return res.writeHead(204).end();
     }
-    if (req.method === 'GET' && match?.[2] === 'runs') {
-      const runs = store.list(match[1]).map((r) => ({
-        run_number: r.number,
-        status: r.state,
-        conclusion: r.state === 'completed' ? (r.passed ? 'success' : 'failure') : null,
-        html_url: `http://${req.headers.host}/mock-run/${r.number}`,
-        created_at: new Date(r.startedAt).toISOString(),
-      }));
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      return res.end(JSON.stringify({ total_count: runs.length, workflow_runs: runs }));
+    if ((m = path.match(/^\/actions\/workflows\/([^/]+)\/runs$/))) {
+      const { branch, head_sha: sha } = Object.fromEntries(url.searchParams);
+      const list = runs.filter((r) => r.workflow === m[1] && (!branch || r.branch === branch) && (!sha || r.sha === sha));
+      return json(res, {
+        total_count: list.length,
+        workflow_runs: list.slice(0, Number(url.searchParams.get('per_page')) || 30).map((r) => {
+          const status = stateOf(r.startedAt, { queueMs, runMs });
+          return {
+            id: r.id, run_number: r.number, head_branch: r.branch, head_sha: r.sha, status,
+            conclusion: status === 'completed' ? (succeeds(r) ? 'success' : 'failure') : null,
+            html_url: `${origin}${repo}/actions/runs/${r.id}`,
+            created_at: new Date(r.startedAt).toISOString(),
+          };
+        }),
+      });
     }
-    if (pathname.startsWith('/mock-run/')) return res.end('Mock GitHub run');
-    res.writeHead(404).end();
+    if ((m = path.match(/^\/actions\/runs\/(\d+)\/artifacts$/))) {
+      const run = runs.find((r) => r.id === Number(m[1]));
+      if (!run) return false;
+      const name = `ota-package-${run.workflow === 'byd.yaml' ? 'KmsOn' : 'KmsOff'}`;
+      return json(res, {
+        artifacts: [{ id: run.id, name, expired: false, archive_download_url: `${origin}/repos${repo}/actions/artifacts/${run.id}/zip` }],
+      });
+    }
+    if (/^\/actions\/artifacts\/\d+\/zip$/.test(path)) return page(res, 'File output giả lập');
+    return false;
   });
 }

@@ -5,7 +5,7 @@ import { HttpError } from './errors.js';
 const root = new URL('../', import.meta.url);
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css' };
 
-export async function createApp(config, env = process.env) {
+export async function createApp(config, env) {
   const widgets = new Map();
   for (const id of config.widgets) {
     const { default: create } = await import(`../widgets/${id}/server.js`);

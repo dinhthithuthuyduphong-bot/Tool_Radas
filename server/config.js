@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 
-const dir = new URL('../config/', import.meta.url);
+const read = (name) => JSON.parse(readFileSync(new URL(`../config/${name}`, import.meta.url), 'utf8'));
+
+export const loadSampleConfig = () => read('config.sample.json');
 
 // config.local.json (không commit) ghi đè từng khóa cấp một của config.sample.json.
 export function loadConfig() {
-  const read = (name) => JSON.parse(readFileSync(new URL(name, dir), 'utf8'));
-  const local = existsSync(new URL('config.local.json', dir)) ? read('config.local.json') : {};
-  return { ...read('config.sample.json'), ...local };
+  const hasLocal = existsSync(new URL('../config/config.local.json', import.meta.url));
+  return { ...loadSampleConfig(), ...(hasLocal && read('config.local.json')) };
 }

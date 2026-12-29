@@ -1,0 +1,14 @@
+name: OTA
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash byd/create_ota.sh KmsOff
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ota-package-KmsOff
+          path: dist/

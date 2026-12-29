@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { startEnvironment } from './helpers.js';
+
+let env;
+before(async () => { env = await startEnvironment(); });
+after(() => env.stop());
+
+test('ticket mẫu đi hết 3 widget', async () => {
+  // Widget 1
+  const run = await env.integrate('TNR-101');
+  assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
+  const branch = 'int/TNR-101';
+  const show = (file) => env.git('show', `refs/heads/${branch}:${file}`);
+  assert.equal(env.git('log', '-1', '--format=%s', branch), 'TNR-101 SW INT trigger auto for SAMPLE_BSW_1.0.0');
+  assert.equal(env.git('rev-parse', 'SAMPLE_BSW_1.0.0^{commit}'), env.git('rev-parse', branch));
+  assert.match(show('byd/config/bsw_config_s6hc.sh'), /TAG_NAME="SAMPLE_BSW_1.0.0"\nF195=\{66,77,88\}/);
+  assert.match(show('byd/config/bsw_config_s7ev.sh'), /TAG_NAME="SAMPLE_BSW_1.0.0"\nF195=\{11,22,33\}/);
+  assert.match(show('other/bsw_config_demo.sh'), /TAG_NAME="KEEP_ME"/);
+  assert.match(show('byd/create_ota.sh'), /^bsw_path="\/srv\/bsw\/v1"$/m);
+  assert.match(show('src/diagnostic.h'), /DIAG_LEVEL 2/); // PR 12
+  assert.match(show('src/ota.h'), /OTA_RETRY 3/); // PR 13
+  assert.match(show('src/can.h'), /CAN_TIMEOUT_MS 100/); // revert PR 10
+
+  // Widget 3 chưa có output khi GitHub Actions chưa chạy
+  const query = `ticket=TNR-101&branch=${branch}`;
+  assert.deepEqual(await env.get(`/api/jenkins/outputs?${query}`), { run: null, outputs: [] });
+
+  // Widget 2
+  assert.deepEqual((await env.get('/api/github-actions/branches?ticket=tnr-101')).map((b) => b.name), [branch]);
+  assert.equal((await env.post('/api/github-actions/trigger', { ticket: 'TNR-101', branch: 'main', target: 'KmsOn' })).status, 400);
+  assert.equal((await env.post('/api/github-actions/trigger', { ticket: 'TNR-101', branch, target: 'KmsOn' })).status, 200);
+  const [action] = await env.waitFor(
+    () => env.get(`/api/github-actions/runs?branch=${branch}`), ([r]) => r?.status === 'success');
+  assert.equal(action.target, 'KmsOn');
+
+  // Widget 3
+  const { outputs: [output] } = await env.get(`/api/jenkins/outputs?${query}`);
+  assert.equal(output.name, 'ota-package-KmsOn');
+  const copy = async (destination) => {
+    const { data } = await env.post('/api/jenkins/trigger', { ticket: 'TNR-101', branch, source: output.url, destination });
+    const find = async () => (await env.get('/api/jenkins/builds')).find((b) => b.queueId === data.queueId);
+    return env.waitFor(find, (b) => b && b.status !== 'in_progress');
+  };
+  const passed = await copy('/mnt/share');
+  assert.equal(passed.status, 'success');
+  const buildPage = await (await fetch(passed.url)).text();
+  assert.ok(buildPage.includes(`"SOURCE_URL": "${output.url}"`) && buildPage.includes('"DEST_PATH": "/mnt/share"'));
+  assert.equal((await copy('khong-tuyet-doi')).status, 'failure');
+  const other = await env.post('/api/jenkins/trigger', { ticket: 'TNR-101', branch, source: 'http://x/', destination: '/a' });
+  assert.equal(other.status, 409);
+
+  // Chạy lại: branch và tag đã có thì dừng
+  const again = await env.integrate('TNR-101');
+  assert.equal(again.status, 'failure');
+  assert.match(again.lines.at(-1).text, /Đã có trên GitHub/);
+});
+
+test('GitHub Actions failed thì không có output để copy', async () => {
+  await env.integrate('TNR-103', { bswPath: '/fail' });
+  const branch = 'int/TNR-103';
+  await env.post('/api/github-actions/trigger', { ticket: 'TNR-103', branch, target: 'KmsOff' });
+  const load = () => env.get(`/api/jenkins/outputs?ticket=TNR-103&branch=${branch}`);
+  const { run, outputs } = await env.waitFor(load, (o) => o.run?.status === 'failure');
+  assert.equal(run.target, 'KmsOff');
+  assert.deepEqual(outputs, []);
+});

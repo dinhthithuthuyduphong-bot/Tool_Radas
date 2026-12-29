@@ -1,0 +1,14 @@
+name: BYD OTA
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash byd/create_ota.sh KmsOn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ota-package-KmsOn
+          path: dist/

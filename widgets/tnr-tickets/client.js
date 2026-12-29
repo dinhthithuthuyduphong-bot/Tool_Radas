@@ -2,7 +2,7 @@ import { h, formatTime } from '/web/dom.js';
 
 export default async function render(el, api) {
   let tickets = [];
-  const search = h('input', { type: 'search', placeholder: 'Mã, tiêu đề, người xử lý', ariaLabel: 'Tìm ticket' });
+  const search = h('input', { type: 'search', placeholder: 'Tìm ticket', ariaLabel: 'Tìm ticket' });
   const status = h('select', { ariaLabel: 'Trạng thái' });
   const message = h('p', { className: 'message', role: 'status' });
   const list = h('div', { className: 'tickets' });
@@ -17,7 +17,7 @@ export default async function render(el, api) {
     list.replaceChildren(...found.map((t) => h('details', {},
       h('summary', {}, h('strong', {}, t.id), ` ${t.title}`,
         h('small', {}, `${t.status}, ưu tiên ${t.priority}, ${t.assignee ?? 'chưa giao'}`)),
-      h('p', {}, t.description),
+      h('p', { className: 'description' }, t.description),
       h('p', {}, h('a', { href: t.url, target: '_blank', rel: 'noreferrer' }, 'Mở trên TnR'),
         ` cập nhật ${formatTime(t.updatedAt)}`))));
   };

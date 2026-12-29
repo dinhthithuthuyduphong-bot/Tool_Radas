@@ -1,9 +1,18 @@
-// Chạy tool cùng GitHub, Jenkins và TnR giả lập.
+// Chạy tool với GitHub, Jenkins, Jira giả lập. Luôn dùng config mẫu và không đọc token,
+// để chạy thử không bao giờ chạm vào hệ thống thật.
 import { createMockGithub } from '../mock/github.js';
 import { createMockJenkins } from '../mock/jenkins.js';
-import { createMockTnr } from '../mock/tnr.js';
+import { createMockJira } from '../mock/jira.js';
+import { createSampleRepo } from '../mock/sample-repo.js';
+import { createApp } from './app.js';
+import { loadSampleConfig } from './config.js';
 
-createMockGithub().listen(4001, '127.0.0.1');
+const config = loadSampleConfig();
+const repoDir = config.repo.cloneUrl;
+createSampleRepo(repoDir);
+createMockGithub({ repoDir }).listen(4001, '127.0.0.1');
 createMockJenkins().listen(4002, '127.0.0.1');
-createMockTnr().listen(4003, '127.0.0.1');
-await import('./index.js');
+createMockJira({ repoDir, webUrl: config.repo.webUrl }).listen(4003, '127.0.0.1');
+
+const app = await createApp(config, {});
+app.listen(config.port, config.host, () => console.log(`Mở http://${config.host}:${config.port}`));
