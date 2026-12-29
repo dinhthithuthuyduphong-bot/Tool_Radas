@@ -1,4 +1,5 @@
 import { formatTime, h, STATUS } from '/web/dom.js';
+import { createLinkList } from '/web/link-list.js';
 import { createTicketInput, getTicket, onTicketChange, onTicketOpen, refreshTicket } from '/web/ticket.js';
 import { conflictPanel, reportPanel, reviewPanel } from '/widgets/integration/client-panels.js';
 
@@ -12,10 +13,18 @@ const NAMES = [...Object.keys(LABELS), 'bswPath'];
 export default async function render(el, api) {
   // ---------- form
   const errors = {};
+  const controls = {}; // every field by name, each with a value
   const field = (name, label, control) => {
     control.name = name;
+    controls[name] = control;
     errors[name] = h('span', { className: 'field-error' });
     return h('label', {}, label, control, errors[name]);
+  };
+  const linkField = (name, label) => {
+    controls[name] = createLinkList(label);
+    controls[name].el.dataset.field = name;
+    errors[name] = h('span', { className: 'field-error' });
+    return h('div', { className: 'link-field' }, h('small', {}, `${label} (optional)`), controls[name].el, errors[name]);
   };
   const text = () => h('input', { required: true, autocomplete: 'off' });
   const area = (placeholder) => h('textarea', { rows: 2, placeholder });
@@ -38,18 +47,17 @@ export default async function render(el, api) {
       field('baseBranch', 'Base branch', text()), field('releaseBranch', 'Release branch', text()),
       field('tag', 'Tag name', text()), field('bswPath', 'BSW path', text())),
     field('f195', 'F195 (optional)', area('s6hc = 66 77 88; s7ev = 11 22 33')),
-    field('cherryPick', 'Cherry-pick links, separated by ; (optional)', area('')),
-    field('revert', 'Revert links, separated by ; (optional)', area('')),
+    linkField('cherryPick', 'Cherry-pick links'), linkField('revert', 'Revert links'),
     mismatch, h('div', { className: 'choices' }, check, submit, hint), outcome);
 
-  const valueOf = (name) => form.elements[name].value.trim();
+  const valueOf = (name) => controls[name].value.trim();
   const hasValues = () => NAMES.some(valueOf);
 
   // owner: the ticket these details belong to. loaded: the values read from that ticket.
   let { owner = '', loaded = {}, values = {} } = JSON.parse(localStorage.getItem(STORE) ?? '{}');
-  for (const name of NAMES) form.elements[name].value = values[name] ?? '';
+  for (const name of NAMES) controls[name].value = values[name] ?? '';
   const save = () => {
-    values = Object.fromEntries(NAMES.map((name) => [name, form.elements[name].value]));
+    values = Object.fromEntries(NAMES.map((name) => [name, controls[name].value]));
     localStorage.setItem(STORE, JSON.stringify({ owner, loaded, values }));
   };
   const isEdited = () => Object.keys(LABELS).some((name) => valueOf(name) && valueOf(name) !== (loaded[name] ?? ''));
@@ -57,9 +65,10 @@ export default async function render(el, api) {
   const showErrors = (field, message) => {
     for (const [name, error] of Object.entries(errors)) {
       error.textContent = name === field ? message : '';
-      form.elements[name].ariaInvalid = String(name === field);
+      if (controls[name].setError) controls[name].setError(error.textContent);
+      else controls[name].ariaInvalid = String(name === field);
     }
-    if (errors[field]) form.elements[field].focus();
+    if (errors[field] && !controls[field].setError) controls[field].focus();
   };
 
   // ---------- ticket, console and history
@@ -97,7 +106,7 @@ export default async function render(el, api) {
     }
   };
   const setValues = (next) => {
-    for (const name of NAMES) form.elements[name].value = next[name] ?? '';
+    for (const name of NAMES) controls[name].value = next[name] ?? '';
     showErrors();
     save();
     update();
@@ -118,7 +127,7 @@ export default async function render(el, api) {
     try {
       const { fields, description } = await api.get(`ticket?ticket=${encodeURIComponent(key)}`);
       if (key !== getTicket()) return;
-      const bswPath = owner === key ? form.elements.bswPath.value : '';
+      const bswPath = owner === key ? controls.bswPath.value : '';
       owner = key;
       loaded = fields;
       setValues({ ...fields, bswPath });
@@ -141,8 +150,9 @@ export default async function render(el, api) {
   form.oninput = (event) => {
     if (event.target === ticket.input) return;
     if (!owner || !hasValues()) owner = getTicket();
-    if (errors[event.target.name]) errors[event.target.name].textContent = '';
-    event.target.ariaInvalid = 'false';
+    const name = event.target.closest('[data-field]')?.dataset.field ?? event.target.name;
+    if (errors[name]) errors[name].textContent = '';
+    if (!controls[name]?.setError) event.target.ariaInvalid = 'false';
     save();
     update();
   };
@@ -249,12 +259,12 @@ export default async function render(el, api) {
   };
   // Puts a suggested link right before the link that conflicts.
   const addLink = (action, link, before) => {
-    const input = form.elements[action === 'revert' ? 'revert' : 'cherryPick'];
-    const links = input.value.split(/[;\n]/).map((l) => l.trim()).filter(Boolean);
+    const list = controls[action === 'revert' ? 'revert' : 'cherryPick'];
+    const links = list.value.split('; ').filter(Boolean);
     if (links.includes(link)) return;
     const index = links.indexOf(before);
     links.splice(index < 0 ? links.length : index, 0, link);
-    input.value = links.join('; ');
+    list.value = links.join('; ');
     save();
     update();
   };

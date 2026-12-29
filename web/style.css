@@ -87,3 +87,6 @@ button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent)
 details > .description { max-height: 220px; margin: 8px 0 20px; overflow: auto; }
 .split details:first-child summary { margin-top: 0; }
 .tickets details > button { margin-bottom: 8px; }
+.link-field { margin-bottom: 14px; }
+.link-row { display: flex; gap: 6px; margin-top: 4px; }
+.link-row input { flex: 1; min-width: 0; font-size: 13px; }
