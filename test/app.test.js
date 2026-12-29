@@ -22,14 +22,14 @@ test('mượn máy, không cho mượn trùng, dữ liệu còn sau khi khởi �
 
 test('đọc ticket từ Jira', async () => {
   const tickets = await env.get('/api/tnr-tickets/list');
-  assert.deepEqual(tickets.map((t) => t.id), ['TNR-101', 'TNR-102', 'TNR-103', 'TNR-104']);
+  assert.deepEqual(tickets.map((t) => t.id), ['TNR-101', 'TNR-102', 'TNR-103', 'TNR-104', 'TNR-105']);
   assert.match(tickets[0].url, /\/browse\/TNR-101$/);
 });
 
 test('chặn POST không phải JSON và file ngoài web', async () => {
   const res = await fetch(`${env.base}/api/machines/release`, { method: 'POST', body: '{}' });
   assert.equal(res.status, 415);
-  for (const path of ['/config/config.sample.json', '/widgets/machines/server.js', '/web/..%2fpackage.json']) {
+  for (const path of ['/config/config.sample.json', '/widgets/machines/server.js', '/widgets/integration/conflicts.js', '/web/..%2fpackage.json']) {
     assert.equal((await fetch(env.base + path)).status, 404);
   }
 });

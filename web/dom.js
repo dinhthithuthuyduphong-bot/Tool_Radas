@@ -11,7 +11,8 @@ export const formatTime = (iso) =>
 export const STATUS = {
   success: 'Pass', failure: 'Failed', cancelled: 'Đã hủy', aborted: 'Đã hủy', unstable: 'Không ổn định',
   timed_out: 'Quá thời gian', queued: 'Đang chờ', in_progress: 'Đang chạy', running: 'Đang chạy',
-  paused: 'Đang chờ xử lý conflict',
+  paused: 'Đang chờ xử lý conflict', review: 'Chờ xác nhận trước khi push', checked: 'Đã kiểm tra xong',
+  unfinished: 'Chưa xong',
 };
 
 export const runItem = (run, label) => h('li', {},

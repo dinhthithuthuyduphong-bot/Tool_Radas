@@ -23,6 +23,7 @@ Ticket mẫu:
 | TNR-102 | Cherry-pick bị conflict |
 | TNR-103 | Chỉ đổi tag, không cherry-pick hay revert |
 | TNR-104 | Ticket viết tự do, thiếu release branch |
+| TNR-105 | Conflict vì thiếu PR liên quan, thử nút Kiểm tra |
 
 Path BSW có chữ `fail` làm GitHub Actions giả lập thất bại. Path đích không phải đường dẫn tuyệt đối làm Jenkins giả lập thất bại.
 
@@ -30,7 +31,10 @@ Path BSW có chữ `fail` làm GitHub Actions giả lập thất bại. Path đ�
 
 1. **Trigger Integration**: tạo release branch, cherry-pick, revert, sửa file, commit, rồi push branch và tag cùng lúc.
    Mọi lệnh git làm thay đổi repo đều hiện trong console. Lỗi trước bước push thì GitHub chưa thay đổi gì.
-   Khi conflict, tool dừng lại: sửa file trong thư mục được báo rồi bấm chạy tiếp, hoặc hủy.
+   - **Kiểm tra** chạy thử, không push: báo link nào conflict và gợi ý PR có thể còn thiếu.
+   - Khi conflict, chọn hoặc sửa từng đoạn ngay trên web. Tool không bao giờ tự chọn bên nào.
+   - Nếu có conflict đã sửa, phải xem lại và xác nhận thì tool mới push. Không có conflict thì tự push.
+   - Tên người sửa và file conflict được ghi vào commit cherry-pick/revert. Log mỗi lần chạy lưu ở `data/logs/`.
 2. **GitHub Actions**: ticket → commit gắn với ticket trên Jira → branch. KmsOn chạy `byd.yaml`, KmsOff chạy `OTA.yaml`.
 3. **Jenkins Copy**: ticket → branch → lần chạy mới nhất trên đúng commit hiện tại. Nếu pass thì tìm link
    Azure trong log và gọi pipeline với link đó cùng path đích.
@@ -60,7 +64,7 @@ mock/            GitHub, Jenkins, Jira giả lập
 ```
 
 Thêm widget: tạo `widgets/<id>/server.js` (export default hàm nhận `{ config, env }`, trả về `{ title, routes }`)
-và `client.js` (export default `render(el, api)`, có thể trả về hàm dọn dẹp), rồi thêm `<id>` vào `widgets` trong config.
+và `client.js` (export default `render(el, api)`, có thể trả về hàm dọn dẹp; file phụ đặt tên `client-*.js`), rồi thêm `<id>` vào `widgets` trong config.
 
 ## Dùng với hệ thống thật
 
@@ -91,5 +95,8 @@ GitHub chỉ cho chạy workflow bằng tay khi file workflow cũng có trên de
 - Việc tìm commit từ ticket dùng API nội bộ của Jira (`dev-status`), cần thử lại trên Jira thật.
 - Link Azure có chữ ký SAS (`sig=...`) là link có quyền tải. Nó được hiện trong tham số của build Jenkins. Nếu GitHub che
   link bằng `***` trong log thì tool không lấy được.
-- Console của lần chạy gần nhất chỉ giữ trong bộ nhớ, tắt tool là mất.
+- Tắt hoặc mở lại trang thì lần chạy vẫn còn, nhưng tắt tool khi đang chờ sửa conflict thì phải chạy lại từ đầu.
+- Tên người sửa conflict do người dùng tự nhập.
+- Hết conflict không có nghĩa là code đúng, vẫn cần build và người hiểu thay đổi xem lại.
+- `data/logs/` chứa diff của code và không tự xóa.
 - Danh sách máy nhập tay, lưu ở `data/machines.json`.

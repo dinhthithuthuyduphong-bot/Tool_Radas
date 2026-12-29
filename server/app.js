@@ -61,10 +61,10 @@ async function readJson(req) {
 
 async function sendStatic(widgets, req, res, path) {
   if (req.method !== 'GET') throw new HttpError(405, 'Không hỗ trợ');
-  const widgetId = path.match(/^\/widgets\/([\w-]+)\/client\.js$/)?.[1];
+  const widgetId = path.match(/^\/widgets\/([\w-]+)\/client(-[\w-]+)?\.js$/)?.[1];
   let file;
   if (path === '/') file = 'web/index.html';
-  else if (widgets.has(widgetId)) file = `widgets/${widgetId}/client.js`;
+  else if (widgets.has(widgetId)) file = path.slice(1);
   else if (/^\/web\/[\w-]+\.(js|css)$/.test(path)) file = path.slice(1);
   else throw new HttpError(404, 'Không tìm thấy');
 

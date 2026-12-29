@@ -42,6 +42,15 @@ Tag name: SAMPLE_BSW_1.1.0`,
 
 Tham khảo thêm ${webUrl}/pull/14 (không cần lấy).`,
   },
+  {
+    id: '10105', key: 'TNR-105', summary: 'SW Integration thiếu PR liên quan', status: 'Open', priority: 'High', assignee: 'Bình',
+    description: `Ticket mẫu để thử nút Kiểm tra: PR 18 dựa trên PR 17, nhưng ticket không nhắc tới PR 17.
+
+Base branch: ${BASE_BRANCH}
+Release branch: int/TNR-105
+Tag name: SAMPLE_BSW_1.3.0
+Cherry-pick: ${webUrl}/pull/12; ${webUrl}/pull/18`,
+  },
 ];
 
 export function createMockJira({ repoDir, webUrl }) {

@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
-import { writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { applyResolution, describeFile, parseResolution } from '../widgets/integration/conflicts.js';
 import { parseDescription } from '../widgets/integration/description.js';
+import { createGit } from '../widgets/integration/git.js';
 import { parseInput } from '../widgets/integration/input.js';
 import { findOutputLinks } from '../widgets/jenkins/output-links.js';
 import { startEnvironment } from './helpers.js';
@@ -13,29 +16,130 @@ after(() => env.stop());
 
 const branches = () => env.git('for-each-ref', '--format=%(refname:lstrip=2)', 'refs/heads', 'refs/tags').split('\n');
 
-test('conflict: dừng lại, hủy thì không push', async () => {
+const FILE = 'src/voltage.h';
+const choose = (choice, text) => ({ user: 'An', files: { [FILE]: { blocks: [{ choice, text }] } } });
+
+test('conflict: hiện hai bản, hủy thì không push', async () => {
   const run = await env.integrate('TNR-102');
   assert.equal(run.status, 'paused');
-  assert.deepEqual(run.conflict.files, ['src/voltage.h']);
-  assert.ok(run.lines.some((l) => l.text.includes('CONFLICT')));
+  const [file] = run.prompt.files;
+  assert.equal(file.path, FILE);
+  assert.deepEqual(file.blocks.map(({ ours, theirs }) => ({ ours, theirs })),
+    [{ ours: '#define VOLTAGE_LIMIT 11\n', theirs: '#define VOLTAGE_LIMIT 14\n' }]);
+  assert.match(file.oursBy, /Hạ VOLTAGE_LIMIT/);
+  assert.deepEqual(run.prompt.related, []);
   assert.equal((await env.post('/api/integration/start', {})).status, 409);
 
-  await env.post('/api/integration/cancel', {});
-  assert.equal((await env.settled()).status, 'cancelled');
+  assert.equal((await env.answer('cancel', { promptId: run.prompt.id })).status, 'cancelled');
   assert.deepEqual(branches(), ['main', 'release/2026.12']);
 });
 
-test('conflict: chỉ chạy tiếp khi đã sửa xong', async () => {
-  const { conflict } = await env.integrate('TNR-102');
-  await env.post('/api/integration/continue', {});
-  assert.equal((await env.settled()).status, 'paused');
+test('conflict: phải chọn đủ, sửa xong phải xác nhận mới push', async () => {
+  const { prompt } = await env.integrate('TNR-102');
+  const promptId = prompt.id;
+  await assert.rejects(env.answer('resolve', { promptId, user: 'An', files: {} }), /Chưa xử lý đoạn 1/);
+  await assert.rejects(env.answer('resolve', { promptId, ...choose('ours'), user: ' ' }), /tên của bạn/);
+  await assert.rejects(env.answer('resolve', { promptId, ...choose('custom', '<<<<<<< x\n') }), /còn dấu conflict/);
+  await assert.rejects(env.answer('resolve', { promptId: 99, ...choose('ours') }), /đã được xử lý/);
 
-  writeFileSync(join(conflict.dir, 'src/voltage.h'), '#define VOLTAGE_LIMIT 13\n');
-  await env.post('/api/integration/continue', {});
-  const run = await env.settled();
+  const review = await env.answer('resolve', { promptId, ...choose('custom', '#define VOLTAGE_LIMIT 13 // đã hỏi Bình') });
+  assert.equal(review.status, 'review', JSON.stringify(review.lines, null, 1));
+  assert.match(review.prompt.items[0].original, /\+#define VOLTAGE_LIMIT 14/);
+  assert.match(review.prompt.items[0].result, /\+#define VOLTAGE_LIMIT 13/);
+  assert.ok(!branches().includes('int/TNR-102'));
+
+  const run = await env.answer('confirm', { promptId: review.prompt.id, user: 'An' });
   assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
-  assert.match(env.git('show', 'int/TNR-102:src/voltage.h'), /LIMIT 13/);
+  assert.equal(env.git('show', `int/TNR-102:${FILE}`), '#define VOLTAGE_LIMIT 13 // đã hỏi Bình');
   assert.match(env.git('show', 'int/TNR-102:byd/config/bsw_config_s7ev.json'), /"F195": "\{44,55,66\}"/);
+  assert.match(env.git('log', '-1', '--format=%B', 'int/TNR-102~1'), /Conflict-resolved-by: An\nConflict-files: src\/voltage\.h/);
+
+  const [log] = await env.get('/api/integration/logs');
+  assert.deepEqual([log.ticket, log.kind, log.status], ['TNR-102', 'run', 'success']);
+  assert.match((await env.get(`/api/integration/log?name=${log.name}`)).text, /\$ git push/);
+  assert.equal((await env.post('/api/integration/confirm', { promptId: review.prompt.id, user: 'An' })).status, 409);
+  const bad = await fetch(`${env.base}/api/integration/log?name=..%2Fmachines.json`);
+  assert.equal(bad.status, 404);
+});
+
+test('conflict: giữ bản release thì bỏ qua commit, vẫn phải xác nhận', async () => {
+  const { prompt } = await env.integrate('TNR-102', { releaseBranch: 'int/keep', tag: 'KEEP' });
+  const review = await env.answer('resolve', { promptId: prompt.id, ...choose('ours') });
+  assert.equal(review.status, 'review', JSON.stringify(review.lines, null, 1));
+  assert.equal(review.prompt.items[0].result, '');
+  assert.equal((await env.answer('cancel', { promptId: review.prompt.id })).status, 'cancelled');
+  assert.ok(!branches().includes('int/keep'));
+});
+
+test('Kiểm tra revert: gợi ý PR cần revert trước', async () => {
+  // PR 17 đổi timer.h, PR 18 đổi tiếp: revert PR 17 sẽ conflict và gợi ý revert PR 18 trước.
+  const changes = { releaseBranch: 'int/rev', tag: 'REV', revert: `${env.webUrl}/pull/17` };
+  const { report } = await env.integrate('TNR-103', changes, 'check');
+  assert.equal(report.items[0].status, 'conflict');
+  assert.deepEqual(report.items[0].related.map((r) => r.link), [`${env.webUrl}/pull/18`]);
+});
+
+test('Kiểm tra: báo conflict, gợi ý PR còn thiếu, không push', async () => {
+  const before = branches();
+  const pull = (n) => `${env.webUrl}/pull/${n}`;
+  const { status, report } = await env.integrate('TNR-105', {}, 'check');
+  assert.equal(status, 'checked');
+  assert.deepEqual(report.items.map((i) => i.status), ['applied', 'conflict']);
+  assert.deepEqual(report.items[1].files, ['src/timer.h']);
+  assert.deepEqual(report.items[1].related.map((r) => r.link), [pull(17)]);
+
+  const fixed = await env.integrate('TNR-105', { cherryPick: [12, 17, 18].map(pull).join(';') }, 'check');
+  assert.deepEqual(fixed.report.items.map((i) => i.status), ['applied', 'applied', 'applied']);
+  assert.deepEqual(fixed.report.problems, []);
+
+  const many = await env.integrate('TNR-105', {
+    cherryPick: [18, 999, 12].map(pull).join(';'), f195: 'khong-co = 11 22', releaseBranch: 'main2', tag: 'T2',
+  }, 'check');
+  assert.deepEqual(many.report.items.map((i) => [i.status, i.uncertain]), [['conflict', false], ['error', true], ['applied', true]]);
+  assert.match(many.report.problems[0], /khong-co/);
+  assert.deepEqual(branches(), before);
+});
+
+test('ghi kết quả conflict: nhiều đoạn, CRLF, bảng mã khác UTF-8, file bị xóa một bên', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'radas-conflict-'));
+  const git = createGit(dir, () => {});
+  const write = (name, text) => writeFileSync(join(dir, name), text, 'latin1');
+  const commit = async (message) => { await git.run('add', '-A'); await git.run('commit', '-qm', message); };
+  try {
+    await git.run('init', '-q', '-b', 'main');
+    for (const [k, v] of [['user.name', 'T'], ['user.email', 't@example.invalid'], ['core.autocrlf', 'false']]) await git.run('config', k, v);
+    const body = (a, b) => `${a}\r\n1\r\n2\r\n3\r\n4\r\n5\r\n${b}\r\n`;
+    write('crlf.h', body('a', 'b')); write('sjis.h', '\x83\x65=0\n'); write('gone.h', 'x\n');
+    await commit('base');
+    await git.run('switch', '-qc', 'pr');
+    write('crlf.h', body('a-pr', 'b-pr')); write('sjis.h', '\x83\x65=2\n'); write('gone.h', 'y\n');
+    await commit('pr');
+    await git.run('switch', '-q', 'main');
+    write('crlf.h', body('a-rel', 'b-rel')); write('sjis.h', '\x83\x65=1\n'); rmSync(join(dir, 'gone.h'));
+    await commit('release');
+    assert.equal(await git.code('cherry-pick', 'pr'), 1);
+
+    const paths = await git.read('diff', '--name-only', '--diff-filter=U');
+    const files = await Promise.all(paths.map((p) => describeFile(git, dir, p)));
+    const find = (p) => files.find((f) => f.path === p);
+    assert.equal(find('crlf.h').blocks.length, 2);
+    assert.equal(find('sjis.h').editable, false);
+    assert.deepEqual(find('gone.h'), { path: 'gone.h', blocks: null, ours: false, theirs: true });
+
+    const conflict = { files };
+    const answer = (sjis) => ({ user: 'An', files: {
+      'crlf.h': { blocks: [{ choice: 'custom', text: 'é\nmới' }, { choice: 'both' }] },
+      'sjis.h': { blocks: [sjis] }, 'gone.h': { side: 'ours' },
+    } });
+    assert.throws(() => parseResolution(answer({ choice: 'custom', text: 'x' }), conflict), /UTF-8/);
+    await applyResolution(git, dir, conflict, parseResolution(answer({ choice: 'theirs' }), conflict), () => {});
+    assert.equal(readFileSync(join(dir, 'crlf.h'), 'utf8'), 'é\r\nmới\r\n1\r\n2\r\n3\r\n4\r\n5\r\nb-rel\r\nb-pr\r\n');
+    assert.equal(readFileSync(join(dir, 'sjis.h'), 'latin1'), '\x83\x65=2\n');
+    assert.ok(!existsSync(join(dir, 'gone.h')));
+    assert.deepEqual(await git.read('diff', '--name-only', '--diff-filter=U'), []);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
 });
 
 test('PR rebase, PR chưa merge, link commit và commit đã có sẵn', async () => {

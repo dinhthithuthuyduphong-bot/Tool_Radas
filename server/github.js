@@ -13,6 +13,7 @@ export function createGithub({ config, env }) {
   return {
     getPull: (number) => get(`/pulls/${number}`),
     getPullCommits: (number) => get(`/pulls/${number}/commits?per_page=100`),
+    getCommitPulls: (sha) => get(`/commits/${sha}/pulls`),
     // Các branch có commit này là commit mới nhất.
     getBranchesAtHead: (sha) => get(`/commits/${sha}/branches-where-head`),
     dispatch: (workflow, ref) =>

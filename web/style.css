@@ -34,7 +34,7 @@ button:disabled { opacity: .5; cursor: default; }
 .runs small { margin-left: auto; }
 a { color: var(--accent); }
 small { color: var(--muted); }
-.status.failure, .status.paused { color: var(--bad); }
+.status.failure, .status.paused, .status.review, .bad { color: var(--bad); }
 .status.success { color: var(--accent); }
 table { width: 100%; border-collapse: collapse; }
 th { color: var(--muted); font-size: 13px; font-weight: normal; text-align: left; }
@@ -58,9 +58,26 @@ textarea { resize: vertical; }
 .console .step { color: #7fd6c1; font-weight: bold; }
 .console .command { color: #f0d58a; }
 .console .error { color: #ff9b92; font-weight: bold; }
-.conflict { margin-top: 10px; padding: 12px; border: 1px solid var(--bad); border-radius: 4px; }
-.conflict p { margin: 0 0 10px; overflow-wrap: anywhere; }
 .branch { margin: 12px 0; }
 .branch small { display: block; min-height: 1.5em; }
 .branch button { padding: 3px 10px; font-size: 13px; }
 .console .warning { color: #f0a868; }
+.panel { margin-top: 20px; padding: 16px; border: 1px solid var(--line); border-radius: 4px; }
+.panel.alert { border-color: var(--bad); }
+.panel h4 { margin: 0; font: bold 14px ui-monospace, monospace; overflow-wrap: anywhere; }
+.panel p { margin: 6px 0; }
+.report { margin: 0; padding: 0; list-style: none; }
+.report li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.report small { display: block; }
+.related { padding: 4px 0 4px 16px; }
+button.small { padding: 2px 8px; font-size: 13px; }
+.file { margin: 16px 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.block { margin: 10px 0 20px; }
+.sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 10px; }
+.sides > * { min-width: 0; }
+.code, section textarea.code { margin: 2px 0; padding: 8px; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; font: 13px/1.5 ui-monospace, monospace; white-space: pre; }
+pre.code { max-height: 320px; }
+.context { margin: 4px 0; padding: 0 9px; color: var(--muted); font: 13px/1.5 ui-monospace, monospace; overflow: auto; }
+.choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.user { max-width: 320px; }

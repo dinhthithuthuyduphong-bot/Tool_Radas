@@ -25,6 +25,7 @@ export function createSampleRepo(target) {
   };
   const pulls = [];
   const pull = (number, title, method, commits) => {
+    const before = git('rev-parse', 'main');
     git('switch', '-qc', `pr-${number}`, 'main');
     for (const [message, files] of commits) commit(message, files);
     git('switch', '-q', 'main');
@@ -35,7 +36,8 @@ export function createSampleRepo(target) {
       git('commit', '-qm', `${title} (#${number})`);
     }
     pulls.push({
-      number, title, merged: method !== 'open',
+      number, landed: git('rev-list', `${before}..main`).split('\n').filter(Boolean),
+      title, merged: method !== 'open',
       merge_commit_sha: method === 'open' ? null : git('rev-parse', 'main'),
       shas: git('rev-list', '--reverse', '-n', String(commits.length), `pr-${number}`).split('\n'),
     });
@@ -66,6 +68,10 @@ export function createSampleRepo(target) {
     ['Tăng mức log', { 'src/log.h': '#define LOG_LEVEL 2\n' }],
   ]);
   pull(16, 'PR chưa merge', 'open', [['Thêm watchdog', { 'src/watchdog.h': '#define WATCHDOG_MS 50\n' }]]);
+
+  // PR 18 dựa trên PR 17: chỉ cherry-pick PR 18 thì conflict.
+  pull(17, 'Tăng chu kỳ timer', 'merge', [['Tăng chu kỳ timer lên 20', { 'src/timer.h': '#define TIMER_MS 20\n' }]]);
+  pull(18, 'Chỉnh timer cho s6hc', 'squash', [['Chỉnh timer thành 30', { 'src/timer.h': '#define TIMER_MS 30\n' }]]);
 
   git('push', '-q', temp, 'main', BASE_BRANCH, ...pulls.map((p) => `pr-${p.number}:refs/pull/${p.number}/head`));
   writeFileSync(join(temp, 'sample-pulls.json'), JSON.stringify(pulls));

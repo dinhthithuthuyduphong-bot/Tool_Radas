@@ -3,6 +3,17 @@ import { createInterface } from 'node:readline';
 
 const hideSecrets = (text) => text.replace(/(\/\/)[^/\s@]+@/g, '$1***@');
 
+// Việc cần làm khi lệnh thất bại.
+const HINTS = {
+  clone: 'Kiểm tra cloneUrl, mạng và quyền truy cập repo của máy chạy tool.',
+  fetch: 'Kiểm tra mạng, quyền truy cập repo và commit/PR còn tồn tại.',
+  'ls-remote': 'Kiểm tra mạng và quyền truy cập repo.',
+  switch: 'Kiểm tra base branch có đúng tên trên GitHub không.',
+  commit: 'Xem output của git ở console.',
+  push: 'Kiểm tra quyền push và branch protection. GitHub chưa thay đổi gì.',
+};
+const failure = (command, code) => new Error(`git ${command} thất bại (exit code ${code}). ${HINTS[command] ?? ''}`.trim());
+
 export function createGit(cwd, log) {
   // Không hỏi mật khẩu, không mở editor: thiếu quyền thì báo lỗi ngay thay vì treo.
   const env = {
@@ -33,11 +44,12 @@ export function createGit(cwd, log) {
     code: async (...args) => (await exec(args, true)).code,
     async run(...args) {
       const { code, lines } = await exec(args, true);
-      if (code !== 0) throw new Error(`git ${args[0]} thất bại (exit code ${code})`);
+      if (code !== 0) throw failure(args[0], code);
       return lines;
     },
     async clone(url, parent) {
-      if ((await exec(['clone', url, cwd], true, parent)).code !== 0) throw new Error('git clone thất bại');
+      const { code } = await exec(['clone', url, cwd], true, parent);
+      if (code !== 0) throw failure('clone', code);
     },
     // Lệnh chỉ đọc, không cần hiện ra console.
     read: async (...args) => (await exec(args, false)).lines,

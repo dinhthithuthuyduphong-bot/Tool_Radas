@@ -57,10 +57,15 @@ export async function startEnvironment() {
     base, config, webUrl, get, post, waitFor,
     startApp: async () => start(await createApp(config, {})),
     git: (...args) => gitRead(repoDir, ...args),
-    async integrate(ticket, changes = {}) {
+    async integrate(ticket, changes = {}, action = 'start') {
       const { fields } = await get(`/api/integration/ticket?ticket=${ticket}`);
-      const started = await post('/api/integration/start', { ...fields, ticket, bswPath: '/srv/bsw/v1', ...changes });
+      const started = await post(`/api/integration/${action}`, { ...fields, ticket, bswPath: '/srv/bsw/v1', ...changes });
       if (started.status !== 200) throw new Error(started.data.error);
+      return this.settled();
+    },
+    async answer(action, body) {
+      const { status, data } = await post(`/api/integration/${action}`, body);
+      if (status !== 200) throw new Error(data.error);
       return this.settled();
     },
     settled: () => waitFor(() => get('/api/integration/run'), (run) => run.status !== 'running'),
