@@ -1,0 +1,20 @@
+name: Sample regression
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        type: choice
+        options: [smoke, full]
+        default: smoke
+      note:
+        type: string
+        default: ""
+permissions: {}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Test giả lập, suite $SUITE, ghi chú $NOTE"
+        env:
+          SUITE: ${{ inputs.suite }}
+          NOTE: ${{ inputs.note }}
