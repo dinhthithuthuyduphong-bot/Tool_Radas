@@ -1,6 +1,6 @@
-// Giả lập Jenkins chạy pipeline copy-output: hàng đợi, các stage và console log.
-// Build thất bại khi không tải được SOURCE_URL hoặc DEST_PATH không phải đường dẫn tuyệt đối.
-// Mock có tải thử link nhưng không ghi file nào ra path đích.
+// Mocks Jenkins running the copy-output pipeline: queue, stages and console log.
+// A build fails when SOURCE_URL cannot be downloaded or DEST_PATH is not an absolute path.
+// The mock downloads the link but writes nothing to the destination.
 import { createMockServer, json, page, stateOf } from './http.js';
 
 export function createMockJenkins({ queueMs = 2000, runMs = 8000 } = {}) {
@@ -10,13 +10,13 @@ export function createMockJenkins({ queueMs = 2000, runMs = 8000 } = {}) {
     const log = ['[Pipeline] stage (Validate)'];
     const finish = (result) => ({ result, log: [...log, `Finished: ${result}`].join('\n') });
     if (!source || !/^(\/|\\\\|[A-Za-z]:[\\/])/.test(dest ?? '')) {
-      log.push('ERROR: thiếu SOURCE_URL hoặc DEST_PATH không phải đường dẫn tuyệt đối');
+      log.push('ERROR: SOURCE_URL is missing or DEST_PATH is not an absolute path');
       return finish('FAILURE');
     }
     log.push('[Pipeline] stage (Download)', `+ curl -o output.zip ${source}`);
     const ok = await fetch(source).then((r) => r.ok, () => false);
     if (!ok) {
-      log.push('curl: không tải được file');
+      log.push('curl: download failed');
       return finish('FAILURE');
     }
     log.push('[Pipeline] stage (Copy)', `+ cp output.zip ${dest}/`, '[Pipeline] stage (Verify)', `+ cmp output.zip ${dest}/output.zip`);
@@ -36,7 +36,7 @@ export function createMockJenkins({ queueMs = 2000, runMs = 8000 } = {}) {
       return res.writeHead(201, { Location: `${origin}/queue/item/${queueId}/` }).end();
     }
     if (action === 'api/json') {
-      // Jenkins thật chưa tạo build khi còn trong hàng đợi.
+      // Real Jenkins does not create a build while the item is still queued.
       return json(res, {
         builds: builds.filter((b) => state(b) !== 'queued').map((b) => ({
           number: b.number, queueId: b.queueId, timestamp: b.startedAt,
@@ -48,6 +48,6 @@ export function createMockJenkins({ queueMs = 2000, runMs = 8000 } = {}) {
     }
     const build = builds.find((b) => b.number === Number(number));
     if (!build) return false;
-    return page(res, `Build #${build.number} (giả lập)\n${JSON.stringify(build.params, null, 2)}\n\n${state(build) === 'completed' ? build.log : 'Đang chạy'}`);
+    return page(res, `Build #${build.number} (mock)\n${JSON.stringify(build.params, null, 2)}\n\n${state(build) === 'completed' ? build.log : 'Running'}`);
   });
 }

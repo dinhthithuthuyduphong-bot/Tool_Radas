@@ -1,25 +1,27 @@
 import { h, formatTime } from '/web/dom.js';
+import { openTicket } from '/web/ticket.js';
 
 export default async function render(el, api) {
   let tickets = [];
-  const search = h('input', { type: 'search', placeholder: 'Tìm ticket', ariaLabel: 'Tìm ticket' });
-  const status = h('select', { ariaLabel: 'Trạng thái' });
+  const search = h('input', { type: 'search', placeholder: 'Search tickets', ariaLabel: 'Search tickets' });
+  const status = h('select', { ariaLabel: 'Status' });
   const message = h('p', { className: 'message', role: 'status' });
   const list = h('div', { className: 'tickets' });
-  const reload = h('button', { className: 'plain' }, 'Tải lại');
+  const reload = h('button', { className: 'plain' }, 'Reload');
 
   const show = () => {
     const keyword = search.value.trim().toLowerCase();
     const found = tickets.filter((t) =>
       (!status.value || t.status === status.value)
       && `${t.id} ${t.title} ${t.assignee ?? ''}`.toLowerCase().includes(keyword));
-    message.textContent = `${found.length} / ${tickets.length} ticket`;
+    message.textContent = `${found.length} of ${tickets.length} tickets`;
     list.replaceChildren(...found.map((t) => h('details', {},
       h('summary', {}, h('strong', {}, t.id), ` ${t.title}`,
-        h('small', {}, `${t.status}, ưu tiên ${t.priority}, ${t.assignee ?? 'chưa giao'}`)),
+        h('small', {}, `${t.status}, ${t.priority} priority, ${t.assignee ?? 'unassigned'}`)),
       h('p', { className: 'description' }, t.description),
-      h('p', {}, h('a', { href: t.url, target: '_blank', rel: 'noreferrer' }, 'Mở trên TnR'),
-        ` cập nhật ${formatTime(t.updatedAt)}`))));
+      h('button', { className: 'small', onclick: () => openTicket(t.id) }, 'Use this ticket'),
+      h('p', {}, h('a', { href: t.url, target: '_blank', rel: 'noreferrer' }, 'Open in TnR'),
+        ` updated ${formatTime(t.updatedAt)}`))));
   };
 
   const load = async () => {
@@ -28,7 +30,7 @@ export default async function render(el, api) {
       tickets = await api.get('list');
       const selected = status.value;
       const names = [...new Set(tickets.map((t) => t.status))];
-      status.replaceChildren(h('option', { value: '' }, 'Mọi trạng thái'),
+      status.replaceChildren(h('option', { value: '' }, 'All statuses'),
         ...names.map((name) => h('option', { value: name }, name)));
       if (names.includes(selected)) status.value = selected;
       show();

@@ -3,7 +3,7 @@ import { h } from '/web/dom.js';
 async function request(path, options) {
   const res = await fetch(path, options);
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error);
+  if (!res.ok) throw Object.assign(new Error(data.error), { field: data.field });
   return data;
 }
 

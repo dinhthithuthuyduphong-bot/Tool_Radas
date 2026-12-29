@@ -4,11 +4,11 @@ import { HttpError } from '../../server/errors.js';
 
 const CONTEXT_LINES = 4;
 
-// Nội dung được giữ ở dạng latin1 (1 ký tự = 1 byte) để không làm hỏng file dùng bảng mã khác UTF-8.
+// Content is kept as latin1 (1 character = 1 byte) so files in other encodings than UTF-8 are not damaged.
 const toText = (raw) => Buffer.from(raw, 'latin1').toString('utf8');
 const toRaw = (text) => Buffer.from(text, 'utf8').toString('latin1');
 
-// Tách nội dung thành các phần: chuỗi (không conflict) hoặc { ours, theirs }. null nếu dấu conflict bị lỗi.
+// Splits content into parts: strings (no conflict) or { ours, theirs }. null if the markers are malformed.
 export function splitConflicts(content) {
   const parts = [''];
   let block = null;
@@ -29,8 +29,8 @@ export function splitConflicts(content) {
   return block ? null : parts;
 }
 
-// Mô tả conflict của một file cho trang web. File không có đoạn conflict (file nhị phân, một bên đã xóa)
-// thì chỉ chọn được nguyên bản của một bên.
+// Describes one file's conflict for the web page. A file without conflict blocks (binary, or deleted on one side)
+// can only be resolved by taking one whole side.
 export async function describeFile(git, dir, path) {
   const stages = (await git.read('ls-files', '-u', '--', path)).map((l) => l.split(/\s/)[2]);
   const parts = readParts(dir, path);
@@ -54,24 +54,24 @@ function readParts(dir, path) {
   return existsSync(file) ? splitConflicts(readFileSync(file, 'latin1')) : null;
 }
 
-// Kiểm tra lựa chọn từ trang web khớp với conflict đang chờ.
+// Checks that the choices from the web page match the pending conflict.
 export function parseResolution(body, conflict) {
   const user = String(body.user ?? '').replace(/\s+/g, ' ').trim();
-  if (!user || user.length > 100) throw new HttpError(400, 'Cần nhập tên của bạn');
+  if (!user || user.length > 100) throw new HttpError(400, 'Enter your name');
   const files = conflict.files.map((file) => {
     const given = body.files?.[file.path];
     if (!file.blocks) {
-      if (!['ours', 'theirs'].includes(given?.side)) throw new HttpError(400, `Chưa chọn bản cho ${file.path}`);
+      if (!['ours', 'theirs'].includes(given?.side)) throw new HttpError(400, `Choose a version for ${file.path}`);
       return { path: file.path, side: given.side };
     }
     const choices = file.blocks.map((_, i) => {
       const { choice, text } = given?.blocks?.[i] ?? {};
       if (['ours', 'theirs', 'both'].includes(choice)) return { choice };
       if (choice !== 'custom' || typeof text !== 'string') {
-        throw new HttpError(400, `Chưa xử lý đoạn ${i + 1} của ${file.path}`);
+        throw new HttpError(400, `Block ${i + 1} of ${file.path} is not resolved`);
       }
-      if (!file.editable) throw new HttpError(400, `${file.path} không phải UTF-8 nên không sửa tay được`);
-      if (/^(<{7}|>{7}|={7}$)/m.test(text)) throw new HttpError(400, `${file.path} còn dấu conflict`);
+      if (!file.editable) throw new HttpError(400, `${file.path} is not UTF-8, so it cannot be edited by hand`);
+      if (/^(<{7}|>{7}|={7}$)/m.test(text)) throw new HttpError(400, `${file.path} still has conflict markers`);
       return { choice, text };
     });
     return { path: file.path, choices };
@@ -79,9 +79,9 @@ export function parseResolution(body, conflict) {
   return { user, files };
 }
 
-// Ghi kết quả vào thư mục làm việc và đánh dấu đã xử lý.
+// Writes the result to the workspace and marks the files as resolved.
 export async function applyResolution(git, dir, conflict, { files }, log) {
-  const names = { ours: 'giữ bản release', theirs: 'lấy bản kia', both: 'lấy cả hai', custom: 'sửa tay' };
+  const names = { ours: 'kept release version', theirs: 'used the other version', both: 'used both', custom: 'edited by hand' };
   for (const { path, side, choices } of files) {
     if (side) {
       log('output', `${path}: ${names[side]}`);
@@ -92,7 +92,7 @@ export async function applyResolution(git, dir, conflict, { files }, log) {
       }
       await git.run('checkout', `--${side}`, '--', path);
     } else {
-      choices.forEach(({ choice }, i) => log('output', `${path}, đoạn ${i + 1}: ${names[choice]}`));
+      choices.forEach(({ choice }, i) => log('output', `${path}, block ${i + 1}: ${names[choice]}`));
       let index = 0;
       const content = readParts(dir, path)
         .map((part) => (typeof part === 'string' ? part : resolveBlock(part, choices[index++]))).join('');
@@ -106,7 +106,7 @@ function resolveBlock({ ours, theirs }, { choice, text }) {
   if (choice === 'both') return ours + theirs;
   if (choice !== 'custom') return choice === 'ours' ? ours : theirs;
   if (!text) return '';
-  // Ô nhập trên web chỉ dùng \n, nên trả lại kiểu xuống dòng của file.
+  // Web text boxes only use \n, so restore the file's own line endings.
   const newline = /\r\n/.test(ours + theirs) ? '\r\n' : '\n';
   return toRaw(text.replace(/\r\n/g, '\n').replace(/\n?$/, '\n').replaceAll('\n', newline));
 }

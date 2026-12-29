@@ -9,7 +9,7 @@ import { createSampleRepo, gitRead } from '../mock/sample-repo.js';
 import { createApp } from '../server/app.js';
 import { loadSampleConfig } from '../server/config.js';
 
-// Tool cùng các hệ thống giả lập, trên cổng ngẫu nhiên và thư mục tạm riêng.
+// The tool with the mock systems, on random ports and in its own temp folder.
 export async function startEnvironment() {
   const dataDir = mkdtempSync(join(tmpdir(), 'radas-'));
   const repoDir = join(dataDir, 'sample.git');
@@ -48,7 +48,7 @@ export async function startEnvironment() {
     for (;;) {
       const value = await load();
       if (done(value)) return value;
-      if (Date.now() > deadline) throw new Error(`Quá thời gian chờ: ${JSON.stringify(value)}`);
+      if (Date.now() > deadline) throw new Error(`Timed out: ${JSON.stringify(value)}`);
       await new Promise((r) => setTimeout(r, 30));
     }
   };

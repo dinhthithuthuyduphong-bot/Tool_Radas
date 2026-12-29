@@ -2,7 +2,7 @@
 set -euo pipefail
 
 bsw_path=""
-kms="${1:?Cần tham số KmsOn hoặc KmsOff}"
+kms="${1:?KmsOn or KmsOff is required}"
 
 mkdir -p dist
-echo "OTA giả lập, kms=${kms}, bsw=${bsw_path}" > dist/ota_package.txt
+echo "Mock OTA, kms=${kms}, bsw=${bsw_path}" > dist/ota_package.txt

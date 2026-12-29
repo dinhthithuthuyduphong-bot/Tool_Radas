@@ -2,9 +2,9 @@ import { h, formatTime } from '/web/dom.js';
 
 export default async function render(el, api) {
   const message = h('p', { className: 'message', role: 'status' });
-  const user = h('input', { placeholder: 'Tên của bạn', value: localStorage.getItem('user') ?? '' });
+  const user = h('input', { autocomplete: 'name', value: localStorage.getItem('user') ?? '' });
   user.onchange = () => localStorage.setItem('user', user.value.trim());
-  const note = h('input', { placeholder: 'Mục đích' });
+  const note = h('input');
   const rows = h('tbody');
 
   const act = async (action, body) => {
@@ -22,35 +22,35 @@ export default async function render(el, api) {
   const show = (machines) => rows.replaceChildren(...machines.map((m) => {
     const buttons = m.usedBy
       ? [h('button', {
-          onclick: () => confirm(`Trả máy ${m.name} (${m.usedBy} đang dùng)?`) && act('release', { id: m.id }),
-        }, 'Trả máy')]
+          onclick: () => confirm(`Return ${m.name}? It is in use by ${m.usedBy}.`) && act('release', { id: m.id }),
+        }, 'Return')]
       : [
-          h('button', { onclick: () => act('reserve', { id: m.id, user: user.value, note: note.value }) }, 'Mượn'),
+          h('button', { onclick: () => act('reserve', { id: m.id, user: user.value, note: note.value }) }, 'Reserve'),
           h('button', {
             className: 'plain',
-            onclick: () => confirm(`Xóa ${m.name} khỏi danh sách?`) && act('remove', { id: m.id }),
-          }, 'Xóa'),
+            onclick: () => confirm(`Remove ${m.name} from the list?`) && act('remove', { id: m.id }),
+          }, 'Remove'),
         ];
     return h('tr', {},
       h('td', {}, h('strong', {}, m.name), h('small', {}, `${m.type}, ${m.address}`)),
-      h('td', {}, m.usedBy ?? 'Trống',
-        m.usedBy ? h('small', {}, [m.note, `từ ${formatTime(m.since)}`].filter(Boolean).join(', ')) : ''),
+      h('td', {}, m.usedBy ?? 'Free',
+        m.usedBy ? h('small', {}, [m.note, `since ${formatTime(m.since)}`].filter(Boolean).join(', ')) : ''),
       h('td', { className: 'actions' }, ...buttons));
   }));
 
-  const field = (name, label) => h('input', { name, placeholder: label, required: true });
+  const field = (name, label) => h('label', {}, label, h('input', { name, required: true }));
   const form = h('form', { className: 'fields' },
-    field('name', 'Tên máy'), field('address', 'Địa chỉ'), field('type', 'Loại'), h('button', {}, 'Thêm'));
+    field('name', 'Machine name'), field('address', 'Address'), field('type', 'Type'), h('div', {}, h('button', {}, 'Add')));
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (await act('add', Object.fromEntries(new FormData(form)))) form.reset();
   };
 
   el.append(
-    h('div', { className: 'fields' }, user, note),
+    h('div', { className: 'fields' }, h('label', {}, 'Your name', user), h('label', {}, 'Purpose (optional)', note)),
     message,
-    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Máy'), h('th', {}, 'Người dùng'), h('th'))), rows),
-    h('details', {}, h('summary', {}, 'Thêm máy'), form),
+    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Machine'), h('th', {}, 'User'), h('th'))), rows),
+    h('details', {}, h('summary', {}, 'Add a machine'), form),
   );
   show(await api.get('list'));
 }

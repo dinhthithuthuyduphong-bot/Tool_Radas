@@ -9,7 +9,7 @@ export const page = (res, text) => {
   res.end(text);
 };
 
-// handler({ req, res, url, origin, body }) trả về false nếu không có đường dẫn.
+// handler({ req, res, url, origin, body }) returns false for an unknown path.
 export function createMockServer(handler) {
   return http.createServer(async (req, res) => {
     let body = '';
@@ -26,7 +26,7 @@ export function createMockServer(handler) {
   });
 }
 
-// Trạng thái theo thời gian đã trôi qua kể từ lúc bấm chạy.
+// State based on the time elapsed since the run was triggered.
 export function stateOf(startedAt, { queueMs, runMs }) {
   const age = Date.now() - startedAt;
   if (age < queueMs) return 'queued';

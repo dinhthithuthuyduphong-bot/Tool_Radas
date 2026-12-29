@@ -81,3 +81,9 @@ pre.code { max-height: 320px; }
 .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
 button[aria-pressed="true"] { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
 .user { max-width: 320px; }
+.field-error { display: block; color: var(--bad); }
+[aria-invalid="true"] { border-color: var(--bad) !important; }
+.outdated { opacity: .5; }
+details > .description { max-height: 220px; margin: 8px 0 20px; overflow: auto; }
+.split details:first-child summary { margin-top: 0; }
+.tickets details > button { margin-bottom: 8px; }

@@ -1,4 +1,4 @@
-// Tạo phần tử DOM. Chuỗi luôn được chèn dạng text, không phải HTML.
+// Creates a DOM element. Strings are always inserted as text, never as HTML.
 export function h(tag, props = {}, ...children) {
   const el = Object.assign(document.createElement(tag), props);
   el.append(...children);
@@ -6,13 +6,13 @@ export function h(tag, props = {}, ...children) {
 }
 
 export const formatTime = (iso) =>
-  new Date(iso).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+  new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
 
 export const STATUS = {
-  success: 'Pass', failure: 'Failed', cancelled: 'Đã hủy', aborted: 'Đã hủy', unstable: 'Không ổn định',
-  timed_out: 'Quá thời gian', queued: 'Đang chờ', in_progress: 'Đang chạy', running: 'Đang chạy',
-  paused: 'Đang chờ xử lý conflict', review: 'Chờ xác nhận trước khi push', checked: 'Đã kiểm tra xong',
-  unfinished: 'Chưa xong',
+  success: 'Passed', failure: 'Failed', cancelled: 'Cancelled', aborted: 'Cancelled', unstable: 'Unstable',
+  timed_out: 'Timed out', queued: 'Queued', in_progress: 'Running', running: 'Running',
+  paused: 'Waiting for you to resolve a conflict', review: 'Waiting for your confirmation',
+  checked: 'Check finished', unfinished: 'Unfinished',
 };
 
 export const runItem = (run, label) => h('li', {},
@@ -20,7 +20,7 @@ export const runItem = (run, label) => h('li', {},
   h('span', { className: `status ${run.status}` }, STATUS[run.status] ?? run.status),
   h('small', {}, formatTime(run.startedAt)));
 
-// Gọi load ngay, rồi lặp lại sau mỗi khoảng interval.
+// Calls load now, then again after every interval.
 export function poll(load, interval, onError) {
   const now = () => load().catch(onError);
   const timer = setInterval(now, interval);

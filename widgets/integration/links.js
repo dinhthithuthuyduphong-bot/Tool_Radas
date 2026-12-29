@@ -1,4 +1,4 @@
-// Đổi link PR/commit thành danh sách commit cần áp dụng.
+// Turns PR/commit links into the list of commits to apply.
 
 export const parentsOf = async (git, sha) =>
   (await git.read('show', '-s', '--format=%P', sha))[0].split(' ').filter(Boolean);
@@ -15,31 +15,31 @@ export async function resolveLink(git, github, item, action) {
   }
   const pull = await github.getPull(item.pull);
   const shas = await resolvePull(git, github, pull, action);
-  // Revert phải đi ngược từ commit mới nhất.
+  // Reverts go backwards from the newest commit.
   return { ...item, action, title: pull.title, shas: action === 'revert' ? shas.reverse() : shas };
 }
 
-// Kết quả tùy PR được merge kiểu nào.
+// The result depends on how the PR was merged.
 async function resolvePull(git, github, pull, action) {
   const { number, merge_commit_sha: sha } = pull;
   if (!pull.merged) {
-    if (action === 'revert') throw new Error(`Không revert được PR ${number} vì PR chưa merge`);
+    if (action === 'revert') throw new Error(`PR ${number} cannot be reverted because it is not merged`);
     await git.run('fetch', 'origin', `refs/pull/${number}/head`);
     return (await github.getPullCommits(number)).filter((c) => c.parents.length === 1).map((c) => c.sha);
   }
   await fetchCommit(git, sha);
   if (pull.commits === 1 || (await parentsOf(git, sha)).length > 1) return [sha];
 
-  // Còn lại là squash (1 commit) hoặc rebase (đủ số commit của PR, giữ nguyên tiêu đề).
+  // What remains is a squash (1 commit) or a rebase (every PR commit, same titles).
   const titles = (await github.getPullCommits(number)).map((c) => c.commit.message.split('\n')[0]);
   const merged = (await git.read('log', '--format=%H %s', '-n', String(titles.length), sha)).reverse();
   const isRebase = merged.length === titles.length && merged.every((l, i) => l.slice(41) === titles[i]);
   return isRebase ? merged.map((l) => l.slice(0, 40)) : [sha];
 }
 
-// Các thay đổi trên cùng file có thể là nguyên nhân conflict:
-// - cherry-pick: có trước commit này nhưng release branch chưa có, có thể cần cherry-pick trước.
-// - revert: có sau commit này trên base branch, có thể cần revert trước.
+// Changes to the same files that may explain a conflict:
+// - cherry-pick: made before this commit but missing on the release branch, may need cherry-picking first.
+// - revert: made after this commit on the base branch, may need reverting first.
 export async function findRelated(git, github, { action, sha, files, baseRef, known, webUrl }) {
   const range = action === 'revert'
     ? [`${sha}..${baseRef}`]

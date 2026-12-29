@@ -8,13 +8,13 @@ export function createGithub({ config, env }) {
     'User-Agent': 'internal-tool',
     ...(env.GITHUB_TOKEN && { Authorization: `Bearer ${env.GITHUB_TOKEN}` }),
   };
-  const get = async (path) => (await callApi('GitHub', base + path, { headers })).json();
+  const get = async (path, notFound) => (await callApi('GitHub', base + path, { headers, notFound })).json();
 
   return {
-    getPull: (number) => get(`/pulls/${number}`),
+    getPull: (number) => get(`/pulls/${number}`, `PR ${number} was not found on GitHub`),
     getPullCommits: (number) => get(`/pulls/${number}/commits?per_page=100`),
     getCommitPulls: (sha) => get(`/commits/${sha}/pulls`),
-    // Các branch có commit này là commit mới nhất.
+    // Branches whose latest commit is this one.
     getBranchesAtHead: (sha) => get(`/commits/${sha}/branches-where-head`),
     dispatch: (workflow, ref) =>
       callApi('GitHub', `${base}/actions/workflows/${workflow}/dispatches`, {
@@ -29,12 +29,13 @@ export function createGithub({ config, env }) {
         id: r.id,
         attempt: r.run_attempt,
         label: `#${r.run_number}`,
+        active: r.status !== 'completed',
         status: r.status === 'completed' ? r.conclusion : r.status,
         url: r.html_url,
         startedAt: r.created_at,
       }));
     },
-    // Log của mọi job trong lần chạy.
+    // Logs of every job in the run.
     async getLogs(runId) {
       const { jobs } = await get(`/actions/runs/${runId}/jobs?per_page=100`);
       const logs = await Promise.all(jobs.filter((j) => j.conclusion === 'success').map(async ({ id }) => {
@@ -46,7 +47,7 @@ export function createGithub({ config, env }) {
   };
 }
 
-// Các lần chạy của mọi target, mới nhất trước.
+// Runs of every target, newest first.
 export async function listTargetRuns(github, targets, filter) {
   const lists = await Promise.all(Object.entries(targets).map(async ([target, workflow]) =>
     (await github.listRuns(workflow, filter)).map((run) => ({ ...run, target }))));

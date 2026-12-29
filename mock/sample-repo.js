@@ -1,4 +1,4 @@
-// Tạo repo git mẫu từ thư mục sample-repo, kèm các PR để thử cherry-pick và revert.
+// Creates the sample git repo from the sample-repo folder, with PRs for trying cherry-pick and revert.
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -47,31 +47,31 @@ export function createSampleRepo(target) {
   run('init', '-q', '-b', 'main', work);
   cpSync(source, work, { recursive: true });
   commit('Import sample project', {});
-  pull(10, 'Tăng CAN timeout', 'merge', [['Tăng CAN timeout lên 500', { 'src/can.h': '#define CAN_TIMEOUT_MS 500\n' }]]);
+  pull(10, 'Raise CAN timeout', 'merge', [['Raise CAN timeout to 500', { 'src/can.h': '#define CAN_TIMEOUT_MS 500\n' }]]);
 
-  // Base branch tách ra sau PR 10 và đổi VOLTAGE_LIMIT, nên PR 14 sẽ conflict.
+  // The base branch forks after PR 10 and changes VOLTAGE_LIMIT, so PR 14 conflicts.
   git('switch', '-qc', BASE_BRANCH);
-  commit('Hạ VOLTAGE_LIMIT cho bản release', { 'src/voltage.h': '#define VOLTAGE_LIMIT 11\n' });
+  commit('Lower VOLTAGE_LIMIT for the release', { 'src/voltage.h': '#define VOLTAGE_LIMIT 11\n' });
   git('switch', '-q', 'main');
 
-  pull(12, 'Thêm diagnostic', 'merge', [
-    ['Thêm diagnostic', { 'src/diagnostic.h': '#define DIAG_LEVEL 1\n' }],
-    ['Tăng mức diagnostic', { 'src/diagnostic.h': '#define DIAG_LEVEL 2\n' }],
+  pull(12, 'Add diagnostics', 'merge', [
+    ['Add diagnostics', { 'src/diagnostic.h': '#define DIAG_LEVEL 1\n' }],
+    ['Raise diagnostics level', { 'src/diagnostic.h': '#define DIAG_LEVEL 2\n' }],
   ]);
-  pull(13, 'Thêm OTA retry', 'squash', [
+  pull(13, 'Add OTA retry', 'squash', [
     ['wip retry', { 'src/ota.h': '#define OTA_RETRY 1\n' }],
-    ['sửa retry', { 'src/ota.h': '#define OTA_RETRY 3\n' }],
+    ['fix retry', { 'src/ota.h': '#define OTA_RETRY 3\n' }],
   ]);
-  pull(14, 'Đổi VOLTAGE_LIMIT', 'merge', [['Đổi VOLTAGE_LIMIT thành 14', { 'src/voltage.h': '#define VOLTAGE_LIMIT 14\n' }]]);
-  pull(15, 'Thêm log', 'rebase', [
-    ['Thêm log', { 'src/log.h': '#define LOG_LEVEL 1\n' }],
-    ['Tăng mức log', { 'src/log.h': '#define LOG_LEVEL 2\n' }],
+  pull(14, 'Change VOLTAGE_LIMIT', 'merge', [['Change VOLTAGE_LIMIT to 14', { 'src/voltage.h': '#define VOLTAGE_LIMIT 14\n' }]]);
+  pull(15, 'Add logging', 'rebase', [
+    ['Add logging', { 'src/log.h': '#define LOG_LEVEL 1\n' }],
+    ['Raise log level', { 'src/log.h': '#define LOG_LEVEL 2\n' }],
   ]);
-  pull(16, 'PR chưa merge', 'open', [['Thêm watchdog', { 'src/watchdog.h': '#define WATCHDOG_MS 50\n' }]]);
+  pull(16, 'Unmerged PR', 'open', [['Add watchdog', { 'src/watchdog.h': '#define WATCHDOG_MS 50\n' }]]);
 
-  // PR 18 dựa trên PR 17: chỉ cherry-pick PR 18 thì conflict.
-  pull(17, 'Tăng chu kỳ timer', 'merge', [['Tăng chu kỳ timer lên 20', { 'src/timer.h': '#define TIMER_MS 20\n' }]]);
-  pull(18, 'Chỉnh timer cho s6hc', 'squash', [['Chỉnh timer thành 30', { 'src/timer.h': '#define TIMER_MS 30\n' }]]);
+  // PR 18 builds on PR 17: cherry-picking only PR 18 conflicts.
+  pull(17, 'Raise timer period', 'merge', [['Raise timer period to 20', { 'src/timer.h': '#define TIMER_MS 20\n' }]]);
+  pull(18, 'Tune timer for s6hc', 'squash', [['Set timer to 30', { 'src/timer.h': '#define TIMER_MS 30\n' }]]);
 
   git('push', '-q', temp, 'main', BASE_BRANCH, ...pulls.map((p) => `pr-${p.number}:refs/pull/${p.number}/head`));
   writeFileSync(join(temp, 'sample-pulls.json'), JSON.stringify(pulls));

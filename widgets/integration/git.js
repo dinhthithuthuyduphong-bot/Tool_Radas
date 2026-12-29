@@ -3,19 +3,19 @@ import { createInterface } from 'node:readline';
 
 const hideSecrets = (text) => text.replace(/(\/\/)[^/\s@]+@/g, '$1***@');
 
-// Việc cần làm khi lệnh thất bại.
+// What to do when a command fails.
 const HINTS = {
-  clone: 'Kiểm tra cloneUrl, mạng và quyền truy cập repo của máy chạy tool.',
-  fetch: 'Kiểm tra mạng, quyền truy cập repo và commit/PR còn tồn tại.',
-  'ls-remote': 'Kiểm tra mạng và quyền truy cập repo.',
-  switch: 'Kiểm tra base branch có đúng tên trên GitHub không.',
-  commit: 'Xem output của git ở console.',
-  push: 'Kiểm tra quyền push và branch protection. GitHub chưa thay đổi gì.',
+  clone: 'Check cloneUrl, the network, and that this machine can access the repo.',
+  fetch: 'Check the network, access to the repo, and that the commit/PR still exists.',
+  'ls-remote': 'Check the network and access to the repo.',
+  switch: 'Check that the base branch name matches GitHub.',
+  commit: 'See the git output in the console.',
+  push: 'Check push access and branch protection. Nothing changed on GitHub.',
 };
-const failure = (command, code) => new Error(`git ${command} thất bại (exit code ${code}). ${HINTS[command] ?? ''}`.trim());
+const failure = (command, code) => new Error(`git ${command} failed (exit code ${code}). ${HINTS[command] ?? ''}`.trim());
 
 export function createGit(cwd, log) {
-  // Không hỏi mật khẩu, không mở editor: thiếu quyền thì báo lỗi ngay thay vì treo.
+  // Never prompt for a password or open an editor: missing access fails right away instead of hanging.
   const env = {
     ...process.env,
     GIT_TERMINAL_PROMPT: '0',
@@ -24,7 +24,7 @@ export function createGit(cwd, log) {
     LC_ALL: 'C.UTF-8',
   };
 
-  // Trả về { code, lines }. visible: đưa lệnh và output ra console.
+  // Returns { code, lines }. visible: show the command and its output in the console.
   const exec = (args, visible, dir = cwd) => new Promise((resolve, reject) => {
     if (visible) log('command', hideSecrets(`git ${args.map(quote).join(' ')}`));
     const child = spawn('git', args, { cwd: dir, env, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -51,7 +51,7 @@ export function createGit(cwd, log) {
       const { code } = await exec(['clone', url, cwd], true, parent);
       if (code !== 0) throw failure('clone', code);
     },
-    // Lệnh chỉ đọc, không cần hiện ra console.
+    // Read-only commands that are not shown in the console.
     read: async (...args) => (await exec(args, false)).lines,
     check: async (...args) => (await exec(args, false)).code === 0,
   };

@@ -22,7 +22,7 @@ export async function createApp(config, env) {
       }
     } catch (err) {
       if (!(err instanceof HttpError)) console.error(err);
-      sendJson(res, err.status ?? 500, { error: err.status ? err.message : 'Lỗi máy chủ' });
+      sendJson(res, err.status ?? 500, { error: err.status ? err.message : 'Server error', field: err.field });
     }
   });
 }
@@ -34,45 +34,45 @@ async function handleApi(widgets, req, url) {
   const [, , id, ...rest] = url.pathname.split('/');
   const routes = widgets.get(id)?.routes ?? {};
   const key = `${req.method} /${rest.join('/')}`;
-  if (!Object.hasOwn(routes, key)) throw new HttpError(404, 'Không tìm thấy');
+  if (!Object.hasOwn(routes, key)) throw new HttpError(404, 'Not found');
   const body = req.method === 'POST' ? await readJson(req) : undefined;
   return routes[key]({ query: url.searchParams, body });
 }
 
 async function readJson(req) {
-  // Bắt buộc JSON để trang web khác không gửi form chéo site vào tool được.
+  // Requiring JSON stops other websites from posting cross-site forms to the tool.
   if (!req.headers['content-type']?.startsWith('application/json')) {
-    throw new HttpError(415, 'Cần Content-Type: application/json');
+    throw new HttpError(415, 'Content-Type must be application/json');
   }
   let raw = '';
   for await (const chunk of req.setEncoding('utf8')) {
     raw += chunk;
-    if (raw.length > 100_000) throw new HttpError(413, 'Dữ liệu quá lớn');
+    if (raw.length > 100_000) throw new HttpError(413, 'Request is too large');
   }
   let body;
   try {
     body = JSON.parse(raw);
   } catch {
-    throw new HttpError(400, 'JSON không hợp lệ');
+    throw new HttpError(400, 'Invalid JSON');
   }
-  if (!body || typeof body !== 'object') throw new HttpError(400, 'JSON phải là object');
+  if (!body || typeof body !== 'object') throw new HttpError(400, 'JSON must be an object');
   return body;
 }
 
 async function sendStatic(widgets, req, res, path) {
-  if (req.method !== 'GET') throw new HttpError(405, 'Không hỗ trợ');
+  if (req.method !== 'GET') throw new HttpError(405, 'Not supported');
   const widgetId = path.match(/^\/widgets\/([\w-]+)\/client(-[\w-]+)?\.js$/)?.[1];
   let file;
   if (path === '/') file = 'web/index.html';
   else if (widgets.has(widgetId)) file = path.slice(1);
   else if (/^\/web\/[\w-]+\.(js|css)$/.test(path)) file = path.slice(1);
-  else throw new HttpError(404, 'Không tìm thấy');
+  else throw new HttpError(404, 'Not found');
 
   let content;
   try {
     content = await readFile(new URL(file, root));
   } catch {
-    throw new HttpError(404, 'Không tìm thấy');
+    throw new HttpError(404, 'Not found');
   }
   res.writeHead(200, { 'Content-Type': `${TYPES[file.split('.').pop()]}; charset=utf-8` });
   res.end(content);

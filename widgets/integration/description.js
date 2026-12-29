@@ -1,5 +1,5 @@
-// Đọc mô tả ticket để điền sẵn form. Ticket có thể theo mẫu "Nhãn: giá trị" hoặc viết tự do,
-// nên kết quả chỉ là gợi ý: người dùng luôn xem lại trước khi chạy.
+// Reads a ticket description to pre-fill the form. Tickets may follow "Label: value" or be free-form, in
+// English or Vietnamese, so the result is only a suggestion: the user always reviews it before running.
 const IS = String.raw`\s*(?::|=|->|\|{1,2}|(?:là|is)(?=\s))\s*`;
 const VALUE = String.raw`([\w][\w./-]*)`;
 
@@ -10,7 +10,7 @@ const findValue = (text, fullName, shortName) => {
 };
 
 export function parseDescription(description) {
-  // Bỏ định dạng của Jira: *đậm*, {{code}}, {color:red}.
+  // Remove Jira formatting: *bold*, {{code}}, {color:red}.
   const text = (description ?? '').replace(/\r/g, '').replace(/\{color(?::[^}]*)?\}|\{\{|\}\}|[*`]/g, '');
   return {
     baseBranch: findValue(text, 'base[ -]?branch', 'base'),
@@ -21,11 +21,11 @@ export function parseDescription(description) {
   };
 }
 
-// Đoạn (cách nhau bởi dòng trống) có nhắc F195: tìm "<model> ... <các byte>".
+// In paragraphs that mention F195, find "<model> ... <bytes>".
 function findF195(text) {
   const byte = '(?:0x)?[0-9a-f]{2}';
   const pattern = new RegExp(
-    String.raw`(?<![\p{L}\w])([a-z][\w-]*)(?![\p{L}])(?:[\s:=|>\-{]|đổi|thành|sang|là|to)*?[\s:=|>{](${byte}(?:[\s,]+${byte})+)(?![\p{L}\w])`,
+    String.raw`(?<![\p{L}\w])(?!(?:change[sd]?|set|is|to|of|for|and|with|values?)(?![\w-]))([a-z][\w-]*)(?![\p{L}])(?:[\s:=|>\-{]|change[sd]?|set|is|to|đổi|thành|sang|là)*?[\s:=|>{](${byte}(?:[\s,]+${byte})+)(?![\p{L}\w])`,
     'giu',
   );
   return text.split(/\n\s*\n/).filter((part) => /F195/i.test(part))
@@ -36,7 +36,7 @@ function findF195(text) {
     .join('; ');
 }
 
-// Mỗi link PR/commit thuộc về từ khóa gần nhất phía trước, trong cùng một đoạn.
+// Each PR/commit link belongs to the nearest keyword before it in the same paragraph.
 function findLinks(text) {
   const links = { cherryPick: [], revert: [] };
   const tokens = /(cherry[ -]?pick)|(revert)|(https?:\/\/[^\s|\];,<>"]+)|(\n\s*\n)/gi;

@@ -1,8 +1,8 @@
-// Tìm link output trong log của GitHub Actions. Trả về [{ name, url }], không trùng.
+// Finds output links in a GitHub Actions log. Returns unique [{ name, url }].
 export function findOutputLinks(log, pattern) {
   const plain = log.replace(/\x1b\[[0-9;]*m/g, '');
   const urls = plain.match(new RegExp(pattern, 'g')) ?? [];
-  // Log in cả nội dung lệnh (link còn $BIEN) và che secret bằng ***. Các link đó không dùng được.
+  // Logs also echo commands (links with $VARIABLES) and mask secrets as ***. Those links are unusable.
   const usable = urls.map((u) => u.replace(/[.,;)\]]+$/, '')).filter((u) => !/[$]|\*\*\*/.test(u));
   return [...new Set(usable)].map((url) => ({ name: fileName(url), url }));
 }

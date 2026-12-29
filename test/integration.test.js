@@ -19,14 +19,14 @@ const branches = () => env.git('for-each-ref', '--format=%(refname:lstrip=2)', '
 const FILE = 'src/voltage.h';
 const choose = (choice, text) => ({ user: 'An', files: { [FILE]: { blocks: [{ choice, text }] } } });
 
-test('conflict: hiện hai bản, hủy thì không push', async () => {
+test('conflict: shows both versions, cancelling pushes nothing', async () => {
   const run = await env.integrate('TNR-102');
   assert.equal(run.status, 'paused');
   const [file] = run.prompt.files;
   assert.equal(file.path, FILE);
   assert.deepEqual(file.blocks.map(({ ours, theirs }) => ({ ours, theirs })),
     [{ ours: '#define VOLTAGE_LIMIT 11\n', theirs: '#define VOLTAGE_LIMIT 14\n' }]);
-  assert.match(file.oursBy, /Hạ VOLTAGE_LIMIT/);
+  assert.match(file.oursBy, /Lower VOLTAGE_LIMIT/);
   assert.deepEqual(run.prompt.related, []);
   assert.equal((await env.post('/api/integration/start', {})).status, 409);
 
@@ -34,15 +34,15 @@ test('conflict: hiện hai bản, hủy thì không push', async () => {
   assert.deepEqual(branches(), ['main', 'release/2026.12']);
 });
 
-test('conflict: phải chọn đủ, sửa xong phải xác nhận mới push', async () => {
+test('conflict: every block must be resolved, and pushing needs confirmation', async () => {
   const { prompt } = await env.integrate('TNR-102');
   const promptId = prompt.id;
-  await assert.rejects(env.answer('resolve', { promptId, user: 'An', files: {} }), /Chưa xử lý đoạn 1/);
-  await assert.rejects(env.answer('resolve', { promptId, ...choose('ours'), user: ' ' }), /tên của bạn/);
-  await assert.rejects(env.answer('resolve', { promptId, ...choose('custom', '<<<<<<< x\n') }), /còn dấu conflict/);
-  await assert.rejects(env.answer('resolve', { promptId: 99, ...choose('ours') }), /đã được xử lý/);
+  await assert.rejects(env.answer('resolve', { promptId, user: 'An', files: {} }), /Block 1 of .* is not resolved/);
+  await assert.rejects(env.answer('resolve', { promptId, ...choose('ours'), user: ' ' }), /your name/);
+  await assert.rejects(env.answer('resolve', { promptId, ...choose('custom', '<<<<<<< x\n') }), /conflict markers/);
+  await assert.rejects(env.answer('resolve', { promptId: 99, ...choose('ours') }), /already handled/);
 
-  const review = await env.answer('resolve', { promptId, ...choose('custom', '#define VOLTAGE_LIMIT 13 // đã hỏi Bình') });
+  const review = await env.answer('resolve', { promptId, ...choose('custom', '#define VOLTAGE_LIMIT 13 // agreed ±1') });
   assert.equal(review.status, 'review', JSON.stringify(review.lines, null, 1));
   assert.match(review.prompt.items[0].original, /\+#define VOLTAGE_LIMIT 14/);
   assert.match(review.prompt.items[0].result, /\+#define VOLTAGE_LIMIT 13/);
@@ -50,7 +50,7 @@ test('conflict: phải chọn đủ, sửa xong phải xác nhận mới push', 
 
   const run = await env.answer('confirm', { promptId: review.prompt.id, user: 'An' });
   assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
-  assert.equal(env.git('show', `int/TNR-102:${FILE}`), '#define VOLTAGE_LIMIT 13 // đã hỏi Bình');
+  assert.equal(env.git('show', `int/TNR-102:${FILE}`), '#define VOLTAGE_LIMIT 13 // agreed ±1');
   assert.match(env.git('show', 'int/TNR-102:byd/config/bsw_config_s7ev.json'), /"F195": "\{44,55,66\}"/);
   assert.match(env.git('log', '-1', '--format=%B', 'int/TNR-102~1'), /Conflict-resolved-by: An\nConflict-files: src\/voltage\.h/);
 
@@ -62,7 +62,7 @@ test('conflict: phải chọn đủ, sửa xong phải xác nhận mới push', 
   assert.equal(bad.status, 404);
 });
 
-test('conflict: giữ bản release thì bỏ qua commit, vẫn phải xác nhận', async () => {
+test('conflict: keeping the release version skips the commit but still needs confirmation', async () => {
   const { prompt } = await env.integrate('TNR-102', { releaseBranch: 'int/keep', tag: 'KEEP' });
   const review = await env.answer('resolve', { promptId: prompt.id, ...choose('ours') });
   assert.equal(review.status, 'review', JSON.stringify(review.lines, null, 1));
@@ -71,15 +71,15 @@ test('conflict: giữ bản release thì bỏ qua commit, vẫn phải xác nh�
   assert.ok(!branches().includes('int/keep'));
 });
 
-test('Kiểm tra revert: gợi ý PR cần revert trước', async () => {
-  // PR 17 đổi timer.h, PR 18 đổi tiếp: revert PR 17 sẽ conflict và gợi ý revert PR 18 trước.
+test('check, revert: suggests the PR to revert first', async () => {
+  // PR 17 changes timer.h and PR 18 changes it again, so reverting PR 17 conflicts and suggests PR 18 first.
   const changes = { releaseBranch: 'int/rev', tag: 'REV', revert: `${env.webUrl}/pull/17` };
   const { report } = await env.integrate('TNR-103', changes, 'check');
   assert.equal(report.items[0].status, 'conflict');
   assert.deepEqual(report.items[0].related.map((r) => r.link), [`${env.webUrl}/pull/18`]);
 });
 
-test('Kiểm tra: báo conflict, gợi ý PR còn thiếu, không push', async () => {
+test('check: reports conflicts, suggests missing PRs, pushes nothing', async () => {
   const before = branches();
   const pull = (n) => `${env.webUrl}/pull/${n}`;
   const { status, report } = await env.integrate('TNR-105', {}, 'check');
@@ -93,14 +93,14 @@ test('Kiểm tra: báo conflict, gợi ý PR còn thiếu, không push', async (
   assert.deepEqual(fixed.report.problems, []);
 
   const many = await env.integrate('TNR-105', {
-    cherryPick: [18, 999, 12].map(pull).join(';'), f195: 'khong-co = 11 22', releaseBranch: 'main2', tag: 'T2',
+    cherryPick: [18, 999, 12].map(pull).join(';'), f195: 'missing = 11 22', releaseBranch: 'main2', tag: 'T2',
   }, 'check');
   assert.deepEqual(many.report.items.map((i) => [i.status, i.uncertain]), [['conflict', false], ['error', true], ['applied', true]]);
-  assert.match(many.report.problems[0], /khong-co/);
+  assert.match(many.report.problems[0], /missing/);
   assert.deepEqual(branches(), before);
 });
 
-test('ghi kết quả conflict: nhiều đoạn, CRLF, bảng mã khác UTF-8, file bị xóa một bên', async () => {
+test('writing resolutions: several blocks, CRLF, non-UTF-8 files, file deleted on one side', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'radas-conflict-'));
   const git = createGit(dir, () => {});
   const write = (name, text) => writeFileSync(join(dir, name), text, 'latin1');
@@ -142,7 +142,7 @@ test('ghi kết quả conflict: nhiều đoạn, CRLF, bảng mã khác UTF-8, f
   }
 });
 
-test('PR rebase, PR chưa merge, link commit và commit đã có sẵn', async () => {
+test('rebased PR, unmerged PR, commit link and already applied commit', async () => {
   const existing = env.git('rev-parse', 'refs/pull/10/head');
   const run = await env.integrate('TNR-103', {
     baseBranch: 'release/2026.12', releaseBranch: 'int/mixed', tag: 'MIXED',
@@ -151,10 +151,10 @@ test('PR rebase, PR chưa merge, link commit và commit đã có sẵn', async (
   assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
   assert.match(env.git('show', 'int/mixed:src/log.h'), /LOG_LEVEL 2/);
   assert.match(env.git('show', 'int/mixed:src/watchdog.h'), /WATCHDOG_MS 50/);
-  assert.ok(run.lines.some((l) => l.text.startsWith(`Bỏ qua ${existing.slice(0, 10)}`)));
+  assert.ok(run.lines.some((l) => l.text.startsWith(`Skipped ${existing.slice(0, 10)}`)));
 });
 
-test('revert PR rebase nhiều commit, và revert lần hai thì bỏ qua', async () => {
+test('reverting a rebased PR with several commits, and a second revert is skipped', async () => {
   const link = `${env.webUrl}/pull/15`;
   const run = await env.integrate('TNR-103', { releaseBranch: 'int/revert', tag: 'REVERT', revert: link });
   assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
@@ -165,14 +165,14 @@ test('revert PR rebase nhiều commit, và revert lần hai thì bỏ qua', asyn
   assert.equal(twice.status, 'success', JSON.stringify(twice.lines, null, 1));
 });
 
-test('F195 của model không có file thì báo lỗi và không push', async () => {
-  const run = await env.integrate('TNR-103', { releaseBranch: 'int/x', tag: 'X', f195: 'khong-co = 11 22 33' });
+test('F195 for a model without a file fails and pushes nothing', async () => {
+  const run = await env.integrate('TNR-103', { releaseBranch: 'int/x', tag: 'X', f195: 'missing = 11 22 33' });
   assert.equal(run.status, 'failure');
-  assert.match(run.lines.at(-1).text, /bsw_config_khong-co\.json.*tìm thấy 0/);
+  assert.match(run.lines.at(-1).text, /bsw_config_missing\.json.*found 0/);
   assert.ok(!branches().includes('int/x'));
 });
 
-test('kiểm tra dữ liệu nhập', () => {
+test('validates input', () => {
   const valid = { ticket: 'TNR-1', baseBranch: 'main', releaseBranch: 'int/a', tag: 'T1', bswPath: '/a b' };
   const parse = (changes) => parseInput({ ...valid, ...changes }, env.config);
   assert.deepEqual(parse({ f195: 's6hc = 66 77 88' }).f195, [{ model: 's6hc', value: '{66,77,88}' }]);
@@ -182,13 +182,31 @@ test('kiểm tra dữ liệu nhập', () => {
   ]) assert.throws(() => parse(bad), { status: 400 }, JSON.stringify(bad));
 });
 
-test('đọc mô tả ticket có định dạng của Jira', () => {
+test('errors name the form field, and reports keep what was checked', async () => {
+  const bad = await env.post('/api/integration/check', {
+    ticket: 'TNR-103', baseBranch: 'main', releaseBranch: 'int/f', tag: 'F', bswPath: '/a', f195: 's6hc 66-77',
+  });
+  assert.deepEqual([bad.status, bad.data.field], [400, 'f195']);
+  const missing = await env.get('/api/integration/ticket?ticket=TNR-999');
+  assert.match(missing.error, /TNR-999 was not found/);
+  const run = await env.integrate('TNR-103', { tag: ' SPACED ' }, 'check');
+  assert.equal(run.form.tag, 'SPACED');
+  assert.equal(run.form.ticket, 'TNR-103');
+});
+
+test('reads a description in Vietnamese', () => {
+  const parsed = parseDescription('Tag name là V2, base branch = main\nNhờ cherry pick https://h/o/r/pull/1 sau đó revert https://h/o/r/pull/2');
+  assert.deepEqual([parsed.tag, parsed.baseBranch, parsed.cherryPick, parsed.revert],
+    ['V2', 'main', 'https://h/o/r/pull/1', 'https://h/o/r/pull/2']);
+});
+
+test('reads a description with Jira formatting', () => {
   const parsed = parseDescription('*Tag name:* V1\r\n*Cherry-pick:* [PR|https://h/o/r/pull/1]; https://h/o/r/pull/2');
   assert.equal(parsed.tag, 'V1');
   assert.equal(parsed.cherryPick, 'https://h/o/r/pull/1; https://h/o/r/pull/2');
 });
 
-test('ticket viết tự do', async () => {
+test('free-form ticket', async () => {
   const { fields } = await env.get('/api/integration/ticket?ticket=TNR-104');
   assert.deepEqual(fields, {
     baseBranch: 'release/2026.12', releaseBranch: '', tag: 'SAMPLE_BSW_1.2.0', f195: 's7ev = 77 88 99',
@@ -196,22 +214,25 @@ test('ticket viết tự do', async () => {
   });
 });
 
-test('các cách viết F195 và link', () => {
+test('F195 and link variants', () => {
   const f195 = (text) => parseDescription(text).f195;
   assert.equal(f195('F195: s6hc = 66 77 88; s7ev = 11 22 33'), 's6hc = 66 77 88; s7ev = 11 22 33');
   assert.equal(f195('F195:\n- s6hc: {66,77,88}\n- s7ev -> 0x11 0x22 0x33'), 's6hc = 66 77 88; s7ev = 0x11 0x22 0x33');
   assert.equal(f195('|s6hc|F195|66 77 88|'), 's6hc = 66 77 88');
   assert.equal(f195('F195 đổi thành 66 77 88'), '');
+  assert.equal(f195('F195 của s7ev đổi thành 77 88 99'), 's7ev = 77 88 99');
+  assert.equal(f195('F195 changes to 66 77 88'), '');
+  assert.equal(f195('Set F195 for s6hc to 66 77 88'), 's6hc = 66 77 88');
   assert.equal(f195('Họp lúc 10 30 với s6hc 11 22'), '');
-  const { cherryPick } = parseDescription('Cherry-pick:\n\n- https://h/o/r/pull/1\n- https://h/o/r/commit/abc1234\n\nXem https://h/o/r/pull/9');
+  const { cherryPick } = parseDescription('Cherry-pick:\n\n- https://h/o/r/pull/1\n- https://h/o/r/commit/abc1234\n\nSee https://h/o/r/pull/9');
   assert.equal(cherryPick, 'https://h/o/r/pull/1; https://h/o/r/commit/abc1234');
 });
 
-test('tìm link Azure trong log', () => {
+test('finds Azure links in a log', () => {
   const base = 'https://acc.blob.core.windows.net/ota';
   const log = [
     `echo "Output: ${base}/$FILE"`, `\x1b[32mOutput: ${base}/a/b.zip?sv=1&sig=x%2B\x1b[0m`,
-    `lặp lại ${base}/a/b.zip?sv=1&sig=x%2B.`, `${base}/c.zip?sig=***`, 'https://example.com/d.zip',
+    `again ${base}/a/b.zip?sv=1&sig=x%2B.`, `${base}/c.zip?sig=***`, 'https://example.com/d.zip',
   ].join('\n');
   assert.deepEqual(findOutputLinks(log, env.config.outputLinkPattern), [{ name: 'b.zip', url: `${base}/a/b.zip?sv=1&sig=x%2B` }]);
 });

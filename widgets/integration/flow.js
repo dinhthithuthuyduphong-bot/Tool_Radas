@@ -5,8 +5,8 @@ import { applyEdits } from './edits.js';
 import { createGit } from './git.js';
 import { findRelated, parentsOf, resolveLink } from './links.js';
 
-// Chạy toàn bộ luồng integration. Chỉ lệnh push cuối cùng mới thay đổi GitHub.
-// ask(prompt) dừng chờ người dùng trả lời trên trang web, throw nếu người dùng hủy.
+// Runs the whole integration flow. Only the final push changes GitHub.
+// ask(prompt) waits for the user's answer on the web page and throws if the user cancels.
 export async function runIntegration(context) {
   const { input, config, log, ask } = context;
   const { repo, integration: options } = config;
@@ -14,13 +14,13 @@ export async function runIntegration(context) {
   const workspace = await prepare(context);
   const { git, dir, baseRef } = workspace;
   const existing = await findExisting(git, input);
-  if (existing.length) throw new Error(`Đã có trên GitHub: ${existing.join(', ')}. Hãy đổi tên hoặc xóa trên GitHub trước.`);
+  if (existing.length) throw new Error(`Already on GitHub: ${existing.join(', ')}. Use another name or delete it on GitHub first.`);
 
-  // Tìm hết commit trước, để link sai thì dừng ngay.
+  // Resolve every commit first, so a wrong link stops the run early.
   const items = [];
   for (const [action, link] of listLinks(input)) items.push(await resolveLink(git, context.github, link, action));
 
-  log('step', `Tạo ${releaseBranch} từ commit mới nhất của ${baseBranch}`);
+  log('step', `Create ${releaseBranch} from the latest commit of ${baseBranch}`);
   await git.run('switch', '--no-track', '-C', releaseBranch, baseRef);
   await git.run('log', '-1', '--oneline');
 
@@ -30,41 +30,41 @@ export async function runIntegration(context) {
     for (const sha of item.shas) await applyWithHelp(context, workspace, item, sha, resolved);
   }
 
-  log('step', 'Sửa tag name, F195 và bsw_path');
+  log('step', 'Update tag name, F195 and bsw_path');
   const changed = await editFiles(context, workspace);
   await git.run('diff', '-U0', '--', ...changed);
 
-  log('step', 'Commit và tạo tag');
+  log('step', 'Commit and create tag');
   const message = `${ticket} SW INT trigger auto for ${tag}`;
   await git.run('add', '--', ...changed);
   await git.run('commit', '-m', message);
   await git.run('tag', '-f', '-a', tag, '-m', message);
 
   if (resolved.length) {
-    log('step', 'Có conflict đã sửa, chờ xác nhận trước khi push');
+    log('step', 'Conflicts were resolved, waiting for confirmation before pushing');
     await git.run('diff', '--stat', baseRef, 'HEAD');
     const { user } = await ask({ type: 'review', items: resolved, releaseBranch, tag });
-    log('output', `${user} đã xác nhận`);
+    log('output', `Confirmed by ${user}`);
   }
-  log('step', 'Push branch và tag');
-  // --atomic: branch và tag cùng lên hoặc cùng không.
+  log('step', 'Push branch and tag');
+  // --atomic: branch and tag are pushed together or not at all.
   await git.run('push', '--atomic', 'origin', `refs/heads/${releaseBranch}`, `refs/tags/${tag}`);
-  log('step', `Xong: ${repo.webUrl}/tree/${releaseBranch}`);
+  log('step', `Done: ${repo.webUrl}/tree/${releaseBranch}`);
 }
 
-// Chạy thử, không commit lên branch nào và không push. Trả về báo cáo cho từng link.
+// Dry run: commits to no branch and pushes nothing. Returns a report for each link.
 export async function checkIntegration(context) {
   const { input, github, log } = context;
   const workspace = await prepare(context);
   const { git, baseRef } = workspace;
-  const problems = (await findExisting(git, input)).map((name) => `${name} đã có trên GitHub`);
+  const problems = (await findExisting(git, input)).map((name) => `${name} already exists on GitHub`);
   await git.run('switch', '--detach', baseRef);
 
   const items = [];
-  // Sau một link lỗi, các link phía sau chạy trên branch thiếu link đó nên kết quả chỉ là dự đoán.
+  // After a failing link, later links run on a branch without it, so their results are only estimates.
   let uncertain = false;
   for (const [action, link] of listLinks(input)) {
-    log('step', `Thử ${action} ${link.link}`);
+    log('step', `Try ${action} ${link.link}`);
     const result = { action, link: link.link, title: '', uncertain, related: [] };
     items.push(result);
     try {
@@ -78,14 +78,14 @@ export async function checkIntegration(context) {
     if (['conflict', 'error'].includes(result.status)) uncertain = true;
   }
 
-  log('step', 'Thử sửa tag name, F195 và bsw_path');
+  log('step', 'Try updating tag name, F195 and bsw_path');
   try {
     await git.run('diff', '-U0', '--', ...await editFiles(context, workspace));
   } catch (err) {
     problems.push(err.message);
   }
   await git.run('reset', '--hard');
-  log('step', 'Kiểm tra xong, không có gì được push');
+  log('step', 'Check finished, nothing was pushed');
   return { items, problems };
 }
 
@@ -100,7 +100,7 @@ async function prepare({ input, config, log }) {
   const dir = join(workspaces, repo.name);
   const git = createGit(dir, log);
 
-  log('step', `Chuẩn bị ${input.ticket}`);
+  log('step', `Prepare ${input.ticket}`);
   const cloneUrl = /:/.test(repo.cloneUrl) ? repo.cloneUrl : resolve(repo.cloneUrl);
   if (existsSync(dir)) {
     await git.run('remote', 'set-url', 'origin', cloneUrl);
@@ -113,7 +113,7 @@ async function prepare({ input, config, log }) {
   }
   const settings = {
     ...(options.gitUser && { 'user.name': options.gitUser.name, 'user.email': options.gitUser.email }),
-    // Tool đọc dấu conflict kiểu "merge", và không tự áp dụng cách sửa cũ.
+    // The tool reads "merge" style markers and never reapplies old resolutions by itself.
     'merge.conflictStyle': 'merge',
     'rerere.enabled': 'false',
     'core.quotePath': 'false',
@@ -135,7 +135,7 @@ async function editFiles({ input, config, log }, { git, dir }) {
 const markerOf = (action) => (action === 'revert' ? 'REVERT_HEAD' : 'CHERRY_PICK_HEAD');
 const listUnmerged = (git) => git.read('diff', '--name-only', '--diff-filter=U');
 
-// Trả về { status: 'applied' | 'empty' | 'conflict', files }. Throw nếu git lỗi vì lý do khác.
+// Returns { status: 'applied' | 'empty' | 'conflict', files }. Throws if git fails for another reason.
 async function applyCommit(git, action, sha) {
   const mainline = (await parentsOf(git, sha)).length > 1 ? ['-m', '1'] : [];
   const code = await git.code(action, action === 'revert' ? '--no-edit' : '-x', ...mainline, sha);
@@ -146,15 +146,15 @@ async function applyCommit(git, action, sha) {
 
 async function finishCommit(git, action, sha, code) {
   if (code === 0) return 'applied';
-  // Commit rỗng: exit code 1 và không có thay đổi nào (lỗi khác là 128). Riêng revert rỗng không để lại REVERT_HEAD.
+  // Empty commit: exit code 1 and no changes (other errors use 128). An empty revert leaves no REVERT_HEAD.
   const isClean = !(await listUnmerged(git)).length && await git.check('diff', '--quiet', 'HEAD');
   const pending = await git.check('rev-parse', '-q', '--verify', markerOf(action));
-  if (code !== 1 || !isClean || (!pending && action !== 'revert')) throw new Error(`git ${action} ${sha} thất bại`);
+  if (code !== 1 || !isClean || (!pending && action !== 'revert')) throw new Error(`git ${action} ${sha} failed`);
   if (pending) await git.run(action, '--skip');
   return 'empty';
 }
 
-// Gợi ý chỉ để tham khảo, nên lỗi khi tìm không được làm hỏng lần chạy.
+// Suggestions are optional, so a failed lookup must not break the run.
 async function suggest({ input, config, github, log }, { git, baseRef }, action, sha, files) {
   try {
     return await findRelated(git, github, {
@@ -163,7 +163,7 @@ async function suggest({ input, config, github, log }, { git, baseRef }, action,
       webUrl: config.repo.webUrl,
     });
   } catch (err) {
-    log('warning', `Không tìm được PR liên quan: ${err.message}`);
+    log('warning', `Could not look up related PRs: ${err.message}`);
     return [];
   }
 }
@@ -189,7 +189,7 @@ async function applyWithHelp(context, workspace, item, sha, resolved) {
   const { git, dir } = workspace;
   const { action, link, title } = item;
   const { status, files } = await applyCommit(git, action, sha);
-  const logEmpty = () => log('warning', `Bỏ qua ${sha.slice(0, 10)}: không tạo ra thay đổi nào so với branch hiện tại`);
+  const logEmpty = () => log('warning', `Skipped ${sha.slice(0, 10)}: it makes no changes on the current branch`);
   if (status === 'empty') logEmpty();
   if (status !== 'conflict') return;
 
@@ -207,7 +207,7 @@ async function applyWithHelp(context, workspace, item, sha, resolved) {
   conflict.related = await suggest(context, workspace, action, sha, files);
   const answer = await ask(conflict);
 
-  log('step', `${answer.user} đã sửa conflict`);
+  log('step', `Conflict resolved by ${answer.user}`);
   await applyResolution(git, dir, conflict, answer, log);
   const result = await finishCommit(git, action, sha, await git.code(action, '--continue'));
   if (result === 'empty') logEmpty();
@@ -215,7 +215,7 @@ async function applyWithHelp(context, workspace, item, sha, resolved) {
     await git.run('commit', '--amend', '--no-edit', '--quiet',
       '--trailer', `Conflict-resolved-by: ${answer.user}`, '--trailer', `Conflict-files: ${files.join(', ')}`);
   }
-  // Hai diff để so sánh khi xác nhận: thay đổi gốc và thay đổi sau khi sửa conflict.
+  // Two diffs to compare in the review: the original change and the change after resolving.
   const range = action === 'revert' ? [sha, `${sha}^1`] : [`${sha}^1`, sha];
   resolved.push({
     action, link, title, files, user: answer.user,

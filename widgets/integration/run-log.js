@@ -2,9 +2,9 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync } from
 import { join } from 'node:path';
 import { HttpError } from '../../server/errors.js';
 
-const RESULT = 'Kết quả: ';
+const RESULT = 'Result: ';
 
-// Mỗi lần chạy ghi một file log trong data/logs để xem lại sau.
+// Every run writes a log file to data/logs for later review.
 export function createRunLogs(dataDir) {
   const dir = join(dataDir, 'logs');
   const names = () => (existsSync(dir) ? readdirSync(dir).filter((n) => n.endsWith('.log')).sort().reverse() : []);
@@ -22,7 +22,7 @@ export function createRunLogs(dataDir) {
       return { name, ticket, kind, status, startedAt: time.replace(/T(\d+)-(\d+)-(\d+)-(\d+)Z/, 'T$1:$2:$3.$4Z') };
     }),
     read(name) {
-      if (!names().includes(name)) throw new HttpError(404, 'Không có log này');
+      if (!names().includes(name)) throw new HttpError(404, 'Log not found');
       return readFileSync(join(dir, name), 'utf8');
     },
   };

@@ -1,5 +1,5 @@
-// Giả lập phần GitHub REST API mà tool dùng, đọc dữ liệu từ repo git mẫu.
-// Workflow thất bại khi bsw_path trống hoặc có chữ "fail".
+// Mocks the parts of the GitHub REST API the tool uses, backed by the sample git repo.
+// A workflow fails when bsw_path is empty or contains "fail".
 import { createMockServer, json, page, stateOf } from './http.js';
 import { gitRead, readPulls } from './sample-repo.js';
 
@@ -10,10 +10,10 @@ export function createMockGithub({ repoDir, queueMs = 2000, runMs = 8000 }) {
 
   return createMockServer(({ req, res, url, origin, body }) => {
     const match = url.pathname.match(/^(\/repos)?(\/[^/]+\/[^/]+)(\/.*)$/);
-    if (url.pathname.startsWith('/azure-blob/')) return page(res, 'File output giả lập');
+    if (url.pathname.startsWith('/azure-blob/')) return page(res, 'Mock output file');
     if (!match) return false;
     const [, isApi, repo, path] = match;
-    if (!isApi) return page(res, `Trang GitHub giả lập\n${repo}${path}`);
+    if (!isApi) return page(res, `Mock GitHub page\n${repo}${path}`);
     let m;
 
     if ((m = path.match(/^\/pulls\/(\d+)(\/commits)?$/))) {
@@ -63,7 +63,7 @@ export function createMockGithub({ repoDir, queueMs = 2000, runMs = 8000 }) {
         }),
       });
     }
-    // Mỗi lần chạy có đúng một job, dùng chung id.
+    // Each run has exactly one job with the same id.
     if ((m = path.match(/^\/actions\/runs\/(\d+)\/jobs$/))) {
       return json(res, { total_count: 1, jobs: [{ id: Number(m[1]), name: 'build', conclusion: 'success' }] });
     }

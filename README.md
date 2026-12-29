@@ -1,46 +1,53 @@
-# Tool Radas (bản mẫu)
+# Tool Radas (sample)
 
-Trang web nội bộ gồm các widget cho luồng SW integration. Repo chỉ chứa dữ liệu hư cấu:
-**không commit code, tên, URL, ticket hay token của công ty.**
+An internal web page with widgets for the SW integration flow. This repo only holds fictional data:
+**never commit company code, names, URLs, tickets or tokens.**
 
-## Chạy thử
+## Try it
 
-Cần Node.js 20.6 trở lên và git, không phải cài thêm thư viện.
+Needs Node.js 20.6 or later and git. There are no packages to install.
 
 ```
-npm run dev    # tool + GitHub, Jenkins, Jira giả lập, mở http://127.0.0.1:3000
+npm run dev    # the tool with mock GitHub, Jenkins and Jira, at http://127.0.0.1:3000
 npm test
 ```
 
-`npm run dev` luôn dùng config mẫu và không đọc token, nên không chạm vào hệ thống thật.
-Muốn làm lại từ đầu thì tắt tool rồi xóa thư mục `data/`.
+`npm run dev` always uses the sample config and reads no tokens, so it never touches real systems.
+To start over, stop the tool and delete the `data/` folder.
 
-Ticket mẫu:
+Sample tickets:
 
-| Ticket | Để thử |
+| Ticket | What it shows |
 |---|---|
-| TNR-101 | Luồng đầy đủ: cherry-pick 2 PR, revert 1 PR, đổi F195 |
-| TNR-102 | Cherry-pick bị conflict |
-| TNR-103 | Chỉ đổi tag, không cherry-pick hay revert |
-| TNR-104 | Ticket viết tự do, thiếu release branch |
-| TNR-105 | Conflict vì thiếu PR liên quan, thử nút Kiểm tra |
+| TNR-101 | The full flow: cherry-pick 2 PRs, revert 1 PR, change F195 |
+| TNR-102 | A cherry-pick conflict |
+| TNR-103 | Tag change only, no cherry-pick or revert |
+| TNR-104 | A free-form ticket without a release branch |
+| TNR-105 | A conflict caused by a missing related PR, for the Check button |
 
-Path BSW có chữ `fail` làm GitHub Actions giả lập thất bại. Path đích không phải đường dẫn tuyệt đối làm Jenkins giả lập thất bại.
+A BSW path containing `fail` makes the mock GitHub Actions run fail. A destination path that is not absolute makes the
+mock Jenkins build fail.
 
-## Luồng hoạt động
+## The flow
 
-1. **Trigger Integration**: tạo release branch, cherry-pick, revert, sửa file, commit, rồi push branch và tag cùng lúc.
-   Mọi lệnh git làm thay đổi repo đều hiện trong console. Lỗi trước bước push thì GitHub chưa thay đổi gì.
-   - **Kiểm tra** chạy thử, không push: báo link nào conflict và gợi ý PR có thể còn thiếu.
-   - Khi conflict, chọn hoặc sửa từng đoạn ngay trên web. Tool không bao giờ tự chọn bên nào.
-   - Nếu có conflict đã sửa, phải xem lại và xác nhận thì tool mới push. Không có conflict thì tự push.
-   - Tên người sửa và file conflict được ghi vào commit cherry-pick/revert. Log mỗi lần chạy lưu ở `data/logs/`.
-2. **GitHub Actions**: ticket → commit gắn với ticket trên Jira → branch. KmsOn chạy `byd.yaml`, KmsOff chạy `OTA.yaml`.
-3. **Jenkins Copy**: ticket → branch → lần chạy mới nhất trên đúng commit hiện tại. Nếu pass thì tìm link
-   Azure trong log và gọi pipeline với link đó cùng path đích.
+The ticket is shared: entering it in one widget fills in the others.
 
-Nút "Lấy thông tin từ ticket" đọc tốt nhất khi mô tả ticket theo mẫu dưới đây. Với ticket viết tự do, tool cố đoán,
-báo trường không tìm thấy và hiện nội dung ticket để đối chiếu.
+1. **Trigger Integration** creates the release branch, cherry-picks, reverts, edits the files, commits, then pushes the
+   branch and tag together. Every git command that changes the repo is shown in the console. If anything fails before the
+   push, nothing changes on GitHub.
+   - **Check** is a dry run that pushes nothing. It reports which links conflict and suggests PRs that may be missing.
+     The report is marked out of date as soon as the form changes.
+   - Conflicts are resolved block by block on the page. The tool never picks a side by itself.
+   - After resolving a conflict you must review and confirm before the push. Without conflicts it pushes automatically.
+   - The resolver's name and the files are recorded in the cherry-pick/revert commit. Each run is logged in `data/logs/`.
+   - If the form holds details from another ticket, Check and Run stay disabled until you reload or clear them.
+2. **GitHub Actions**: ticket → commits linked to it in Jira → branch. KmsOn runs `byd.yaml`, KmsOff runs `OTA.yaml`.
+   It asks before starting a second run of the same target on the same branch.
+3. **Jenkins Copy**: ticket → branch → latest run on the branch's current commit. If it passed, the tool finds the Azure
+   link in its log and starts the pipeline with that link and the destination path.
+
+"Load details from ticket" works best when the ticket description follows this template. For free-form tickets, in English
+or Vietnamese, the tool makes a best guess, lists what it could not find, and shows the ticket text for comparison.
 
 ```
 Base branch: release/2026.12
@@ -51,52 +58,55 @@ Cherry-pick: <link>; <link>
 Revert: <link>
 ```
 
-## Cấu trúc
+## Structure
 
 ```
-config/          config mẫu
-server/          server, giữ token và gọi API
-web/             trang web và phần giao diện dùng chung
-widgets/<id>/    mỗi widget một thư mục: server.js + client.js
-sample-repo/     nội dung repo BSW mẫu, gồm byd.yaml và OTA.yaml
-jenkins/         Jenkinsfile mẫu
-mock/            GitHub, Jenkins, Jira giả lập
+config/          sample config
+server/          the server, holds tokens and calls APIs
+web/             the page and shared UI code
+widgets/<id>/    one folder per widget: server.js + client.js
+sample-repo/     content of the sample BSW repo, including byd.yaml and OTA.yaml
+jenkins/         sample Jenkinsfile
+mock/            mock GitHub, Jenkins and Jira
 ```
 
-Thêm widget: tạo `widgets/<id>/server.js` (export default hàm nhận `{ config, env }`, trả về `{ title, routes }`)
-và `client.js` (export default `render(el, api)`, có thể trả về hàm dọn dẹp; file phụ đặt tên `client-*.js`), rồi thêm `<id>` vào `widgets` trong config.
+To add a widget, create `widgets/<id>/server.js` (default export: a function that takes `{ config, env }` and returns
+`{ title, routes }`) and `client.js` (default export: `render(el, api)`, may return a cleanup function; name extra files
+`client-*.js`). Then add `<id>` to `widgets` in the config.
 
-## Dùng với hệ thống thật
+## Using real systems
 
-Tạo `config/config.local.json` (đã gitignore). Mỗi khóa cấp một ở đây thay toàn bộ khóa tương ứng trong config mẫu.
+Create `config/config.local.json` (gitignored). Each top-level key replaces the whole matching key of the sample config.
 
-- `repo`: `webUrl` và `cloneUrl` thật. Git dùng quyền có sẵn của máy chạy tool (SSH key hoặc credential helper).
-- `integration`: `tagField` là tên trường chứa tag trong `bsw_config*.sh` hoặc `bsw_config*.json`. File không có
-  trường này được bỏ qua kèm cảnh báo trong console. Bỏ `gitUser` để dùng tên git của máy.
-- `outputLinkPattern`: regex nhận ra link output trong log. Mẫu có sẵn khớp với `*.blob.core.windows.net`.
-- `github.baseUrl`: `https://api.github.com`, hoặc `https://<host>/api/v3` với GitHub Enterprise Server.
-- `jira`: `searchPath` là `/rest/api/2/search` với Jira Server/Data Center, `/rest/api/2/search/jql` với Jira Cloud.
-  Config mẫu theo Jira Server. `devApplicationType` là loại kết nối GitHub của Jira, có thể là `github`, `githube`
-  hoặc `GitHub`. Mở `<jira>/rest/dev-status/1.0/issue/summary?issueId=<id>` để xem giá trị Jira đang dùng.
-- `jenkins`: `path` của job trong folder viết dạng `folder/job`. `params` là tên parameter của pipeline.
+- `repo`: the real `webUrl` and `cloneUrl`. Git uses the access already set up on the machine (SSH key or credential helper).
+- `integration`: `tagField` is the name of the tag field in `bsw_config*.sh` or `bsw_config*.json`. Files without it are
+  skipped with a warning in the console. Remove `gitUser` to use the machine's own git identity.
+- `outputLinkPattern`: a regex that matches output links in the log. The sample matches `*.blob.core.windows.net`.
+- `github.baseUrl`: `https://api.github.com`, or `https://<host>/api/v3` for GitHub Enterprise Server.
+- `jira`: `searchPath` is `/rest/api/2/search` for Jira Server/Data Center and `/rest/api/2/search/jql` for Jira Cloud.
+  The sample follows Jira Server. `devApplicationType` is Jira's type for the GitHub connection and may be `github`,
+  `githube` or `GitHub`. Open `<jira>/rest/dev-status/1.0/issue/summary?issueId=<id>` to see the value your Jira uses.
+- `jenkins`: write a job inside a folder as `folder/job` in `path`. `params` holds the pipeline's parameter names.
 
-Token đặt qua biến môi trường rồi chạy `npm start`:
+Set the tokens as environment variables, then run `npm start`:
 
-- `GITHUB_TOKEN`: quyền Actions read/write, Contents read và Pull requests read.
-- `JENKINS_USER`, `JENKINS_TOKEN`: quyền Read và Build trên job.
-- `JIRA_TOKEN`: personal access token của Jira Server. Có thêm `JIRA_USER` thì dùng Basic auth (Jira Cloud: email + API token).
+- `GITHUB_TOKEN`: Actions read/write, Contents read and Pull requests read.
+- `JENKINS_USER`, `JENKINS_TOKEN`: Read and Build on the job.
+- `JIRA_TOKEN`: a Jira Server personal access token. If `JIRA_USER` is also set, Basic auth is used (Jira Cloud: email + API token).
 
-GitHub chỉ cho chạy workflow bằng tay khi file workflow cũng có trên default branch.
+GitHub only allows starting a workflow by hand when its file also exists on the default branch.
 
-## Giới hạn hiện tại
+## Current limits
 
-- **Chưa có đăng nhập.** Ai mở được trang đều push được code và chạy được job bằng quyền của server, nên mặc định
-  chỉ nghe ở `127.0.0.1`. Cần thêm xác thực trước khi mở cho nhiều người.
-- Việc tìm commit từ ticket dùng API nội bộ của Jira (`dev-status`), cần thử lại trên Jira thật.
-- Link Azure có chữ ký SAS (`sig=...`) là link có quyền tải. Nó được hiện trong tham số của build Jenkins. Nếu GitHub che
-  link bằng `***` trong log thì tool không lấy được.
-- Tắt hoặc mở lại trang thì lần chạy vẫn còn, nhưng tắt tool khi đang chờ sửa conflict thì phải chạy lại từ đầu.
-- Tên người sửa conflict do người dùng tự nhập.
-- Hết conflict không có nghĩa là code đúng, vẫn cần build và người hiểu thay đổi xem lại.
-- `data/logs/` chứa diff của code và không tự xóa.
-- Danh sách máy nhập tay, lưu ở `data/machines.json`.
+- **There is no login.** Anyone who can open the page can push code and start jobs with the server's access, so it only
+  listens on `127.0.0.1` by default. Add authentication before opening it to more people.
+- Finding commits from a ticket uses an internal Jira API (`dev-status`) and needs testing on the real Jira.
+- Azure links with a SAS signature (`sig=...`) grant download access, and they are visible in the Jenkins build
+  parameters. If GitHub masks the link as `***` in the log, the tool cannot read it.
+- Closing the page keeps the run, but a half-finished conflict resolution is lost. Stopping the tool while it waits for a
+  conflict means starting the run again.
+- Names of people resolving conflicts are typed in by the user.
+- No conflicts does not mean the code is right. It still needs a build and a review by someone who knows the change.
+- `data/logs/` contains code diffs and is never cleaned up automatically.
+- The form is remembered in the browser's local storage.
+- The machine list is entered by hand and stored in `data/machines.json`.

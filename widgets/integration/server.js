@@ -4,7 +4,7 @@ import { createJira, parseTicketKey } from '../../server/jira.js';
 import { parseResolution } from './conflicts.js';
 import { parseDescription } from './description.js';
 import { checkIntegration, runIntegration } from './flow.js';
-import { parseInput } from './input.js';
+import { FIELDS, parseInput } from './input.js';
 import { createRunLogs } from './run-log.js';
 
 const ACTIVE = ['running', 'paused', 'review'];
@@ -13,14 +13,16 @@ export default function create({ config, env }) {
   const github = createGithub({ config, env });
   const jira = createJira({ config, env });
   const logs = createRunLogs(config.dataDir);
-  // Dùng chung một thư mục làm việc nên mỗi lúc chỉ có một lần chạy.
+  // All runs share one workspace, so only one can be active at a time.
   let run = null;
 
   const start = (kind, body) => {
-    if (run && ACTIVE.includes(run.status)) throw new HttpError(409, `${run.ticket} đang chạy, chờ xong rồi thử lại`);
+    if (run && ACTIVE.includes(run.status)) throw new HttpError(409, `${run.ticket} is still running. Wait for it to finish, then try again.`);
     const input = parseInput(body, config);
     const current = {
-      id: Date.now(), kind, ticket: input.ticket, status: 'running', lines: [], prompt: null, answer: null, report: null,
+      id: Date.now(), kind, ticket: input.ticket, status: 'running', lines: [], prompt: null, answer: null, report: null, error: null, branchUrl: null,
+      // What the user submitted, so the page can tell when a report is out of date.
+      form: Object.fromEntries(FIELDS.map((name) => [name, String(body[name] ?? '').trim()])),
     };
     const file = logs.start(input.ticket, kind);
     run = current;
@@ -35,7 +37,7 @@ export default function create({ config, env }) {
       current.status = prompt.type === 'review' ? 'review' : 'paused';
       current.answer = {
         accept(value) { close(); resolve(value); },
-        cancel() { close(); reject(Object.assign(new Error('Đã hủy, chưa push gì lên GitHub'), { cancelled: true })); },
+        cancel() { close(); reject(Object.assign(new Error('Cancelled. Nothing was pushed to GitHub.'), { cancelled: true })); },
       };
     });
     const finish = (status) => {
@@ -45,19 +47,23 @@ export default function create({ config, env }) {
     const context = { input, config, github, log, ask };
     const work = kind === 'check'
       ? checkIntegration(context).then((report) => { current.report = report; finish('checked'); })
-      : runIntegration(context).then(() => finish('success'));
+      : runIntegration(context).then(() => {
+        current.branchUrl = `${config.repo.webUrl}/tree/${input.releaseBranch}`;
+        finish('success');
+      });
     work.catch((err) => {
       log('error', err.message);
+      current.error = err.message;
       finish(err.cancelled ? 'cancelled' : 'failure');
     });
     return { ok: true };
   };
 
-  // promptId chặn trang web cũ trả lời nhầm cho câu hỏi khác.
+  // promptId stops an outdated page from answering a different question.
   const getPrompt = (body, type) => {
     const { prompt } = run ?? {};
     if (!prompt || prompt.id !== body.promptId || (type && prompt.type !== type)) {
-      throw new HttpError(409, 'Bước này đã được xử lý, hãy xem trạng thái mới nhất');
+      throw new HttpError(409, 'This step was already handled. Check the latest status.');
     }
     return prompt;
   };
@@ -70,7 +76,7 @@ export default function create({ config, env }) {
         const description = issue.fields.description ?? '';
         return { fields: parseDescription(description), description };
       },
-      // from: số dòng console mà trang web đã có.
+      // from: number of console lines the page already has.
       'GET /run': ({ query }) => run && {
         id: run.id,
         kind: run.kind,
@@ -79,6 +85,9 @@ export default function create({ config, env }) {
         active: ACTIVE.includes(run.status),
         prompt: run.prompt,
         report: run.report,
+        form: run.form,
+        error: run.error,
+        branchUrl: run.branchUrl,
         lines: run.lines.slice(Number(query.get('from')) || 0),
       },
       'POST /check': ({ body }) => start('check', body),
@@ -91,7 +100,7 @@ export default function create({ config, env }) {
       'POST /confirm': ({ body }) => {
         getPrompt(body, 'review');
         const user = String(body.user ?? '').replace(/\s+/g, ' ').trim().slice(0, 100);
-        if (!user) throw new HttpError(400, 'Cần nhập tên của bạn');
+        if (!user) throw new HttpError(400, 'Enter your name');
         run.answer.accept({ user });
         return { ok: true };
       },

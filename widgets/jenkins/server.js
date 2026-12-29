@@ -14,7 +14,7 @@ export default function create({ config, env }) {
   // "folder/job" -> /job/folder/job/job
   const jobUrl = baseUrl + path.split('/').map((p) => `/job/${encodeURIComponent(p)}`).join('');
 
-  // Trang web hỏi lại liên tục, nên nhớ link đã tìm được thay vì tải lại log.
+  // The page polls, so remember the links found instead of downloading the logs again.
   const linkCache = new Map();
   const getLinks = async (run) => {
     const key = `${run.id}/${run.attempt}`;
@@ -24,7 +24,7 @@ export default function create({ config, env }) {
     return links;
   };
 
-  // Output của lần chạy mới nhất, chỉ tính lần chạy trên đúng commit hiện tại của branch.
+  // Output of the latest run, counting only runs on the branch's current commit.
   const findOutputs = async (ticket, branchName) => {
     const { name, sha } = await getTicketBranch(services, ticket, branchName);
     const [run] = await listTargetRuns(github, config.targets, { branch: name, head_sha: sha });
@@ -38,16 +38,16 @@ export default function create({ config, env }) {
       'GET /outputs': ({ query }) => findOutputs(query.get('ticket'), query.get('branch')),
       'POST /trigger': async ({ body }) => {
         const destination = String(body.destination ?? '').trim();
-        if (!destination || /[\r\n]/.test(destination)) throw new HttpError(400, 'Cần nhập path đích');
+        if (!destination || /[\r\n]/.test(destination)) throw new HttpError(400, 'Enter a destination path');
         const { outputs } = await findOutputs(body.ticket, body.branch);
         const output = outputs.find((o) => o.url === body.source);
-        if (!output) throw new HttpError(409, 'Output không còn là của lần chạy mới nhất, hãy chọn lại');
+        if (!output) throw new HttpError(409, 'This output is no longer from the latest run. Select it again.');
         const res = await callApi('Jenkins', `${jobUrl}/buildWithParameters`, {
           method: 'POST',
           headers,
           body: new URLSearchParams({ [params.source]: output.url, [params.destination]: destination }),
         });
-        // Jenkins trả về số thứ tự hàng đợi, dùng để nhận ra đúng build của mình.
+        // Jenkins returns the queue number, which identifies our own build.
         return { queueId: Number(res.headers.get('location')?.match(/\/queue\/item\/(\d+)/)?.[1]) || null };
       },
       'GET /builds': async () => {

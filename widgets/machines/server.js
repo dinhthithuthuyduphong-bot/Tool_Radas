@@ -20,32 +20,32 @@ export default function create({ config }) {
   };
   const find = (id) => {
     const machine = machines.find((m) => m.id === id);
-    if (!machine) throw new HttpError(404, 'Máy không còn trong danh sách');
+    if (!machine) throw new HttpError(404, 'This machine is no longer in the list');
     return machine;
   };
 
   return {
-    title: 'Quản lý máy',
+    title: 'Machines',
     routes: {
       'GET /list': () => machines,
       'POST /add': ({ body }) => {
-        const name = text(body.name, 'tên máy');
-        if (machines.some((m) => m.name === name)) throw new HttpError(409, 'Tên máy đã có');
+        const name = text(body.name, 'a machine name');
+        if (machines.some((m) => m.name === name)) throw new HttpError(409, 'This machine name already exists');
         machines.push(newMachine({
-          name, address: text(body.address, 'địa chỉ'), type: text(body.type, 'loại máy'),
+          name, address: text(body.address, 'an address'), type: text(body.type, 'a machine type'),
         }));
         return save();
       },
       'POST /remove': ({ body }) => {
         const machine = find(body.id);
-        if (machine.usedBy) throw new HttpError(409, `${machine.usedBy} đang dùng máy này`);
+        if (machine.usedBy) throw new HttpError(409, `This machine is in use by ${machine.usedBy}`);
         machines.splice(machines.indexOf(machine), 1);
         return save();
       },
       'POST /reserve': ({ body }) => {
         const machine = find(body.id);
-        if (machine.usedBy) throw new HttpError(409, `${machine.usedBy} đang dùng máy này`);
-        const usedBy = text(body.user, 'tên người dùng');
+        if (machine.usedBy) throw new HttpError(409, `This machine is in use by ${machine.usedBy}`);
+        const usedBy = text(body.user, 'your name');
         const note = String(body.note ?? '').trim().slice(0, 200);
         Object.assign(machine, { usedBy, note, since: new Date().toISOString() });
         return save();
@@ -60,6 +60,6 @@ export default function create({ config }) {
 
 function text(value, label) {
   const result = typeof value === 'string' ? value.trim() : '';
-  if (!result || result.length > 100) throw new HttpError(400, `Cần nhập ${label} (tối đa 100 ký tự)`);
+  if (!result || result.length > 100) throw new HttpError(400, `Enter ${label} (100 characters at most)`);
   return result;
 }

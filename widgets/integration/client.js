@@ -1,98 +1,253 @@
 import { formatTime, h, STATUS } from '/web/dom.js';
+import { createTicketInput, getTicket, onTicketChange, onTicketOpen, refreshTicket } from '/web/ticket.js';
 import { conflictPanel, reportPanel, reviewPanel } from '/widgets/integration/client-panels.js';
 
+const STORE = 'integrationForm';
 const LABELS = {
   baseBranch: 'Base branch', releaseBranch: 'Release branch', tag: 'Tag name',
   f195: 'F195', cherryPick: 'Cherry-pick', revert: 'Revert',
 };
+const NAMES = [...Object.keys(LABELS), 'bswPath'];
 
 export default async function render(el, api) {
-  const field = (name, label, props = {}) =>
-    h('label', {}, label, h('input', { name, required: true, autocomplete: 'off', ...props }));
-  const fill = h('button', { type: 'button', className: 'plain' }, 'Lấy thông tin từ ticket');
-  const check = h('button', { className: 'plain', value: 'check' }, 'Kiểm tra');
-  const submit = h('button', { value: 'start' }, 'Chạy và push');
-  const message = h('p', { className: 'message', role: 'status' });
-  const ticketText = h('p', { className: 'description' });
-  const ticketBox = h('details', { hidden: true, open: true }, h('summary', {}, 'Nội dung ticket'), ticketText);
-  const optional = (name, label, placeholder) =>
-    h('label', {}, label, h('textarea', { name, rows: 2, placeholder }));
+  // ---------- form
+  const errors = {};
+  const field = (name, label, control) => {
+    control.name = name;
+    errors[name] = h('span', { className: 'field-error' });
+    return h('label', {}, label, control, errors[name]);
+  };
+  const text = () => h('input', { required: true, autocomplete: 'off' });
+  const area = (placeholder) => h('textarea', { rows: 2, placeholder });
+  const ticket = createTicketInput();
+  const loadButton = h('button', { type: 'button', className: 'plain' }, 'Load details from ticket');
+  const loadMessage = h('p', { className: 'message', role: 'status' });
+  const check = h('button', { className: 'plain', value: 'check' }, 'Check');
+  const submit = h('button', { value: 'start' }, 'Run and push');
+  const hint = h('span', { role: 'status' });
+  const outcome = h('p', { className: 'message', role: 'status' });
+  const mismatchText = h('p');
+  const mismatchLoad = h('button', { type: 'button' });
+  const mismatchClear = h('button', { type: 'button', className: 'plain' }, 'Clear the form');
+  const mismatch = h('div', { className: 'panel alert', hidden: true }, mismatchText,
+    h('div', { className: 'choices' }, mismatchLoad, mismatchClear));
   const form = h('form', {},
-    h('div', { className: 'fields' }, field('ticket', 'Ticket', { placeholder: 'TNR-101' })),
-    fill, message, ticketBox,
+    h('div', { className: 'fields' }, field('ticket', 'Ticket', ticket.input)),
+    loadButton, loadMessage,
     h('div', { className: 'fields' },
-      field('baseBranch', 'Base branch'), field('releaseBranch', 'Release branch'),
-      field('tag', 'Tag name'), field('bswPath', 'Path BSW')),
-    optional('f195', 'F195 (không bắt buộc)', 's6hc = 66 77 88; s7ev = 11 22 33'),
-    optional('cherryPick', 'Cherry-pick link, cách nhau bởi ; (không bắt buộc)', ''),
-    optional('revert', 'Revert link, cách nhau bởi ; (không bắt buộc)', ''),
-    h('div', { className: 'choices' }, check, submit));
+      field('baseBranch', 'Base branch', text()), field('releaseBranch', 'Release branch', text()),
+      field('tag', 'Tag name', text()), field('bswPath', 'BSW path', text())),
+    field('f195', 'F195 (optional)', area('s6hc = 66 77 88; s7ev = 11 22 33')),
+    field('cherryPick', 'Cherry-pick links, separated by ; (optional)', area('')),
+    field('revert', 'Revert links, separated by ; (optional)', area('')),
+    mismatch, h('div', { className: 'choices' }, check, submit, hint), outcome);
 
-  const state = h('span', { className: 'status' }, 'Chưa chạy');
-  const output = h('pre', { className: 'console', tabIndex: 0, ariaLabel: 'Console output' });
-  const panel = h('div');
+  const valueOf = (name) => form.elements[name].value.trim();
+  const hasValues = () => NAMES.some(valueOf);
+
+  // owner: the ticket these details belong to. loaded: the values read from that ticket.
+  let { owner = '', loaded = {}, values = {} } = JSON.parse(localStorage.getItem(STORE) ?? '{}');
+  for (const name of NAMES) form.elements[name].value = values[name] ?? '';
+  const save = () => {
+    values = Object.fromEntries(NAMES.map((name) => [name, form.elements[name].value]));
+    localStorage.setItem(STORE, JSON.stringify({ owner, loaded, values }));
+  };
+  const isEdited = () => Object.keys(LABELS).some((name) => valueOf(name) && valueOf(name) !== (loaded[name] ?? ''));
+  const isMismatch = () => hasValues() && owner !== getTicket();
+  const showErrors = (field, message) => {
+    for (const [name, error] of Object.entries(errors)) {
+      error.textContent = name === field ? message : '';
+      form.elements[name].ariaInvalid = String(name === field);
+    }
+    if (errors[field]) form.elements[field].focus();
+  };
+
+  // ---------- ticket, console and history
+  const ticketText = h('p', { className: 'description', tabIndex: 0 });
+  const ticketBox = h('details', { hidden: true, open: true }, h('summary', {}, 'Ticket details'), ticketText);
+  const state = h('span', { className: 'status' }, 'No run yet');
+  const output = h('pre', { className: 'console', tabIndex: 0, ariaLabel: 'Console output', hidden: true });
   const logs = h('ul', { className: 'runs' });
   const logText = h('pre', { className: 'console', hidden: true, tabIndex: 0 });
-  const history = h('details', {}, h('summary', {}, 'Log các lần chạy trước'), logs, logText);
+  const history = h('details', {}, h('summary', {}, 'Logs of previous runs'), logs, logText);
+  const panel = h('div');
 
+  let run = null;
+  let shown = { id: null, count: 0, status: null };
   let panelKey = '';
-  let shown = { id: null, count: 0 };
+  let report = null;
   let timer;
   let stopped = false;
 
+  const update = () => {
+    const wrongTicket = isMismatch();
+    mismatch.hidden = !wrongTicket;
+    if (wrongTicket) {
+      mismatchText.textContent = getTicket()
+        ? `These details belong to ${owner}, but the ticket is ${getTicket()}.`
+        : `These details belong to ${owner}, but no ticket is entered.`;
+      mismatchLoad.textContent = `Load details from ${getTicket()}`;
+      mismatchLoad.hidden = !getTicket();
+    }
+    check.disabled = submit.disabled = Boolean(run?.active) || wrongTicket;
+    hint.textContent = run?.active ? `${run.ticket}: ${STATUS[run.status]}` : wrongTicket ? 'Fix the ticket mismatch first' : '';
+    if (report) {
+      report.setOutdated(valueOf('ticket').toUpperCase() !== run.form.ticket.toUpperCase()
+        || NAMES.some((name) => valueOf(name) !== run.form[name]));
+    }
+  };
+  const setValues = (next) => {
+    for (const name of NAMES) form.elements[name].value = next[name] ?? '';
+    showErrors();
+    save();
+    update();
+  };
+
+  const showDescription = (description) => {
+    ticketText.textContent = description || 'This ticket has no description';
+    ticketBox.hidden = false;
+  };
+  const load = async () => {
+    const key = getTicket();
+    if (!key) {
+      loadMessage.textContent = 'Enter a ticket first';
+      return;
+    }
+    if (isEdited() && !confirm(`Replace your edits with the details from ${key}?`)) return;
+    loadMessage.textContent = `Loading ${key}`;
+    try {
+      const { fields, description } = await api.get(`ticket?ticket=${encodeURIComponent(key)}`);
+      if (key !== getTicket()) return;
+      const bswPath = owner === key ? form.elements.bswPath.value : '';
+      owner = key;
+      loaded = fields;
+      setValues({ ...fields, bswPath });
+      showDescription(description);
+      const missing = Object.keys(LABELS).filter((name) => !fields[name]).map((name) => LABELS[name]);
+      loadMessage.textContent = `Loaded ${key}. Compare with the ticket details${bswPath ? '' : ', then enter the BSW path'}.`
+        + (missing.length ? ` Not in the ticket: ${missing.join(', ')}.` : '');
+    } catch (err) {
+      if (key === getTicket()) loadMessage.textContent = err.message;
+    }
+  };
+  loadButton.onclick = load;
+  mismatchLoad.onclick = load;
+  mismatchClear.onclick = () => {
+    owner = getTicket();
+    loaded = {};
+    setValues({});
+  };
+
+  form.oninput = (event) => {
+    if (event.target === ticket.input) return;
+    if (!owner || !hasValues()) owner = getTicket();
+    if (errors[event.target.name]) errors[event.target.name].textContent = '';
+    event.target.ariaInvalid = 'false';
+    save();
+    update();
+  };
+  const stopChange = onTicketChange((key) => {
+    // Details typed before a ticket was entered belong to the first ticket.
+    if (!owner || !hasValues()) owner = key;
+    if (owner !== key) {
+      ticketBox.hidden = true;
+      loadMessage.textContent = '';
+    }
+    save();
+    update();
+  });
+  const stopOpen = onTicketOpen(() => {
+    el.scrollIntoView({ behavior: 'smooth' });
+    load();
+  });
+
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (run?.active || isMismatch()) return;
+    showErrors();
+    outcome.textContent = '';
+    outcome.className = 'message';
+    check.disabled = submit.disabled = true;
+    try {
+      await api.post(event.submitter?.value ?? 'check', {
+        ...Object.fromEntries(NAMES.map((name) => [name, valueOf(name)])), ticket: getTicket(),
+      });
+      await refresh();
+    } catch (err) {
+      outcome.textContent = `Not started. ${err.message}`;
+      outcome.className = 'message bad';
+      update();
+      showErrors(err.field, err.message);
+    }
+  };
+
+  // ---------- current run
   const refresh = async () => {
     clearTimeout(timer);
-    let run = null;
     try {
-      run = await api.get(`run?from=${shown.count}`);
-      if (run && run.id !== shown.id) {
+      let next = await api.get(`run?from=${shown.count}`);
+      if (next && next.id !== shown.id) {
         output.replaceChildren();
-        shown = { id: run.id, count: 0 };
-        run = await api.get('run?from=0');
+        shown = { id: next.id, count: 0, status: null };
+        next = await api.get('run?from=0');
       }
+      if (next) showRun(next);
     } catch (err) {
       state.textContent = err.message;
     }
-    if (run) {
-      const atBottom = output.scrollHeight - output.scrollTop - output.clientHeight < 40;
-      output.append(...run.lines.map(({ type, text }) =>
-        h('span', { className: type }, `${type === 'command' ? '$ ' : ''}${text}\n`)));
-      shown.count += run.lines.length;
-      if (atBottom) output.scrollTop = output.scrollHeight;
-      state.textContent = `${run.ticket}: ${STATUS[run.status] ?? run.status}`;
-      state.className = `status ${run.status}`;
-      check.disabled = run.active;
-      submit.disabled = run.active;
-      showPanel(run);
-    }
     if (!stopped) timer = setTimeout(refresh, run?.status === 'running' ? 500 : 3000);
   };
-
-  const attempt = async (action) => {
-    message.textContent = '';
-    try {
-      await action();
-    } catch (err) {
-      message.textContent = err.message;
+  const showRun = (next) => {
+    run = next;
+    const atBottom = output.scrollHeight - output.scrollTop - output.clientHeight < 40;
+    output.hidden = false;
+    output.append(...run.lines.map(({ type, text: line }) =>
+      h('span', { className: type }, `${type === 'command' ? '$ ' : ''}${line}\n`)));
+    if (atBottom) output.scrollTop = output.scrollHeight;
+    shown.count += run.lines.length;
+    if (run.status !== shown.status) {
+      // The branch now exists, so the other widgets can find it.
+      if (run.status === 'success' && shown.status) refreshTicket();
+      shown.status = run.status;
+      showOutcome();
     }
+    showPanel();
+    update();
   };
-  // Chỉ vẽ lại khi sang bước mới, để không mất phần người dùng đang sửa.
-  const showPanel = ({ id, prompt, report }) => {
-    const key = prompt ? `${id}/${prompt.id}` : report ? `${id}/report` : '';
+  const showOutcome = () => {
+    const label = `${run.ticket}: ${STATUS[run.status] ?? run.status}`;
+    state.textContent = label;
+    state.className = `status ${run.status}`;
+    outcome.className = `message status ${run.status}`;
+    outcome.replaceChildren(run.active ? '' : `${label}. ${run.error ?? ''}`,
+      run.branchUrl ? h('a', { href: run.branchUrl, target: '_blank', rel: 'noreferrer' }, 'Open the branch on GitHub') : '');
+  };
+
+  // Only redraw for a new step, so the user's unfinished edits are kept.
+  const showPanel = () => {
+    const { id, prompt } = run;
+    const key = prompt ? `${id}/${prompt.id}` : run.report ? `${id}/report` : '';
     if (key === panelKey) return;
     panelKey = key;
+    report = null;
     const send = (action) => async (body) => {
       await api.post(action, body);
       await refresh();
     };
     const cancel = () => send('cancel')({ promptId: prompt.id });
-    if (!key) panel.replaceChildren();
-    else if (report) panel.replaceChildren(reportPanel(report, addLink));
-    else if (prompt.type === 'conflict') panel.replaceChildren(conflictPanel(prompt, { submit: send('resolve'), cancel }));
-    else panel.replaceChildren(reviewPanel(prompt, { submit: send('confirm'), cancel }));
-    if (key) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (!key) {
+      panel.replaceChildren();
+      return;
+    }
+    if (prompt?.type === 'conflict') panel.replaceChildren(conflictPanel(prompt, { submit: send('resolve'), cancel }));
+    else if (prompt) panel.replaceChildren(reviewPanel(prompt, { submit: send('confirm'), cancel }));
+    else {
+      report = reportPanel(run.report, run.form, addLink);
+      panel.replaceChildren(report.el);
+    }
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   };
-  // Đặt link gợi ý ngay trước link bị conflict.
+  // Puts a suggested link right before the link that conflicts.
   const addLink = (action, link, before) => {
     const input = form.elements[action === 'revert' ? 'revert' : 'cherryPick'];
     const links = input.value.split(/[;\n]/).map((l) => l.trim()).filter(Boolean);
@@ -100,42 +255,49 @@ export default async function render(el, api) {
     const index = links.indexOf(before);
     links.splice(index < 0 ? links.length : index, 0, link);
     input.value = links.join('; ');
+    save();
+    update();
   };
-  const loadLogs = async () => {
-    const list = await api.get('logs');
-    logs.replaceChildren(...list.map((l) => h('li', {},
-      h('button', { type: 'button', className: 'plain small', onclick: async () => {
-        logText.textContent = (await api.get(`log?name=${encodeURIComponent(l.name)}`)).text;
-        logText.hidden = false;
-      } }, `${l.ticket} ${l.kind === 'check' ? 'kiểm tra' : 'chạy'}`),
-      h('span', { className: `status ${l.status}` }, STATUS[l.status] ?? l.status),
-      h('small', {}, formatTime(l.startedAt)))));
-  };
-  history.ontoggle = () => { if (history.open) loadLogs(); };
 
-  fill.onclick = () => attempt(async () => {
-    const { fields, description } = await api.get(`ticket?ticket=${encodeURIComponent(form.elements.ticket.value)}`);
-    for (const [name, value] of Object.entries(fields)) form.elements[name].value = value;
-    ticketText.textContent = description || 'Ticket không có mô tả';
-    ticketBox.hidden = false;
-    const missing = Object.keys(LABELS).filter((name) => !fields[name]).map((name) => LABELS[name]);
-    message.textContent = 'Đã điền từ ticket. Đối chiếu với nội dung ticket rồi điền Path BSW.'
-      + (missing.length ? ` Không tìm thấy: ${missing.join(', ')}.` : '');
-  });
-  form.onsubmit = (event) => {
-    event.preventDefault();
-    attempt(async () => {
-      await api.post(event.submitter?.value ?? 'check', Object.fromEntries(new FormData(form)));
-      await refresh();
-    });
+  history.ontoggle = async () => {
+    if (!history.open) return;
+    try {
+      const list = await api.get('logs');
+      const open = async (name) => {
+        logText.hidden = false;
+        try {
+          logText.textContent = (await api.get(`log?name=${encodeURIComponent(name)}`)).text;
+        } catch (err) {
+          logText.textContent = err.message;
+        }
+      };
+      logs.replaceChildren(...(list.length ? list.map((l) => h('li', {},
+        h('button', { type: 'button', className: 'plain small', onclick: () => open(l.name) },
+          `${l.ticket} ${l.kind === 'check' ? 'check' : 'run'}`),
+        h('span', { className: `status ${l.status}` }, STATUS[l.status] ?? l.status),
+        h('small', {}, formatTime(l.startedAt)))) : [h('li', {}, 'No logs yet')]));
+    } catch (err) {
+      logs.replaceChildren(h('li', {}, err.message));
+    }
   };
 
   el.append(
-    h('div', { className: 'split' }, form, h('div', {}, h('h3', {}, 'Console output'), state, output, history)),
+    h('div', { className: 'split' }, form,
+      h('div', {}, ticketBox, h('h3', {}, 'Console output'), state, output, history)),
     panel);
+  if (!hasValues()) owner = getTicket();
+  update();
+  if (owner && owner === getTicket() && hasValues()) {
+    api.get(`ticket?ticket=${encodeURIComponent(owner)}`).then((t) => {
+      if (owner === getTicket()) showDescription(t.description);
+    }, () => {});
+  }
   await refresh();
   return () => {
     stopped = true;
     clearTimeout(timer);
+    stopChange();
+    stopOpen();
+    ticket.stop();
   };
 }
