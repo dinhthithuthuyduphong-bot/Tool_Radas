@@ -5,6 +5,7 @@ import '../server/env.js';
 import { loadConfig } from '../server/config.js';
 import { PULLS } from '../mock/sample-repo.js';
 import { createTickets } from '../mock/tickets.js';
+import { parseDescription } from '../widgets/integration/description.js';
 import { createClient } from './api.js';
 
 const [project] = process.argv.slice(2);
@@ -28,24 +29,25 @@ const find = (number) => {
 const tickets = createTickets({
   pr: (number) => `${webUrl}/pull/${find(number).number}`,
   commit: (number) => `${webUrl}/commit/${find(number).head.sha}`,
-});
-tickets.forEach((t) => t.describe('CHECK')); // stops here if a PR is missing, before anything is created
+}); // stops here if a PR is missing, before anything is created
 
 const query = new URLSearchParams({ jql: `project = "${project}"`, fields: 'summary', maxResults: 100 });
 const existing = (await jira(`${config.jira.searchPath}?${query}`)).issues;
 const { issueTypes } = await jira(`/rest/api/2/project/${project}`);
 const type = issueTypes.find((t) => t.name === 'Task') ?? issueTypes.find((t) => !t.subtask);
 
-for (const { summary, describe } of tickets) {
-  const found = existing.find((i) => i.fields.summary === summary);
-  if (found) {
-    console.log(`${found.key}  already exists  ${summary}`);
-    continue;
+for (const { summary, description } of tickets) {
+  let key = existing.find((i) => i.fields.summary === summary)?.key;
+  const found = Boolean(key);
+  if (!found) {
+    ({ key } = await jira('/rest/api/2/issue', {
+      method: 'POST', body: { fields: { project: { key: project }, issuetype: { id: type.id }, summary, description } },
+    }));
   }
-  const { key } = await jira('/rest/api/2/issue', {
-    method: 'POST', body: { fields: { project: { key: project }, issuetype: { id: type.id }, summary } },
-  });
-  // The description contains the ticket's own number, so it can only be written afterwards.
-  await jira(`/rest/api/2/issue/${key}`, { method: 'PUT', body: { fields: { description: describe(key) } } });
-  console.log(`${key}  created  ${summary}`);
+  // Jira converts the text when it stores it, so make sure the tool still reads the same values.
+  const stored = parseDescription((await jira(`/rest/api/2/issue/${key}?fields=description`)).fields.description);
+  const expected = parseDescription(description);
+  const changed = Object.keys(expected).filter((name) => JSON.stringify(stored[name]) !== JSON.stringify(expected[name]));
+  console.log(`${key}  ${found ? 'already exists' : 'created'}  ${summary}`);
+  for (const name of changed) console.log(`    DIFFERENT ${name}: ${JSON.stringify(stored[name])} instead of ${JSON.stringify(expected[name])}`);
 }

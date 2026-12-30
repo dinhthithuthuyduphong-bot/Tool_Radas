@@ -25,10 +25,11 @@ export function applyEdits(dir, files, { tag, f195, bswPath }, options, warn) {
     throw new Error(`No bsw_config* file in the ${options.configDir} folder has a ${options.tagField} field`);
   }
 
+  // Tickets write models in capitals, file names do not have to.
   for (const { model, value } of f195) {
     const names = [`bsw_config_${model}.sh`, `bsw_config_${model}.json`];
     const pattern = /^([ \t]*[^#\r\n]*F195[^{\r\n]*)\{[^}\r\n]*\}/gm;
-    const found = configs.filter((f) => names.includes(basename(f)) && replace(f, 'F195', pattern, value));
+    const found = configs.filter((f) => names.some((name) => name.toLowerCase() === basename(f).toLowerCase()) && replace(f, 'F195', pattern, value));
     if (found.length !== 1) {
       throw new Error(`Expected exactly 1 ${names.join(' or ')} with F195 as {..}, found ${found.length}`);
     }

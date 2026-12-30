@@ -97,7 +97,7 @@ const find = (number) => real.find((p) => p.title === PULLS.find((s) => s.number
 const tickets = createTickets({
   pr: (number) => `${webUrl}/pull/${find(number).number}`,
   commit: (number) => `${webUrl}/commit/${find(number).head.sha}`,
-}).map(({ number, describe, ...ticket }) => ({ ...ticket, key: `TNR-${number}`, description: describe(`TNR-${number}`) }));
+}).map(({ number, ...ticket }) => ({ ...ticket, key: `TNR-${number}` }));
 
 const runs = {};
 const prepared = parseInput({ ...parseDescription(tickets[0].description), ...PLACEHOLDERS }, config);

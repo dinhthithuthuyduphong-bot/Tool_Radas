@@ -56,17 +56,18 @@ when the build log does not hold exactly one output link, or when someone select
 3. **Jenkins Copy**: ticket → branch → latest run of each target on the branch's current commit. For runs that passed, the
    tool finds the Azure link in the log and starts the pipeline with that link and the destination path.
 
-"Load details from ticket" works best when the ticket description follows this template. For free-form tickets, in English
-or Vietnamese, the tool makes a best guess, lists what it could not find, and shows the ticket text for comparison.
+"Load details from ticket" reads the tables of an integration request, like the sample tickets:
 
-```
-Base branch: release/2026.12
-Release branch: int/TNR-101
-Tag name: SAMPLE_BSW_1.0.0
-F195: s6hc = 66 77 88; s7ev = 11 22 33
-Cherry-pick: <link>; <link>
-Revert: <link>
-```
+| In the ticket | Goes to |
+|---|---|
+| Table with `Branch` and `Tag` | Base branch and tag name. Without a tag there, the `Internal SW version` |
+| Table with a row `F195` and one column per model | F195. A cell may hold the bytes twice, `0x66,0x77` and `102 119`: the hexadecimal ones are used, and a difference is reported |
+| Table with a column `PR`, below a line that says "cherrypick" or "revert" | Cherry-pick or revert links. Entries that are not links are reported |
+| `KMSOn` or `KMSOff` | The target for "Continue automatically" |
+
+The release branch and the BSW path are entered by hand. `Label: value` lines (`Base branch: ...`, `Tag name: ...`, `F195: s6hc = 66 77 88`,
+`Cherry-pick: <link>; <link>`) and free-form tickets, in English or Vietnamese, work too. The tool makes a best guess, lists what it
+could not find, and shows the ticket text for comparison.
 
 ### INT Team
 

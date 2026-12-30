@@ -107,9 +107,11 @@ không có tác dụng. Nếu phải đi qua proxy, đặt thêm `NODE_USE_ENV_P
 | Nếu ở công ty | Tool hiện tại | Sửa ở |
 |---|---|---|
 | Workflow cần input khi chạy | Chỉ gửi tên branch | `dispatch` trong `server/github.js` |
+| F195 trong file ghi khác trong ticket | Ghi đúng như ticket: ticket có `0x9C` thì file là `{0x9C,...}`, ticket có `9C` thì file là `{9C,...}` | `parseF195` trong `widgets/integration/input.js` |
+| Tên model trong ticket khác tên file | Không phân biệt hoa thường: `S6HC` khớp `bsw_config_s6hc`, nhưng `SC6H` thì không | `widgets/integration/edits.js` |
 | Tên hoặc dạng file config khác | `bsw_config*.sh` hoặc `.json`, F195 nằm trên một dòng dạng `{66,77,88}`, script có đúng một dòng `bsw_path="..."` | `widgets/integration/edits.js` |
 | Muốn nội dung commit khác | `TNR-101 SW INT trigger auto for <tag>`. **Giữ mã ticket trong đó**, Jira cần nó để nối commit | `message` trong `widgets/integration/flow.js` |
-| Mô tả ticket viết kiểu khác | Đọc `Base branch:`, `Tag name:`... và đoán với ticket viết tự do | `widgets/integration/description.js` |
+| Mô tả ticket viết kiểu khác | Đọc các bảng (Internal SW version, F195 theo model, Component/Branch/Tag, PR), dòng `Tên: giá trị`, và đoán với ticket viết tự do | `widgets/integration/description.js` |
 | Jira chưa nối với GitHub | Tìm branch qua commit mà Jira đã nối với ticket | `server/ticket-branches.js`, ví dụ lấy thẳng dòng `Release branch` trong ticket |
 | Log che link thành `***` | Không đọc được link | Sửa workflow để in link không có chữ ký, hoặc `widgets/jenkins/output-links.js` |
 | Pipeline Jenkins cần thêm tham số bắt buộc | Chỉ gửi link và đường dẫn đích | `startCopy` trong `widgets/jenkins/server.js` |

@@ -91,7 +91,8 @@ export default function create({ config, github, jira, chain }) {
       'GET /ticket': async ({ query }) => {
         const issue = await jira.getIssue(parseTicketKey(query.get('ticket')));
         const description = issue.fields.description ?? '';
-        return { fields: parseDescription(description), description };
+        const { target, warnings, ...fields } = parseDescription(description);
+        return { fields, target: Object.hasOwn(config.targets, target) ? target : '', warnings, description };
       },
       // from: number of console lines the page already has.
       'GET /run': ({ query }) => run && {

@@ -61,6 +61,7 @@ export function createContinueOptions({ targets, onChange }) {
     count: () => Number(build.checked) + Number(copy.checked),
     value: () => (build.checked || copy.checked
       ? { target: target.value, copy: copy.checked, destination: destination.value } : null),
+    setTarget(name) { target.value = name; },
     showError(field) {
       target.ariaInvalid = String(field === 'target');
       destination.ariaInvalid = String(field === 'destination');

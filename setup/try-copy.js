@@ -2,7 +2,7 @@
 // /mnt/share/try-copy, which is data/share/try-copy here, and compares the two files.
 //   npm run try-copy
 import '../server/env.js';
-import { readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, readFileSync, rmSync } from 'node:fs';
 import { loadConfig } from '../server/config.js';
 import createJenkins from '../widgets/jenkins/server.js';
 import { createClient } from './api.js';
@@ -26,6 +26,14 @@ let build;
 for (let i = 0; i < 60 && !(build && build.status !== 'in_progress'); i++) {
   await new Promise((resolve) => { setTimeout(resolve, 2000); });
   build = (await listBuilds()).find((b) => b.queueId === queueId);
+}
+if (build && process.env.GITHUB_STEP_SUMMARY) { // shows the Jenkins console on the page of the GitHub Actions run
+  const { baseUrl, path } = config.jenkins;
+  const { JENKINS_USER, JENKINS_TOKEN } = process.env;
+  const log = await fetch(`${baseUrl}/${path.split('/').map((p) => `job/${p}`).join('/')}/${build.label.slice(1)}/consoleText`, {
+    headers: { Authorization: `Basic ${Buffer.from(`${JENKINS_USER}:${JENKINS_TOKEN}`).toString('base64')}` },
+  });
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Jenkins build ${build.label}: ${build.status}\n\n\`\`\`\n${await log.text()}\n\`\`\`\n`);
 }
 if (build?.status !== 'success') throw new Error(`Jenkins build ${build ? `${build.label}: ${build.status}, see ${build.url}console` : 'did not start'}`);
 const source = await fetch(asset.url, { headers: { ...auth, Accept: 'application/octet-stream' } });

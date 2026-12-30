@@ -8,9 +8,9 @@ export function createMockJira({ repoDir, webUrl }) {
   const tickets = createTickets({
     pr: (number) => `${webUrl}/pull/${number}`,
     commit: (number) => `${webUrl}/commit/${pulls.find((p) => p.number === number).shas.at(-1)}`,
-  }).map(({ number, describe, ...ticket }) => {
+  }).map(({ number, ...ticket }) => {
     const key = `TNR-${number}`;
-    return { ...ticket, id: `10${number}`, key, description: describe(key) };
+    return { ...ticket, id: `10${number}`, key };
   });
   const updated = new Date().toISOString();
   const toIssue = ({ id, key, summary, description, status, priority, assignee }) => ({

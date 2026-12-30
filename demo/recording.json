@@ -6,72 +6,72 @@
  },
  "tickets": [
   {
-   "summary": "SW Integration s6hc 1.0.0",
+   "summary": "SW Integration S6HC SAMPLE_BSW_1.0.0",
    "status": "Open",
    "priority": "High",
    "assignee": "Alex",
-   "key": "TNR-101",
-   "description": "Integration request for s6hc.\n\nBase branch: release/2026.12\nRelease branch: int/TNR-101\nTag name: SAMPLE_BSW_1.0.0\nF195: s6hc = 66 77 88\nCherry-pick: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/2; https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/3\nRevert: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/1"
+   "description": "*Pls integrate the SAMPLE_BSW_1.0.0 CSW pkg*, and put it into Artifactory\n\n||Input||Content||\n|*Internal SW version*|SAMPLE_BSW_1.0.0|\n\n* _update the Data in F195_\n\n| |*S6HC*|\n|*F195*|*0x66,0x77,0x88*\\\\ 102 119 136|\n\n|Component|Branch|Last commit|Tag|\n|BSW|release/2026.12|latest commit|SAMPLE_BSW_1.0.0|\n\ncherrypick following PR\n\n||PR||Resp||Change point||\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/2|Alex|Diagnostics|\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/3|Blake|OTA retry|\n\nrevert following PR\n\n||PR||Resp||Change point||\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/1|Casey|CAN timeout|\n\n*SW INT:*\n\n# KMSOn + OTA",
+   "key": "TNR-101"
   },
   {
    "summary": "SW Integration with a cherry-pick conflict",
    "status": "Open",
    "priority": "High",
    "assignee": "Blake",
-   "key": "TNR-102",
-   "description": "Sample ticket for conflict handling: \"Change VOLTAGE_LIMIT\" changes the same line as the base branch.\n\nBase branch: release/2026.12\nRelease branch: int/TNR-102\nTag name: SAMPLE_BSW_1.0.1\nF195: s7ev = 44 55 66\nCherry-pick: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/4"
+   "description": "*Pls integrate the SAMPLE_BSW_1.0.1 CSW pkg*, and put it into Artifactory\n\nSample ticket for conflict handling: \"Change VOLTAGE_LIMIT\" changes the same line as the base branch.\n\n||Input||Content||\n|*Internal SW version*|SAMPLE_BSW_1.0.1|\n\n* _update the Data in F195_\n\n| |*S7EV*|\n|*F195*|*0x44,0x55,0x66*\\\\ 68 85 102|\n\n|Component|Branch|Last commit|Tag|\n|BSW|release/2026.12|latest commit|SAMPLE_BSW_1.0.1|\n\ncherrypick following PR\n\n||PR||Resp||Change point||\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/4|Blake|Voltage limit|\n\n*SW INT:*\n\n# KMSOff + OTA",
+   "key": "TNR-102"
   },
   {
    "summary": "SW Integration, tag change only",
    "status": "In Progress",
    "priority": "Medium",
    "assignee": null,
-   "key": "TNR-103",
-   "description": "No cherry-pick, revert or F195.\n\nBase branch: main\nRelease branch: int/TNR-103\nTag name: SAMPLE_BSW_1.1.0"
+   "description": "*Pls integrate the SAMPLE_BSW_1.1.0 CSW pkg*, and put it into Artifactory\n\nOnly the tag changes: no PRs and no F195.\n\n||Input||Content||\n|*Internal SW version*|SAMPLE_BSW_1.1.0|\n\n|Component|Branch|Last commit|Tag|\n|BSW|main|latest commit|SAMPLE_BSW_1.1.0|\n\n*SW INT:*\n\n# KMSOn + OTA",
+   "key": "TNR-103"
   },
   {
    "summary": "SW Integration, free-form ticket",
    "status": "Open",
    "priority": "Medium",
    "assignee": "Casey",
-   "key": "TNR-104",
-   "description": "Hi team, please prepare a new build for s7ev.\n\n* The tag name is *SAMPLE_BSW_1.2.0*, base branch = {{release/2026.12}}\n* F195 of s7ev changes to 77 88 99\n* Please cherry pick [PR diagnostic|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/2] and https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/5, then revert https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/1.\n\nFor reference only: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/4"
+   "description": "Hi team, please prepare a new build for s7ev.\n\n* The tag name is *SAMPLE_BSW_1.2.0*, base branch = {{release/2026.12}}\n* F195 of s7ev changes to 77 88 99\n* Please cherry pick [PR diagnostic|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/2] and https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/5, then revert https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/1.\n\nFor reference only: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/4",
+   "key": "TNR-104"
   },
   {
    "summary": "SW Integration with a missing related PR",
    "status": "Open",
    "priority": "High",
    "assignee": "Blake",
-   "key": "TNR-105",
-   "description": "Sample ticket for the Check button: \"Tune timer\" builds on \"Raise timer period\", which this ticket does not mention.\n\nBase branch: release/2026.12\nRelease branch: int/TNR-105\nTag name: SAMPLE_BSW_1.3.0\nCherry-pick: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/2; https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/8"
+   "description": "*Pls integrate the SAMPLE_BSW_1.3.0 CSW pkg*, and put it into Artifactory\n\nSample ticket for the Check button: \"Tune timer\" builds on \"Raise timer period\", which this ticket does not mention.\n\n||Input||Content||\n|*Internal SW version*|SAMPLE_BSW_1.3.0|\n\n|Component|Branch|Last commit|Tag|\n|BSW|release/2026.12|latest commit|SAMPLE_BSW_1.3.0|\n\ncherrypick following PR\n\n||PR||Resp||Change point||\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/2|Alex|Diagnostics|\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/8|Blake|Timer tuning|\n\n*SW INT:*\n\n# KMSOn + OTA",
+   "key": "TNR-105"
   },
   {
    "summary": "SW Integration with merged and unmerged PRs",
    "status": "Open",
    "priority": "High",
    "assignee": "Alex",
-   "key": "TNR-106",
-   "description": "Every git syntax in one run.\nCherry-pick, in this order: merge commit, squash, rebase, not merged. Revert: merged, not merged.\n\nBase branch: release/2026.12\nRelease branch: int/TNR-106\nTag name: SAMPLE_BSW_1.4.0\nCherry-pick: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/2; https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/3; https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/5; https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/6\nRevert: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/1; https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/9"
+   "description": "*Pls integrate the SAMPLE_BSW_1.4.0 CSW pkg*, and put it into Artifactory\n\nEvery git syntax in one run. The change points say how each PR was merged.\n\n||Input||Content||\n|*Internal SW version*|SAMPLE_BSW_1.4.0|\n\n|Component|Branch|Last commit|Tag|\n|BSW|release/2026.12|latest commit|SAMPLE_BSW_1.4.0|\n\ncherrypick following PR\n\n||PR||Resp||Change point||\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/2|Alex|Merge commit|\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/3|Blake|Squash|\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/5|Casey|Rebase|\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/6|Alex|Not merged|\n\nrevert following PR\n\n||PR||Resp||Change point||\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/1|Blake|Merged|\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/9|Casey|Not merged|\n\n*SW INT:*\n\n# KMSOn + OTA",
+   "key": "TNR-106"
   },
   {
    "summary": "SW Integration with merged and unmerged commits",
    "status": "Open",
    "priority": "Medium",
    "assignee": "Casey",
-   "key": "TNR-107",
-   "description": "Links to commits instead of PRs. The first commit is merged, the second is not.\n\nBase branch: release/2026.12\nRelease branch: int/TNR-107\nTag name: SAMPLE_BSW_1.5.0\nCherry-pick: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/commit/67fde4d8d93a7011ae36c0adb5abe3f835983266; https://github.com/dinhthithuthuyduphong-bot/sample-bsw/commit/00734b6ee25e8c88eb56691de5595f4b503074df\nRevert: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/commit/43893b6fd5cd47a17a3df6928ed2160a0b1456e6"
+   "description": "*Pls integrate the SAMPLE_BSW_1.5.0 CSW pkg*, and put it into Artifactory\n\nLinks to commits instead of PRs.\n\n||Input||Content||\n|*Internal SW version*|SAMPLE_BSW_1.5.0|\n\n|Component|Branch|Last commit|Tag|\n|BSW|release/2026.12|latest commit|SAMPLE_BSW_1.5.0|\n\ncherrypick following PR\n\n||PR||Resp||Change point||\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/commit/67fde4d8d93a7011ae36c0adb5abe3f835983266|Alex|Merged|\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/commit/00734b6ee25e8c88eb56691de5595f4b503074df|Blake|Not merged|\n\nrevert following PR\n\n||PR||Resp||Change point||\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/commit/43893b6fd5cd47a17a3df6928ed2160a0b1456e6|Casey|Merged|\n\n*SW INT:*\n\n# KMSOn + OTA",
+   "key": "TNR-107"
   },
   {
    "summary": "SW Integration with PRs from several branches",
    "status": "Open",
    "priority": "High",
    "assignee": "Alex",
-   "key": "TNR-108",
-   "description": "All PRs are in the same repo, but for different branches.\nCherry-pick, in this order: merged into main, merged into develop, not merged into develop.\nRevert: merged into release/2026.11 and cherry-picked onto the base branch.\n\nBase branch: release/2026.12\nRelease branch: int/TNR-108\nTag name: SAMPLE_BSW_1.6.0\nCherry-pick: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/2; https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/10; https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/12\nRevert: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/11"
+   "description": "*Pls integrate the SAMPLE_BSW_1.6.0 CSW pkg*, and put it into Artifactory\n\nAll PRs are in the same repo, but for different branches.\n\n||Input||Content||\n|*Internal SW version*|SAMPLE_BSW_1.6.0|\n\n|Component|Branch|Last commit|Tag|\n|BSW|release/2026.12|latest commit|SAMPLE_BSW_1.6.0|\n\ncherrypick following PR\n\n||PR||Resp||Change point||\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/2|Alex|Merged into main|\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/10|Blake|Merged into develop|\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/12|Casey|For develop, not merged|\n\nrevert following PR\n\n||PR||Resp||Change point||\n|https://github.com/dinhthithuthuyduphong-bot/sample-bsw/pull/11|Alex|Merged into release/2026.11, cherry-picked onto the base branch|\n\n*SW INT:*\n\n# KMSOn + OTA",
+   "key": "TNR-108"
   }
  ],
  "runs": {
-  "[\"release/2026.12\",[\"s6hc={66,77,88}\"],[2,3],[1]]": {
+  "[\"release/2026.12\",[\"S6HC={0x66,0x77,0x88}\"],[2,3],[1]]": {
    "check": {
     "lines": [
      [
@@ -92,7 +92,7 @@
      ],
      [
       "output",
-      "HEAD is now at 905920e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "HEAD is now at 00d046e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "command",
@@ -124,15 +124,15 @@
      ],
      [
       "output",
-      "  905920e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "  00d046e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      "  0540aba Add OTA retry (#3)"
+      "  235c8b6 Add OTA retry (#3)"
      ],
      [
       "output",
-      "  16eae84 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "  f3a57be Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -152,7 +152,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> 905920e"
+      " git branch <new-branch-name> 00d046e"
      ],
      [
       "output",
@@ -220,7 +220,7 @@
      ],
      [
       "output",
-      "[detached HEAD 795ea32] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[detached HEAD 5de2d41] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -256,7 +256,7 @@
      ],
      [
       "output",
-      "[detached HEAD 969a3c6] Add OTA retry (#3)"
+      "[detached HEAD 305d433] Add OTA retry (#3)"
      ],
      [
       "output",
@@ -292,11 +292,11 @@
      ],
      [
       "output",
-      "[detached HEAD 0fbbf32] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[detached HEAD 775aa1e] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:36 2026 +0000"
+      " Date: Wed Dec 30 07:37:32 2026 +0000"
      ],
      [
       "output",
@@ -316,7 +316,7 @@
      ],
      [
       "output",
-      "index 48e2d2b..ef8be6b 100644"
+      "index 48e2d2b..59790f2 100644"
      ],
      [
       "output",
@@ -344,7 +344,7 @@
      ],
      [
       "output",
-      "+F195={66,77,88}"
+      "+F195={0x66,0x77,0x88}"
      ],
      [
       "output",
@@ -408,7 +408,7 @@
      ],
      [
       "output",
-      "HEAD is now at 0fbbf32 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "HEAD is now at 775aa1e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "step",
@@ -465,7 +465,7 @@
      ],
      [
       "output",
-      "HEAD is now at 0fbbf32 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "HEAD is now at 775aa1e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "command",
@@ -497,15 +497,15 @@
      ],
      [
       "output",
-      "  0fbbf32 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "  775aa1e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      "  969a3c6 Add OTA retry (#3)"
+      "  305d433 Add OTA retry (#3)"
      ],
      [
       "output",
-      "  795ea32 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "  5de2d41 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -525,7 +525,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> 0fbbf32"
+      " git branch <new-branch-name> 775aa1e"
      ],
      [
       "output",
@@ -625,7 +625,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 795ea32] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[int/PLACEHOLDER-BRANCH 5de2d41] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -653,7 +653,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 969a3c6] Add OTA retry (#3)"
+      "[int/PLACEHOLDER-BRANCH 2d784d2] Add OTA retry (#3)"
      ],
      [
       "output",
@@ -681,11 +681,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 0fbbf32] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[int/PLACEHOLDER-BRANCH 796eec9] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:36 2026 +0000"
+      " Date: Wed Dec 30 07:37:33 2026 +0000"
      ],
      [
       "output",
@@ -705,7 +705,7 @@
      ],
      [
       "output",
-      "index 48e2d2b..ef8be6b 100644"
+      "index 48e2d2b..59790f2 100644"
      ],
      [
       "output",
@@ -733,7 +733,7 @@
      ],
      [
       "output",
-      "+F195={66,77,88}"
+      "+F195={0x66,0x77,0x88}"
      ],
      [
       "output",
@@ -805,7 +805,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 1a0bf53] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH 10bbe12] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -840,10 +840,10 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "1a0bf53d556bb2b3218ca7b3da03bc2691072552"
+    "sha": "10bbe127cfb59de138a44bd87a8b8c2639159dac"
    }
   },
-  "[\"release/2026.12\",[\"s7ev={44,55,66}\"],[4],[]]": {
+  "[\"release/2026.12\",[\"S7EV={0x44,0x55,0x66}\"],[4],[]]": {
    "check": {
     "lines": [
      [
@@ -864,7 +864,7 @@
      ],
      [
       "output",
-      "HEAD is now at 1a0bf53 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at 10bbe12 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -1028,7 +1028,7 @@
      ],
      [
       "output",
-      "index 97a5fa7..ae6d09b 100644"
+      "index 97a5fa7..ff6b009 100644"
      ],
      [
       "output",
@@ -1056,7 +1056,7 @@
      ],
      [
       "output",
-      "+  \"F195\": \"{44,55,66}\""
+      "+  \"F195\": \"{0x44,0x55,0x66}\""
      ],
      [
       "output",
@@ -1456,7 +1456,7 @@
        ],
        [
         "output",
-        "index 97a5fa7..ae6d09b 100644"
+        "index 97a5fa7..ff6b009 100644"
        ],
        [
         "output",
@@ -1484,7 +1484,7 @@
        ],
        [
         "output",
-        "+  \"F195\": \"{44,55,66}\""
+        "+  \"F195\": \"{0x44,0x55,0x66}\""
        ],
        [
         "output",
@@ -1528,7 +1528,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 1d9213e] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH c6870f6] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -1613,7 +1613,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "1d9213e47151fce5ae13740877f5c0921bdd0506"
+        "sha": "83f7ca6043492b83c5b8993fec36fb729e921afa"
        }
       }
      },
@@ -1637,7 +1637,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 47dd99a] Merge pull request #4 from dinhthithuthuyduphong-bot/feature/change-voltage_limit"
+        "[int/PLACEHOLDER-BRANCH 199b147] Merge pull request #4 from dinhthithuthuyduphong-bot/feature/change-voltage_limit"
        ],
        [
         "output",
@@ -1697,7 +1697,7 @@
        ],
        [
         "output",
-        "index 97a5fa7..ae6d09b 100644"
+        "index 97a5fa7..ff6b009 100644"
        ],
        [
         "output",
@@ -1725,7 +1725,7 @@
        ],
        [
         "output",
-        "+  \"F195\": \"{44,55,66}\""
+        "+  \"F195\": \"{0x44,0x55,0x66}\""
        ],
        [
         "output",
@@ -1769,7 +1769,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 737fc0d] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH b8dc897] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -1858,7 +1858,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "737fc0dbe0c12d226dc58592ad4cd4d033b6df97"
+        "sha": "610203e34dbcba47279606c0cd0ee8b0b6504882"
        }
       }
      },
@@ -1882,7 +1882,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 25317d2] Merge pull request #4 from dinhthithuthuyduphong-bot/feature/change-voltage_limit"
+        "[int/PLACEHOLDER-BRANCH acfb311] Merge pull request #4 from dinhthithuthuyduphong-bot/feature/change-voltage_limit"
        ],
        [
         "output",
@@ -1942,7 +1942,7 @@
        ],
        [
         "output",
-        "index 97a5fa7..ae6d09b 100644"
+        "index 97a5fa7..ff6b009 100644"
        ],
        [
         "output",
@@ -1970,7 +1970,7 @@
        ],
        [
         "output",
-        "+  \"F195\": \"{44,55,66}\""
+        "+  \"F195\": \"{0x44,0x55,0x66}\""
        ],
        [
         "output",
@@ -2014,7 +2014,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 321edd8] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH f590fb8] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -2103,7 +2103,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "f2dd4c98b89fe9ecd26a9e08746c4255c07db6fa"
+        "sha": "f590fb8d5aab52d977b67c505b069decd520ae8c"
        }
       }
      }
@@ -2131,7 +2131,7 @@
      ],
      [
       "output",
-      "HEAD is now at f2dd4c9 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at f590fb8 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -2495,7 +2495,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 4c3425b] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH 4b71ccc] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -2530,7 +2530,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "4c3425b3d6d1d8f952dc9dfc751cb68830101af4"
+    "sha": "4b71cccf33fd8a1699270a1d9e3545d3993b5187"
    }
   },
   "[\"release/2026.12\",[\"s7ev={77,88,99}\"],[2,5],[1]]": {
@@ -2554,7 +2554,7 @@
      ],
      [
       "output",
-      "HEAD is now at 4c3425b PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at 4b71ccc PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -2634,7 +2634,7 @@
      ],
      [
       "output",
-      "[detached HEAD b9e04f6] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[detached HEAD 8c28eaf] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -2674,7 +2674,7 @@
      ],
      [
       "output",
-      "[detached HEAD 69d2b1d] Add logging"
+      "[detached HEAD b93723c] Add logging"
      ],
      [
       "output",
@@ -2698,7 +2698,7 @@
      ],
      [
       "output",
-      "[detached HEAD 7101b61] Raise log level"
+      "[detached HEAD 6648fb0] Raise log level"
      ],
      [
       "output",
@@ -2730,11 +2730,11 @@
      ],
      [
       "output",
-      "[detached HEAD 0eab118] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[detached HEAD 8ed7da4] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:40 2026 +0000"
+      " Date: Wed Dec 30 07:37:37 2026 +0000"
      ],
      [
       "output",
@@ -2846,7 +2846,7 @@
      ],
      [
       "output",
-      "HEAD is now at 0eab118 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "HEAD is now at 8ed7da4 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "step",
@@ -2903,7 +2903,7 @@
      ],
      [
       "output",
-      "HEAD is now at 0eab118 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "HEAD is now at 8ed7da4 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "command",
@@ -2935,19 +2935,19 @@
      ],
      [
       "output",
-      "  0eab118 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "  8ed7da4 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      "  7101b61 Raise log level"
+      "  6648fb0 Raise log level"
      ],
      [
       "output",
-      "  69d2b1d Add logging"
+      "  b93723c Add logging"
      ],
      [
       "output",
-      "  b9e04f6 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "  8c28eaf Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -2967,7 +2967,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> 0eab118"
+      " git branch <new-branch-name> 8ed7da4"
      ],
      [
       "output",
@@ -3071,7 +3071,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH e1b1d08] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[int/PLACEHOLDER-BRANCH b309b5e] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -3099,7 +3099,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 14cc58c] Add logging"
+      "[int/PLACEHOLDER-BRANCH ca1675f] Add logging"
      ],
      [
       "output",
@@ -3123,7 +3123,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH df2d368] Raise log level"
+      "[int/PLACEHOLDER-BRANCH 49902f9] Raise log level"
      ],
      [
       "output",
@@ -3147,11 +3147,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 777ca04] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[int/PLACEHOLDER-BRANCH 934f084] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:41 2026 +0000"
+      " Date: Wed Dec 30 07:37:37 2026 +0000"
      ],
      [
       "output",
@@ -3271,7 +3271,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 28fc90c] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH b88323a] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -3306,7 +3306,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "28fc90c71dec3b29e06469fc4def073ead71dc4c"
+    "sha": "b88323a1c9f5ca2902f3824c4b48bbc91c09b437"
    }
   },
   "[\"release/2026.12\",[],[2,8],[]]": {
@@ -3330,7 +3330,7 @@
      ],
      [
       "output",
-      "HEAD is now at 28fc90c PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at b88323a PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -3410,7 +3410,7 @@
      ],
      [
       "output",
-      "[detached HEAD e1b1d08] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[detached HEAD 04d2e7c] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -3482,11 +3482,11 @@
      ],
      [
       "command",
-      "git reset --hard e1b1d08fc9024e42cfb682d8a49a5318dee29e5f"
+      "git reset --hard 04d2e7ca6eda3ee572f6ede488565f39b2c0e067"
      ],
      [
       "output",
-      "HEAD is now at e1b1d08 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "HEAD is now at 04d2e7c Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "step",
@@ -3586,7 +3586,7 @@
      ],
      [
       "output",
-      "HEAD is now at e1b1d08 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "HEAD is now at 04d2e7c Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "step",
@@ -3644,7 +3644,7 @@
      ],
      [
       "output",
-      "HEAD is now at e1b1d08 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "HEAD is now at 04d2e7c Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "command",
@@ -3664,7 +3664,43 @@
      ],
      [
       "output",
-      "Previous HEAD position was e1b1d08 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "Warning: you are leaving 1 commit behind, not connected to"
+     ],
+     [
+      "output",
+      "any of your branches:"
+     ],
+     [
+      "output",
+      ""
+     ],
+     [
+      "output",
+      "  04d2e7c Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+     ],
+     [
+      "output",
+      ""
+     ],
+     [
+      "output",
+      "If you want to keep it by creating a new branch, this may be a good time"
+     ],
+     [
+      "output",
+      "to do so with:"
+     ],
+     [
+      "output",
+      ""
+     ],
+     [
+      "output",
+      " git branch <new-branch-name> 04d2e7c"
+     ],
+     [
+      "output",
+      ""
      ],
      [
       "output",
@@ -3748,7 +3784,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 6461032] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[int/PLACEHOLDER-BRANCH 04d2e7c] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -4078,7 +4114,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 2e22a7a] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH 9f2942a] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -4167,7 +4203,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "2e22a7a53ffae47d229cbcf573c04bc35847a57c"
+        "sha": "9f2942a83fce3e9a97879063026c60bbad3d9d25"
        }
       }
      },
@@ -4191,7 +4227,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH b568f70] Set timer to 30 (#8)"
+        "[int/PLACEHOLDER-BRANCH 6041dad] Set timer to 30 (#8)"
        ],
        [
         "output",
@@ -4315,7 +4351,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 4d3fde6] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH 953f7af] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -4408,7 +4444,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "4d3fde626361f1887263132ddeff20ee81d0d29e"
+        "sha": "faeed7d42d777a80455177db0ac22c666f343948"
        }
       }
      },
@@ -4432,7 +4468,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH d964dd8] Set timer to 30 (#8)"
+        "[int/PLACEHOLDER-BRANCH 9e851f7] Set timer to 30 (#8)"
        ],
        [
         "output",
@@ -4556,7 +4592,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 06332ad] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH f580e85] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -4649,7 +4685,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "06332ad9587ac3ccf0b061358d44e6cd24ece94b"
+        "sha": "af63f9ae4a0612faba534b2f502015e24c08d8c6"
        }
       }
      }
@@ -4677,7 +4713,7 @@
      ],
      [
       "output",
-      "HEAD is now at 06332ad PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at af63f9a PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -4757,7 +4793,7 @@
      ],
      [
       "output",
-      "[detached HEAD c427648] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[detached HEAD d04b9ce] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -4793,7 +4829,7 @@
      ],
      [
       "output",
-      "[detached HEAD 4e8ceef] Add OTA retry (#3)"
+      "[detached HEAD a217e96] Add OTA retry (#3)"
      ],
      [
       "output",
@@ -4833,7 +4869,7 @@
      ],
      [
       "output",
-      "[detached HEAD 6b42901] Add logging"
+      "[detached HEAD 2212f17] Add logging"
      ],
      [
       "output",
@@ -4857,7 +4893,7 @@
      ],
      [
       "output",
-      "[detached HEAD b2356bd] Raise log level"
+      "[detached HEAD f8b1380] Raise log level"
      ],
      [
       "output",
@@ -4905,7 +4941,7 @@
      ],
      [
       "output",
-      "[detached HEAD 941221d] Add watchdog"
+      "[detached HEAD 814b62d] Add watchdog"
      ],
      [
       "output",
@@ -4929,7 +4965,7 @@
      ],
      [
       "output",
-      "[detached HEAD b1609fb] Raise watchdog time"
+      "[detached HEAD cba655a] Raise watchdog time"
      ],
      [
       "output",
@@ -4961,11 +4997,11 @@
      ],
      [
       "output",
-      "[detached HEAD da9b7c5] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[detached HEAD 86ef514] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:46 2026 +0000"
+      " Date: Wed Dec 30 07:37:43 2026 +0000"
      ],
      [
       "output",
@@ -5001,11 +5037,11 @@
      ],
      [
       "output",
-      "[detached HEAD b1cefc0] Revert \"Raise brownout limit to 9\""
+      "[detached HEAD 1e00117] Revert \"Raise brownout limit to 9\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:47 2026 +0000"
+      " Date: Wed Dec 30 07:37:44 2026 +0000"
      ],
      [
       "output",
@@ -5113,7 +5149,7 @@
      ],
      [
       "output",
-      "HEAD is now at b1cefc0 Revert \"Raise brownout limit to 9\""
+      "HEAD is now at 1e00117 Revert \"Raise brownout limit to 9\""
      ],
      [
       "step",
@@ -5194,7 +5230,7 @@
      ],
      [
       "output",
-      "HEAD is now at b1cefc0 Revert \"Raise brownout limit to 9\""
+      "HEAD is now at 1e00117 Revert \"Raise brownout limit to 9\""
      ],
      [
       "command",
@@ -5214,7 +5250,7 @@
      ],
      [
       "output",
-      "Warning: you are leaving 8 commits behind, not connected to"
+      "Warning: you are leaving 7 commits behind, not connected to"
      ],
      [
       "output",
@@ -5226,23 +5262,23 @@
      ],
      [
       "output",
-      "  b1cefc0 Revert \"Raise brownout limit to 9\""
+      "  1e00117 Revert \"Raise brownout limit to 9\""
      ],
      [
       "output",
-      "  da9b7c5 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "  86ef514 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      "  b1609fb Raise watchdog time"
+      "  cba655a Raise watchdog time"
      ],
      [
       "output",
-      "  941221d Add watchdog"
+      "  814b62d Add watchdog"
      ],
      [
       "output",
-      " ... and 4 more."
+      " ... and 3 more."
      ],
      [
       "output",
@@ -5262,7 +5298,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> b1cefc0"
+      " git branch <new-branch-name> 1e00117"
      ],
      [
       "output",
@@ -5430,7 +5466,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH ccbb785] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[int/PLACEHOLDER-BRANCH d0f82ac] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -5458,7 +5494,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 46519d6] Add OTA retry (#3)"
+      "[int/PLACEHOLDER-BRANCH e59746b] Add OTA retry (#3)"
      ],
      [
       "output",
@@ -5486,7 +5522,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 69eaf11] Add logging"
+      "[int/PLACEHOLDER-BRANCH 93320a9] Add logging"
      ],
      [
       "output",
@@ -5510,7 +5546,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 3b1968d] Raise log level"
+      "[int/PLACEHOLDER-BRANCH 0a911ca] Raise log level"
      ],
      [
       "output",
@@ -5534,7 +5570,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH e2ea1bb] Add watchdog"
+      "[int/PLACEHOLDER-BRANCH 662e31a] Add watchdog"
      ],
      [
       "output",
@@ -5558,7 +5594,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 32fec15] Raise watchdog time"
+      "[int/PLACEHOLDER-BRANCH b5d1137] Raise watchdog time"
      ],
      [
       "output",
@@ -5582,11 +5618,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 0632bff] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[int/PLACEHOLDER-BRANCH b1ce03e] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:48 2026 +0000"
+      " Date: Wed Dec 30 07:37:44 2026 +0000"
      ],
      [
       "output",
@@ -5602,11 +5638,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 523fcfb] Revert \"Raise brownout limit to 9\""
+      "[int/PLACEHOLDER-BRANCH 48f3b4e] Revert \"Raise brownout limit to 9\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:48 2026 +0000"
+      " Date: Wed Dec 30 07:37:44 2026 +0000"
      ],
      [
       "output",
@@ -5722,7 +5758,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 6641910] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH 2d002e4] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -5757,7 +5793,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "6641910747b1a2a7b3d788fbb573e97d0997aa3d"
+    "sha": "2d002e458ae21c19b7b517aea22ba0e1469b2a08"
    }
   },
   "[\"release/2026.12\",[],[\"67fde4d8d93a7011ae36c0adb5abe3f835983266\",\"00734b6ee25e8c88eb56691de5595f4b503074df\"],[\"43893b6fd5cd47a17a3df6928ed2160a0b1456e6\"]]": {
@@ -5781,7 +5817,7 @@
      ],
      [
       "output",
-      "HEAD is now at 6641910 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at 2d002e4 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -5861,7 +5897,7 @@
      ],
      [
       "output",
-      "[detached HEAD 574a8b5] Raise timer period to 20"
+      "[detached HEAD cbbd747] Raise timer period to 20"
      ],
      [
       "output",
@@ -5965,11 +6001,11 @@
      ],
      [
       "output",
-      "[detached HEAD 7d754c7] Revert \"Raise CAN timeout to 500\""
+      "[detached HEAD 2fcbea2] Revert \"Raise CAN timeout to 500\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:49 2026 +0000"
+      " Date: Wed Dec 30 07:37:46 2026 +0000"
      ],
      [
       "output",
@@ -6073,7 +6109,7 @@
      ],
      [
       "output",
-      "HEAD is now at 7d754c7 Revert \"Raise CAN timeout to 500\""
+      "HEAD is now at 2fcbea2 Revert \"Raise CAN timeout to 500\""
      ],
      [
       "step",
@@ -6130,7 +6166,7 @@
      ],
      [
       "output",
-      "HEAD is now at 7d754c7 Revert \"Raise CAN timeout to 500\""
+      "HEAD is now at 2fcbea2 Revert \"Raise CAN timeout to 500\""
      ],
      [
       "command",
@@ -6162,11 +6198,11 @@
      ],
      [
       "output",
-      "  7d754c7 Revert \"Raise CAN timeout to 500\""
+      "  2fcbea2 Revert \"Raise CAN timeout to 500\""
      ],
      [
       "output",
-      "  574a8b5 Raise timer period to 20"
+      "  cbbd747 Raise timer period to 20"
      ],
      [
       "output",
@@ -6186,7 +6222,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> 7d754c7"
+      " git branch <new-branch-name> 2fcbea2"
      ],
      [
       "output",
@@ -6286,7 +6322,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 1f7ff0a] Raise timer period to 20"
+      "[int/PLACEHOLDER-BRANCH b743379] Raise timer period to 20"
      ],
      [
       "output",
@@ -6378,11 +6414,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 3c58431] Revert \"Raise CAN timeout to 500\""
+      "[int/PLACEHOLDER-BRANCH d5d7b13] Revert \"Raise CAN timeout to 500\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:49 2026 +0000"
+      " Date: Wed Dec 30 07:37:46 2026 +0000"
      ],
      [
       "output",
@@ -6494,7 +6530,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH a8e7f89] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH c64d2aa] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -6529,7 +6565,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "a8e7f891c8595091635561c4a1ed01e8007f6b91"
+    "sha": "c64d2aa0b4334bc1e519332fa751b27678a8055f"
    }
   },
   "[\"release/2026.12\",[],[2,10,12],[11]]": {
@@ -6553,7 +6589,7 @@
      ],
      [
       "output",
-      "HEAD is now at a8e7f89 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at c64d2aa PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -6633,7 +6669,7 @@
      ],
      [
       "output",
-      "[detached HEAD 0226f97] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[detached HEAD 55a4797] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -6669,7 +6705,7 @@
      ],
      [
       "output",
-      "[detached HEAD 210703b] Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
+      "[detached HEAD 8551dd9] Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
      ],
      [
       "output",
@@ -6717,7 +6753,7 @@
      ],
      [
       "output",
-      "[detached HEAD b931a2a] Add boot timeout"
+      "[detached HEAD 248d466] Add boot timeout"
      ],
      [
       "output",
@@ -6753,11 +6789,11 @@
      ],
      [
       "output",
-      "[detached HEAD 6818a99] Revert \"Raise sleep delay (#11)\""
+      "[detached HEAD 7d48098] Revert \"Raise sleep delay (#11)\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:51 2026 +0000"
+      " Date: Wed Dec 30 07:37:48 2026 +0000"
      ],
      [
       "output",
@@ -6865,7 +6901,7 @@
      ],
      [
       "output",
-      "HEAD is now at 6818a99 Revert \"Raise sleep delay (#11)\""
+      "HEAD is now at 7d48098 Revert \"Raise sleep delay (#11)\""
      ],
      [
       "step",
@@ -6930,7 +6966,7 @@
      ],
      [
       "output",
-      "HEAD is now at 6818a99 Revert \"Raise sleep delay (#11)\""
+      "HEAD is now at 7d48098 Revert \"Raise sleep delay (#11)\""
      ],
      [
       "command",
@@ -6962,19 +6998,19 @@
      ],
      [
       "output",
-      "  6818a99 Revert \"Raise sleep delay (#11)\""
+      "  7d48098 Revert \"Raise sleep delay (#11)\""
      ],
      [
       "output",
-      "  b931a2a Add boot timeout"
+      "  248d466 Add boot timeout"
      ],
      [
       "output",
-      "  210703b Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
+      "  8551dd9 Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
      ],
      [
       "output",
-      "  0226f97 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "  55a4797 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -6994,7 +7030,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> 6818a99"
+      " git branch <new-branch-name> 7d48098"
      ],
      [
       "output",
@@ -7118,7 +7154,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH adea459] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[int/PLACEHOLDER-BRANCH 62c1044] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -7146,7 +7182,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 7c59795] Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
+      "[int/PLACEHOLDER-BRANCH f12c7d1] Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
      ],
      [
       "output",
@@ -7174,7 +7210,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 891f3a7] Add boot timeout"
+      "[int/PLACEHOLDER-BRANCH 41bd031] Add boot timeout"
      ],
      [
       "output",
@@ -7202,11 +7238,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 5ba9e29] Revert \"Raise sleep delay (#11)\""
+      "[int/PLACEHOLDER-BRANCH 68562aa] Revert \"Raise sleep delay (#11)\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 03:23:52 2026 +0000"
+      " Date: Wed Dec 30 07:37:49 2026 +0000"
      ],
      [
       "output",
@@ -7322,7 +7358,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 1702358] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH bb09d64] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -7357,7 +7393,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "1702358caea91c57295a75b35adeae6ab3d7a1f1"
+    "sha": "bb09d64ae4b67ee7dc88b3a91079ed1766a44259"
    }
   }
  }

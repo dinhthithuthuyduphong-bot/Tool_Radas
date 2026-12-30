@@ -14,7 +14,7 @@ test('a sample ticket goes through all 3 widgets', async () => {
   const show = (file) => env.git('show', `refs/heads/${branch}:${file}`);
   assert.equal(env.git('log', '-1', '--format=%s', branch), 'TNR-101 SW INT trigger auto for SAMPLE_BSW_1.0.0');
   assert.equal(env.git('rev-parse', 'SAMPLE_BSW_1.0.0^{commit}'), env.git('rev-parse', branch));
-  assert.match(show('byd/config/bsw_config_s6hc.sh'), /TAG_NAME="SAMPLE_BSW_1.0.0"\nF195=\{66,77,88\}/);
+  assert.match(show('byd/config/bsw_config_s6hc.sh'), /TAG_NAME="SAMPLE_BSW_1.0.0"\nF195=\{0x66,0x77,0x88\}/);
   assert.deepEqual(JSON.parse(show('byd/config/bsw_config_s7ev.json')), { MODEL: 's7ev', TAG_NAME: 'SAMPLE_BSW_1.0.0', F195: '{11,22,33}' });
   assert.match(show('other/bsw_config_demo.sh'), /TAG_NAME="KEEP_ME"/);
   assert.match(show('byd/create_ota.sh'), /^bsw_path="\/srv\/bsw\/v1"$/m);

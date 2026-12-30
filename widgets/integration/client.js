@@ -157,16 +157,19 @@ export default async function render(el, api) {
     if (isEdited() && !confirm(`Replace your edits with the details from ${key}?`)) return;
     loadMessage.textContent = `Loading ${key}`;
     try {
-      const { fields, description } = await api.get(`ticket?ticket=${encodeURIComponent(key)}`);
+      const { fields, target, warnings, description } = await api.get(`ticket?ticket=${encodeURIComponent(key)}`);
       if (key !== getTicket()) return;
       const bswPath = owner === key ? controls.bswPath.value : '';
       owner = key;
       loaded = fields;
       setValues({ ...fields, bswPath });
       showDescription(description);
+      options.setTarget(target);
       const missing = Object.keys(LABELS).filter((name) => !fields[name]).map((name) => LABELS[name]);
       loadMessage.textContent = `Loaded ${key}. Compare with the original text on the right${bswPath ? '' : ', then enter the BSW path'}.`
-        + (missing.length ? ` Not in the ticket: ${missing.join(', ')}.` : '');
+        + (missing.length ? ` Not in the ticket: ${missing.join(', ')}.` : '')
+        + (target ? ` The ticket asks for ${target}.` : '');
+      if (warnings.length) loadMessage.append(h('ul', { className: 'warnings' }, ...warnings.map((text) => h('li', {}, text))));
     } catch (err) {
       if (key === getTicket()) loadMessage.textContent = err.message;
     }

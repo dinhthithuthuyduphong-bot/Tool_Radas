@@ -51,7 +51,7 @@ test('conflict: every block must be resolved, and pushing needs confirmation', a
   const run = await env.answer('confirm', { promptId: review.prompt.id, user: 'An' });
   assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
   assert.equal(env.git('show', `int/TNR-102:${FILE}`), '#define VOLTAGE_LIMIT 13 // agreed ±1');
-  assert.match(env.git('show', 'int/TNR-102:byd/config/bsw_config_s7ev.json'), /"F195": "\{44,55,66\}"/);
+  assert.match(env.git('show', 'int/TNR-102:byd/config/bsw_config_s7ev.json'), /"F195": "\{0x44,0x55,0x66\}"/);
   assert.match(env.git('log', '-1', '--format=%B', 'int/TNR-102~1'), /Conflict-resolved-by: An\nConflict-files: src\/voltage\.h/);
 
   const [log] = await env.get('/api/integration/logs');
@@ -269,6 +269,27 @@ test('reads a description with Jira formatting', () => {
   const parsed = parseDescription('*Tag name:* V1\r\n*Cherry-pick:* [PR|https://h/o/r/pull/1]; https://h/o/r/pull/2');
   assert.equal(parsed.tag, 'V1');
   assert.equal(parsed.cherryPick, 'https://h/o/r/pull/1; https://h/o/r/pull/2');
+});
+
+test('reads the tables of an integration request', () => {
+  const pr = (n) => `https://h/o/r/pull/${n}`;
+  const text = (f195, commit = 'latest commit') => [
+    '{*}Pls integrate the X CSW pkg{*}, and put it into Artifactory', '||Input||Content||\n|*Internal SW version*|SAMPLE\\_TASK|',
+    '* _update the Data in F195_', `| |*SC6H*|S7|\n|*EcuVersion*|4.00.01| |\n|*F195*|${f195}|0x01,0x02|`,
+    `|Component|Branch|Last commit|Tag |\n|xxx|release/1|${commit}|SAMPLE_TASK|`, 'cherrypick following PR',
+    // The word "Revert" in a change point must not turn the PRs into reverts.
+    `||PR||Resp||Change point||\n|[${pr(1)}|${pr(1)}|smart-link]|A|A parameter|\n|${pr(2)}|B|D Revert|\n|${pr(3)}|C|tuning|`,
+    `revert following PR\n||PR||Resp||Change point||\n|[PR 4|${pr(4)}]|A|tuning|\n|pr_Sample_b|B|cherry-pick again|`,
+    '*SW INT：*\n# KMSOff + OTA', `For reference: ${pr(9)}`,
+  ].join('\r\n\r\n');
+  const { warnings, ...values } = parseDescription(text('*0x9C,0x41,0x0C*\n156 65 12   '));
+  assert.deepEqual(values, {
+    baseBranch: 'release/1', releaseBranch: '', tag: 'SAMPLE_TASK', f195: 'SC6H = 0x9C 0x41 0x0C; S7 = 0x01 0x02',
+    cherryPick: [1, 2, 3].map(pr).join('; '), revert: pr(4), target: 'KmsOff',
+  });
+  assert.deepEqual(warnings, ['"pr_Sample_b" in the revert table is not a PR or commit link.']);
+  const odd = parseDescription(text('*0x9C,0x41*\\\\ 156 66', 'abc1234')).warnings.join();
+  assert.match(odd, /hexadecimal and the decimal.*names commit "abc1234"/);
 });
 
 test('free-form ticket', async () => {
