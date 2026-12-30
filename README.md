@@ -206,6 +206,6 @@ GitHub only allows starting a workflow by hand when its file also exists on the 
 - Names of people resolving conflicts are typed in by the user.
 - No conflicts does not mean the code is right. It still needs a build and a review by someone who knows the change.
 - `data/logs/` contains code diffs and is never cleaned up automatically.
-- The form is remembered in the browser's local storage.
+- The ticket and the form are kept when the page is reloaded. A new tab starts empty.
 - The machine list is entered by hand and stored in `data/machines.json`, the team and its days in `data/team.json`. Without a
   login, anyone can select any name.

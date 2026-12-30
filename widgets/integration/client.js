@@ -80,11 +80,11 @@ export default async function render(el, api) {
   const hasValues = () => NAMES.some(valueOf);
 
   // owner: the ticket these details belong to. loaded: the values read from that ticket.
-  let { owner = '', loaded = {}, values = {} } = JSON.parse(localStorage.getItem(STORE) ?? '{}');
+  let { owner = '', loaded = {}, values = {} } = JSON.parse(sessionStorage.getItem(STORE) ?? '{}');
   for (const name of NAMES) controls[name].value = values[name] ?? '';
   const save = () => {
     values = Object.fromEntries(NAMES.map((name) => [name, controls[name].value]));
-    localStorage.setItem(STORE, JSON.stringify({ owner, loaded, values }));
+    sessionStorage.setItem(STORE, JSON.stringify({ owner, loaded, values }));
   };
   const isEdited = () => Object.keys(LABELS).some((name) => valueOf(name) && valueOf(name) !== (loaded[name] ?? ''));
   const isMismatch = () => hasValues() && owner !== getTicket();
