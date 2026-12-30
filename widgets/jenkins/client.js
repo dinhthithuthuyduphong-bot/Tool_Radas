@@ -99,5 +99,7 @@ export default async function render(el, api) {
     mine = { ticket: job.ticket, queueId: job.queueId, status: 'queued' };
     buildUpdates.now();
   });
+  // The build may have passed since the last refresh.
+  api.onShow(() => { outputUpdates.now(); buildUpdates.now(); });
   picker.start();
 }

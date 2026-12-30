@@ -93,5 +93,6 @@ export default async function render(el, api) {
   };
 
   el.append(form, message, h('h3', {}, 'Status'), runs, next);
+  api.onShow(updates.now);
   picker.start();
 }
