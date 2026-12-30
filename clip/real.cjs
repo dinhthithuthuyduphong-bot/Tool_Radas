@@ -133,19 +133,21 @@ const scenes = {
     await el.getByText('Tag on the latest commit:').waitFor();
     await rec.tip([branch, el.getByText('Tag on the latest commit:')], 'Bước 2: tool tìm ra branch từ ticket', 'Commit mới nhất đã có tag nên được phép chạy', 3800);
     await rec.pick(el.locator('select').first(), 'KmsOn');
+    const earlier = await el.locator('.runs a').evaluateAll((links) => links.map((a) => a.href));
     await rec.click(el.getByRole('button', { name: 'Run GitHub Actions' }));
     const run = el.locator('.runs a').first();
-    await run.waitFor({ timeout: 60_000 });
+    await until('New run in the tool', 2, async () => await run.count() && !earlier.includes(await run.evaluate((a) => a.href)));
     await rec.tip(el.locator('.runs li').first(), 'Đã gọi GitHub Actions', 'Bấm số run để mở trên GitHub', 2000);
     const [page] = await Promise.all([rec.context.waitForEvent('page'), rec.click(run)]);
     rec.hide();
-    await page.waitForLoadState('load');
-    await page.waitForTimeout(1200);
+    const lastRun = async () => (await github(`/actions/runs?branch=${encodeURIComponent(BRANCH)}&per_page=1`)).workflow_runs[0];
+    await until('GitHub Actions start', 5, async () => (await lastRun())?.status !== 'queued');
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await rec.show(page);
-    await rec.tip(page.getByText(BRANCH).first(), 'Pipeline đang chạy trên GitHub', 'Đúng branch vừa tạo, được gọi từ tool', 3200);
+    await rec.tip([page.getByText('In progress', { exact: true }), page.getByText(BRANCH)], 'Pipeline đang chạy trên GitHub', 'Đúng branch vừa tạo, được gọi từ tool', 3000);
     rec.hide();
     await until('GitHub Actions run', 8, async () => {
-      const { workflow_runs: [last] } = await github(`/actions/runs?branch=${encodeURIComponent(BRANCH)}&per_page=1`);
+      const last = await lastRun();
       if (last?.status === 'completed' && last.conclusion !== 'success') throw new Error(`run ended with ${last.conclusion}`);
       return last?.status === 'completed';
     });
@@ -186,6 +188,8 @@ const scenes = {
     await rec.show(jenkins);
     await rec.tip(jenkins.locator('#breadcrumbBar, .jenkins-breadcrumbs').first(), 'Jenkins thật đang chạy job này', 'Được gọi từ nút Run copy trong tool', 3200);
     await jenkins.getByText('Finished:').waitFor({ timeout: 60_000 });
+    await rec.wait(800);
+    await jenkins.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await rec.tip(jenkins.locator('pre').last(), 'Đã copy và so sánh file', 'Kết thúc với SUCCESS', 4500);
     rec.hide();
     await jenkins.goto(`${job}lastBuild/parameters/`);

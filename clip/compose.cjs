@@ -46,7 +46,7 @@ const cardHtml = ([small, title, ...lines]) => `<div style="height:${H}px;box-si
 <span style="font-size:26px;color:#a9dccf">${escape(small)}</span><b style="font-size:62px;line-height:1.2;margin:14px 0 24px">${escape(title)}</b>${lines.map((l) => `<span style="font-size:29px;line-height:1.65;color:#e3f3ef">${escape(l)}</span>`).join('')}</div>`;
 
 (async () => {
-  const list = JSON.parse(fs.readFileSync(listFile, 'utf8'));
+  const list = JSON.parse(fs.readFileSync(listFile, 'utf8')).filter((item) => !item.scene || fs.existsSync(path.join(folder, item.scene, 'events.json')));
   fs.rmSync(work, { recursive: true, force: true });
   fs.mkdirSync(work, { recursive: true });
   const browser = await chromium.launch();
