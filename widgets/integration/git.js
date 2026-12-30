@@ -8,7 +8,8 @@ const HINTS = {
   clone: 'Check cloneUrl, the network, and that this machine can access the repo.',
   fetch: 'Check the network, access to the repo, and that the commit/PR still exists.',
   'ls-remote': 'Check the network and access to the repo.',
-  switch: 'Check that the base branch name matches GitHub.',
+  pull: 'Check the network and access to the repo.',
+  checkout: 'Check that the base branch name matches GitHub.',
   commit: 'See the git output in the console.',
   push: 'Check push access and branch protection. Nothing changed on GitHub.',
 };

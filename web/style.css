@@ -156,6 +156,7 @@ details > .description { max-height: 220px; margin: 8px 0 20px; overflow: auto; 
 .console .step { color: #7fd6c1; font-weight: bold; }
 .console .command { color: #f0d58a; }
 .console .error { color: #ff9b92; font-weight: bold; }
+.console .note { color: #9cc7f0; }
 .console .warning { color: #f0a868; }
 .panel { margin-top: 20px; padding: 4px 20px 16px; border: 1px solid var(--line); border-radius: 8px; }
 .panel.alert { border-color: var(--warn); }

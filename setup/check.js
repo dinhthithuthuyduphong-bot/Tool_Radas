@@ -1,0 +1,58 @@
+// Checks the connection to every real system. Only reads: it starts and changes nothing.
+//   npm run check
+import '../server/env.js';
+import { spawnSync } from 'node:child_process';
+import { loadConfig } from '../server/config.js';
+import { createClient } from './api.js';
+
+const config = loadConfig();
+const { GITHUB_TOKEN, JIRA_USER, JIRA_TOKEN, JENKINS_USER, JENKINS_TOKEN } = process.env;
+const basic = (user, token) => `Basic ${Buffer.from(`${user}:${token}`).toString('base64')}`;
+const { owner, name, cloneUrl } = config.repo;
+const github = createClient(`${config.github.baseUrl}/repos/${owner}/${name}`, { ...(GITHUB_TOKEN && { Authorization: `Bearer ${GITHUB_TOKEN}` }) });
+const jira = createClient(config.jira.baseUrl, { ...(JIRA_TOKEN && { Authorization: JIRA_USER ? basic(JIRA_USER, JIRA_TOKEN) : `Bearer ${JIRA_TOKEN}` }) });
+const jenkins = createClient(config.jenkins.baseUrl, { ...(JENKINS_TOKEN && { Authorization: basic(JENKINS_USER, JENKINS_TOKEN) }) });
+
+let failed = false;
+const check = async (label, work) => {
+  try {
+    console.log(`OK      ${label}: ${await work()}`);
+  } catch (err) {
+    failed = true;
+    console.log(`FAILED  ${label}: ${err.cause?.code ?? err.message}`);
+  }
+};
+
+await check('git access', () => {
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: '0' };
+  const { status, stdout, stderr } = spawnSync('git', ['ls-remote', '--heads', cloneUrl], { encoding: 'utf8', env, timeout: 30_000 });
+  if (status !== 0) throw new Error(stderr.trim());
+  return `${stdout.trim().split('\n').length} branches`;
+});
+await check('GitHub PRs', async () => `${(await github('/pulls?state=all&per_page=100')).length} PRs`);
+for (const [target, file] of Object.entries(config.targets)) {
+  await check(`GitHub Actions ${target}`, async () => `${file} is ${(await github(`/actions/workflows/${file}`)).state}`);
+}
+let tickets = [];
+await check('Jira tickets', async () => {
+  const query = new URLSearchParams({ jql: config.jira.jql, fields: 'summary', maxResults: 50 });
+  tickets = (await jira(`${config.jira.searchPath}?${query}`)).issues;
+  return `${tickets.length} found`;
+});
+await check('Jira linked commits', async () => {
+  if (!tickets.length) throw new Error('no ticket to try');
+  const { summary } = await jira(`/rest/dev-status/1.0/issue/summary?issueId=${tickets[0].id}`);
+  const types = Object.keys(summary?.repository?.byInstanceType ?? {});
+  return types.length
+    ? `application types ${types.join(', ')} (config uses ${config.jira.devApplicationType})`
+    : `the API answers, but ${tickets[0].key} has no commits yet. Run step 1 for a ticket, then check again`;
+});
+await check('Jenkins job', async () => {
+  const path = config.jenkins.path.split('/').map((p) => `/job/${encodeURIComponent(p)}`).join('');
+  const { buildable, property } = await jenkins(`${path}/api/json?tree=buildable,property[parameterDefinitions[name]]`);
+  const names = property.flatMap((p) => p.parameterDefinitions ?? []).map((p) => p.name);
+  const missing = Object.values(config.jenkins.params).filter((p) => !names.includes(p));
+  if (!buildable || missing.length) throw new Error(missing.length ? `parameters missing in the job: ${missing.join(', ')}` : 'the job is disabled');
+  return `can be started with ${names.join(', ')}`;
+});
+process.exitCode = failed ? 1 : 0;

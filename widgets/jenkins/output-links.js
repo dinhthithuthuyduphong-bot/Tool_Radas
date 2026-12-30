@@ -8,6 +8,9 @@ export function findOutputLinks(log, pattern) {
 }
 
 const fileName = (url) => {
+  // GitHub release files have a number as path, so the sample workflow adds the name to the link.
+  const name = url.match(/[?&]name=([\w.-]+)/)?.[1];
+  if (name) return name;
   const path = url.replace(/[?#].*$/, '');
   return path.slice(path.lastIndexOf('/') + 1) || path;
 };

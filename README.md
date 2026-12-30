@@ -5,7 +5,7 @@ An internal web page with widgets for the SW integration flow. This repo only ho
 
 ## Try it
 
-Needs Node.js 20.6 or later and git. There are no packages to install.
+Needs Node.js 20.12 or later and git. There are no packages to install.
 
 ```
 npm run dev    # the tool with mock GitHub, Jenkins and Jira, at http://127.0.0.1:3000
@@ -24,6 +24,8 @@ Sample tickets:
 | TNR-103 | Tag change only, no cherry-pick or revert |
 | TNR-104 | A free-form ticket without a release branch |
 | TNR-105 | A conflict caused by a missing related PR, for the Check button |
+| TNR-106 | Every git syntax: merge commit, squash, rebase and unmerged PRs, for cherry-pick and revert |
+| TNR-107 | Links to merged and unmerged commits instead of PRs |
 
 A BSW path containing `fail` makes the mock GitHub Actions run fail. A destination path that is not absolute makes the
 mock Jenkins build fail.
@@ -64,6 +66,21 @@ Cherry-pick: <link>; <link>
 Revert: <link>
 ```
 
+### Git syntax for merged and unmerged changes
+
+Before applying anything, the tool checks out the base branch, pulls the latest commit, looks up every link and shows the
+syntax in the console. Exactly those commands then run on the release branch.
+
+| Link | Cherry-pick | Revert |
+|---|---|---|
+| PR merged with a merge commit | `git cherry-pick -x -m 1 <merge commit>` | `git revert --no-edit -m 1 <merge commit>` |
+| PR merged by squash | `git cherry-pick -x <squash commit>` | `git revert --no-edit <squash commit>` |
+| PR merged by rebase | `git cherry-pick -x <commit>` for each, oldest first | `git revert --no-edit <commit>` for each, newest first |
+| PR not merged | `git fetch origin refs/pull/<number>/head`, then `git cherry-pick -x <commit>` for each | Only if its commits are on the base branch, for example cherry-picked with `-x`. Then `git revert --no-edit <commit on the base branch>` |
+| Commit, merged or not | `git cherry-pick -x <commit>` | `git revert --no-edit <commit>` |
+
+A link to a merge commit also gets `-m 1`.
+
 ## Structure
 
 ```
@@ -72,7 +89,8 @@ server/          the server, holds tokens and calls APIs
 web/             the page and shared UI code
 widgets/<id>/    one folder per widget: server.js + client.js + client-help.js
 sample-repo/     content of the sample BSW repo, including byd.yaml and OTA.yaml
-jenkins/         sample Jenkinsfile
+jenkins/         sample Jenkinsfile, and a real Jenkins to run locally
+setup/           scripts that fill real systems with sample data and check the connections
 mock/            mock GitHub, Jenkins and Jira
 ```
 
@@ -84,7 +102,45 @@ To add a widget, create a folder `widgets/<id>/` and add `<id>` to `widgets` in 
   files `client-*.js`.
 - `client-help.js` (optional): default export is `{ steps, topics }`, shown by the Help button of the window.
 
-## Using real systems
+## Trying it with real systems
+
+This uses a real GitHub repo, Jenkins and Jira, but only fictional content.
+
+1. **GitHub**: create an empty private repo, for example `sample-bsw`. Then run
+   `GITHUB_TOKEN=... node setup/github.js <owner>/sample-bsw`. It pushes the sample base SW and creates real PRs: merged with
+   a merge commit, by squash and by rebase, and not merged. It stops if the repo is not empty.
+2. **`.env`**: copy `.env.example` to `.env` and fill it in.
+3. **Jenkins**: `docker compose --env-file .env -f jenkins/compose.yaml up -d --build`, then open http://127.0.0.1:8080. The
+   pipeline `sample-folder/copy-output` is created automatically. Use a destination such as `/mnt/share/ota`: the files
+   appear in `data/share/ota`.
+4. **Jira**: create a free Jira Cloud site and a project with the key `TNR`. Install the free app "GitHub for Atlassian" and
+   connect the repo, because the tool finds the branch through the commits Jira links to the ticket.
+5. **Config**: create `config/config.local.json`:
+
+   ```json
+   {
+     "repo": {
+       "owner": "<owner>", "name": "sample-bsw",
+       "webUrl": "https://github.com/<owner>/sample-bsw", "cloneUrl": "https://github.com/<owner>/sample-bsw.git"
+     },
+     "github": { "baseUrl": "https://api.github.com" },
+     "jenkins": {
+       "baseUrl": "http://127.0.0.1:8080", "path": "sample-folder/copy-output",
+       "params": { "source": "SOURCE_URL", "destination": "DEST_PATH" }
+     },
+     "jira": {
+       "baseUrl": "https://<site>.atlassian.net", "searchPath": "/rest/api/2/search/jql",
+       "jql": "project = TNR ORDER BY updated DESC", "devApplicationType": "GitHub"
+     }
+   }
+   ```
+6. `node setup/jira.js TNR` creates the sample tickets with links to the real PRs.
+7. `npm run check` tests every connection without starting or changing anything. Then `npm start`.
+
+Without an Azure account the sample workflows upload their output to a release of the repo and print that link. Set the
+secret `AZURE_STORAGE_KEY` and the variable `AZURE_STORAGE_ACCOUNT` in the repo to use Azure Blob instead.
+
+## Using the company's systems
 
 Create `config/config.local.json` (gitignored). Each top-level key replaces the whole matching key of the sample config.
 
@@ -101,7 +157,7 @@ Create `config/config.local.json` (gitignored). Each top-level key replaces the 
   `githube` or `GitHub`. Open `<jira>/rest/dev-status/1.0/issue/summary?issueId=<id>` to see the value your Jira uses.
 - `jenkins`: write a job inside a folder as `folder/job` in `path`. `params` holds the pipeline's parameter names.
 
-Set the tokens as environment variables, then run `npm start`:
+Set the tokens as environment variables or in `.env`, then run `npm run check` and `npm start`:
 
 - `GITHUB_TOKEN`: Actions read/write, Contents read and Pull requests read.
 - `JENKINS_USER`, `JENKINS_TOKEN`: Read and Build on the job.

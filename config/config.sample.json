@@ -20,7 +20,7 @@
     "KmsOn": "byd.yaml",
     "KmsOff": "OTA.yaml"
   },
-  "outputLinkPattern": "https?://(?:[\\w-]+\\.blob\\.core\\.windows\\.net|127\\.0\\.0\\.1:\\d+/azure-blob)/[^\\s\"'<>]+",
+  "outputLinkPattern": "https?://(?:api\\.github\\.com/repos/[\\w.-]+/[\\w.-]+/releases/assets|[\\w-]+\\.blob\\.core\\.windows\\.net|127\\.0\\.0\\.1:\\d+/azure-blob)/[^\\s\"'<>]+",
   "integration": {
     "configDir": "byd",
     "tagField": "TAG_NAME",

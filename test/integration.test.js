@@ -164,8 +164,42 @@ test('rebased PR, unmerged PR, commit link and already applied commit', async ()
   });
   assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
   assert.match(env.git('show', 'int/mixed:src/log.h'), /LOG_LEVEL 2/);
-  assert.match(env.git('show', 'int/mixed:src/watchdog.h'), /WATCHDOG_MS 50/);
+  assert.match(env.git('show', 'int/mixed:src/watchdog.h'), /WATCHDOG_MS 80/);
   assert.ok(run.lines.some((l) => l.text.startsWith(`Skipped ${existing.slice(0, 10)}`)));
+});
+
+test('shows the git syntax for each way a PR or commit was merged, and runs exactly that', async () => {
+  const run = await env.integrate('TNR-106');
+  assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
+  const texts = (type) => run.lines.filter((l) => l.type === type).map((l) => l.text);
+  const notes = texts('note');
+  for (const text of [
+    /^PR 12 is merged into main with a merge commit\. Syntax:$/, /^PR 13 is merged into main by squash, so its 2 commits became 1/,
+    /^PR 15 is merged into main by rebase.*oldest commit first/, /^PR 16 is not merged \(open\).*fetched from the PR/,
+    /^PR 10 is merged/, /^PR 19 is not merged.*cherry-picked onto release\/2026\.12/,
+  ]) assert.ok(notes.some((n) => text.test(n)), `${text}\n${notes.join('\n')}`);
+  const shown = notes.filter((n) => n.startsWith('  git ')).map((n) => n.trim());
+  const commands = texts('command');
+  assert.deepEqual(commands.filter((c) => /^git (cherry-pick|revert) /.test(c)), shown);
+  assert.equal(shown.length, 8);
+  assert.match(shown[0], /^git cherry-pick -x -m 1 [0-9a-f]{40}$/);
+  assert.match(shown[1], /^git cherry-pick -x [0-9a-f]{40}$/);
+  assert.match(shown[6], /^git revert --no-edit -m 1 [0-9a-f]{40}$/);
+
+  const base = 'release/2026.12';
+  const order = [`git checkout -B ${base} refs/remotes/origin/${base}`, `git pull --ff-only origin ${base}`,
+    'git fetch origin refs/pull/16/head', `git checkout --no-track -B int/TNR-106 refs/remotes/origin/${base}`].map((c) => commands.indexOf(c));
+  assert.ok(order[0] > 0 && order.every((n, i) => !i || n > order[i - 1]), `${order}`);
+  assert.ok(!env.git('ls-tree', '-r', '--name-only', 'int/TNR-106').includes('src/brownout.h'));
+  assert.match(env.git('show', 'int/TNR-106:src/watchdog.h'), /WATCHDOG_MS 80/);
+
+  const commits = await env.integrate('TNR-107');
+  assert.equal(commits.status, 'success', JSON.stringify(commits.lines, null, 1));
+  assert.ok(commits.lines.some((l) => /is merged into main\. Syntax/.test(l.text)));
+  assert.ok(commits.lines.some((l) => /is not merged into main\. Syntax/.test(l.text)));
+
+  const refused = await env.integrate('TNR-103', { releaseBranch: 'int/refused', tag: 'REFUSED', revert: `${env.webUrl}/pull/16` });
+  assert.match(refused.error, /PR 16 cannot be reverted: it is not merged/);
 });
 
 test('reverting a rebased PR with several commits, and a second revert is skipped', async () => {

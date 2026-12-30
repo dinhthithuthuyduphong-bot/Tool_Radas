@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { applyResolution, describeFile } from './conflicts.js';
 import { applyEdits } from './edits.js';
 import { createGit } from './git.js';
-import { findRelated, parentsOf, resolveLink } from './links.js';
+import { commandFor, findRelated, resolveLink } from './links.js';
 
 // Runs the whole integration flow and returns the pushed commit. Only the final push changes GitHub.
 // ask(prompt) waits for the user's answer on the web page and throws if the user cancels.
@@ -18,11 +18,14 @@ export async function runIntegration(context) {
 
   // Resolve every commit first, so a wrong link stops the run early.
   const items = [];
-  for (const [action, link] of listLinks(input)) items.push(await resolveLink(git, context.github, link, action));
+  await checkoutBase(context, workspace);
+  for (const [action, link] of listLinks(input)) {
+    log('step', `Look up ${action} ${link.link}`);
+    items.push(await resolveLink(git, context.github, link, action, { baseRef, log }));
+  }
 
   log('step', `Create ${releaseBranch} from the latest commit of ${baseBranch}`);
-  await git.run('switch', '--no-track', '-C', releaseBranch, baseRef);
-  await git.run('log', '-1', '--oneline');
+  await git.run('checkout', '--no-track', '-B', releaseBranch, baseRef);
 
   const resolved = [];
   for (const item of items) {
@@ -60,7 +63,8 @@ export async function checkIntegration(context) {
   const workspace = await prepare(context);
   const { git, baseRef } = workspace;
   const problems = (await findExisting(git, input)).map((name) => `${name} already exists on GitHub`);
-  await git.run('switch', '--detach', baseRef);
+  await checkoutBase(context, workspace);
+  await git.run('checkout', '--detach', baseRef);
 
   const items = [];
   // After a failing link, later links run on a branch without it, so their results are only estimates.
@@ -70,7 +74,7 @@ export async function checkIntegration(context) {
     const result = { action, link: link.link, title: '', uncertain, related: [] };
     items.push(result);
     try {
-      const item = await resolveLink(git, github, link, action);
+      const item = await resolveLink(git, github, link, action, { baseRef, log });
       result.title = item.title;
       Object.assign(result, await tryItem(context, workspace, item));
     } catch (err) {
@@ -130,6 +134,14 @@ async function prepare({ input, config, log, signal }) {
   return { git, dir, baseRef: `refs/remotes/origin/${input.baseBranch}` };
 }
 
+// -B: a local base branch left by an earlier run is replaced by the one on GitHub.
+async function checkoutBase({ input: { baseBranch }, log }, { git, baseRef }) {
+  log('step', `Check out ${baseBranch} and pull the latest commit`);
+  await git.run('checkout', '-B', baseBranch, baseRef);
+  await git.run('pull', '--ff-only', 'origin', baseBranch);
+  await git.run('log', '-1', '--format=Latest commit: %h %s (%an, %ad)', '--date=iso');
+}
+
 async function findExisting(git, { releaseBranch, tag }) {
   const lines = await git.run('ls-remote', 'origin', `refs/heads/${releaseBranch}`, `refs/tags/${tag}`);
   return lines.map((l) => l.split('\t')[1].replace(/^refs\/(heads|tags)\//, (_, type) => (type === 'heads' ? 'branch ' : 'tag ')));
@@ -145,8 +157,7 @@ const listUnmerged = (git) => git.read('diff', '--name-only', '--diff-filter=U')
 
 // Returns { status: 'applied' | 'empty' | 'conflict', files }. Throws if git fails for another reason.
 async function applyCommit(git, action, sha) {
-  const mainline = (await parentsOf(git, sha)).length > 1 ? ['-m', '1'] : [];
-  const code = await git.code(action, action === 'revert' ? '--no-edit' : '-x', ...mainline, sha);
+  const code = await git.code(...await commandFor(git, action, sha));
   const files = await listUnmerged(git);
   if (files.length) return { status: 'conflict', files };
   return { status: await finishCommit(git, action, sha, code) };
