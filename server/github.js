@@ -29,6 +29,14 @@ export function createGithub({ config, env }) {
     getCommitPulls: (sha) => get(`/commits/${sha}/pulls`),
     // Branches whose latest commit is this one.
     getBranchesAtHead: (sha) => get(`/commits/${sha}/branches-where-head`),
+    // Tags on this commit. GitHub has no direct question for this, so look through the list of all tags.
+    async getTagsAt(sha) {
+      for (let page = 1; ; page++) {
+        const tags = await get(`/tags?per_page=100&page=${page}`);
+        const found = tags.filter((t) => t.commit.sha === sha).map((t) => t.name);
+        if (found.length || tags.length < 100) return found;
+      }
+    },
     async dispatch(workflow, ref) {
       await callApi('GitHub', `${base}/actions/workflows/${workflow}/dispatches`, {
         method: 'POST',

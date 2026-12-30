@@ -1,4 +1,6 @@
 // Simulated GitHub Actions, Jenkins and Jira for GitHub Pages. They answer the same API paths as the real ones.
+import { renderJenkins, simulateCopy } from '../mock/jenkins-page.js';
+
 export const URLS = { github: 'https://github.demo.invalid', jenkins: 'https://jenkins.demo.invalid', jira: 'https://jira.demo.invalid', storage: 'https://storage.demo.invalid' };
 const QUEUE_MS = 2000;
 const RUN_MS = 6000;
@@ -28,6 +30,7 @@ function github(path, query, options) {
   if ((m = path.match(/\/commits\/(\w+)\/branches-where-head$/))) {
     return json(branches.filter((b) => b.sha === m[1]).map((b) => ({ name: b.name, commit: { sha: b.sha } })));
   }
+  if (path.endsWith('/tags')) return json(branches.map((b) => ({ name: b.tag, commit: { sha: b.sha } })));
   if ((m = path.match(/\/workflows\/([^/]+)\/dispatches$/))) {
     const branch = branches.find((b) => b.name === JSON.parse(options.body).ref);
     if (!branch) return json({ message: 'No ref found' }, 422);
@@ -57,18 +60,17 @@ function jenkins(path, query, options) {
   if (path.endsWith('/buildWithParameters')) {
     const params = Object.fromEntries(new URLSearchParams(options.body));
     const queueId = 100 + builds.length;
-    builds.unshift({ number: builds.length + 1, queueId, params, startedAt: Date.now() });
+    builds.unshift({ number: builds.length + 1, queueId, params, startedAt: Date.now(), ...simulateCopy(params) });
     return json(null, 201, { Location: `${URLS.jenkins}/queue/item/${queueId}/` });
   }
   if (!path.endsWith('/api/json')) return notFound();
   return json({
     builds: builds.filter((b) => stateOf(b) !== 'queued').map((b) => ({
       number: b.number, queueId: b.queueId, timestamp: b.startedAt, building: stateOf(b) !== 'completed',
-      result: stateOf(b) === 'completed' ? (copies(b) ? 'SUCCESS' : 'FAILURE') : null, url: `${URLS.jenkins}/build/${b.number}`,
+      result: stateOf(b) === 'completed' ? b.result : null, url: `${URLS.jenkins}${path.replace(/api\/json$/, '')}${b.number}/`,
     })),
   });
 }
-const copies = (build) => /^(\/|\\\\|[A-Za-z]:[\\/])/.test(build.params.DEST_PATH);
 
 const updated = new Date().toISOString();
 const toIssue = ({ key, summary, description, status, priority, assignee }) => ({
@@ -96,10 +98,6 @@ export function answer(address, options) {
 export function describeLink(href) {
   const id = Number(href.split('/').at(-1));
   if (href.startsWith(`${URLS.github}/runs/`)) return `GitHub Actions run\n\n${runLog(runs.find((r) => r.id === id))}`;
-  if (href.startsWith(`${URLS.jenkins}/build/`)) {
-    const build = builds.find((b) => b.number === id);
-    return `Jenkins build #${id}\n\nSOURCE_URL: ${build.params.SOURCE_URL}\nDEST_PATH: ${build.params.DEST_PATH}\n\n${copies(build) ? 'The file would be copied and compared here.' : 'DEST_PATH is not an absolute path.'}`;
-  }
   if (href.startsWith(`${URLS.jira}/browse/`)) {
     const ticket = recording.tickets.find((t) => t.key === href.split('/').at(-1));
     return ticket && `Jira ticket ${ticket.key}\n${ticket.summary}\n\n${ticket.description}`;
@@ -107,4 +105,12 @@ export function describeLink(href) {
   if (href.startsWith(URLS.storage)) return `Build output\n${href}\n\nThis file does not exist in the demo.`;
   const branch = branches.find((b) => href === `${recording.repo.webUrl}/tree/${b.name}`);
   return branch && `Branch ${branch.name}\n\nThe real tool pushes this branch to GitHub. The demo does not.`;
+}
+
+// The page of the simulated Jenkins for a link to it, as HTML, or undefined for another link.
+export function renderJenkinsLink(href) {
+  const [, job, number] = href.match(/^(https:\/\/jenkins\.demo\.invalid(?:\/job\/[^/]+)+)\/(?:(\d+)\/)?$/) ?? [];
+  if (!job) return undefined;
+  const jobPath = job.split('/job/').slice(1).map(decodeURIComponent).join('/');
+  return renderJenkins({ jobUrl: job, jobPath, builds: builds.map((b) => ({ ...b, state: stateOf(b) })), number: Number(number) });
 }

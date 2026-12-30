@@ -34,6 +34,12 @@ export function createMockGithub({ repoDir, queueMs = 2000, runMs = 8000 }) {
       const names = git('for-each-ref', '--format=%(refname:lstrip=2)', `--points-at=${m[1]}`, 'refs/heads');
       return json(res, names.split('\n').filter(Boolean).map((name) => ({ name, commit: { sha: m[1] } })));
     }
+    if (path === '/tags') {
+      const all = git('for-each-ref', '--format=%(refname:lstrip=2) %(objectname) %(*objectname)', 'refs/tags').split('\n').filter(Boolean);
+      const size = Number(url.searchParams.get('per_page')) || 30;
+      const start = (Number(url.searchParams.get('page') ?? 1) - 1) * size;
+      return json(res, all.map((line) => line.split(' ')).map(([name, sha, target]) => ({ name, commit: { sha: target || sha } })).slice(start, start + size));
+    }
     if ((m = path.match(/^\/actions\/workflows\/([^/]+)\/dispatches$/)) && req.method === 'POST') {
       const { ref } = JSON.parse(body);
       let sha;

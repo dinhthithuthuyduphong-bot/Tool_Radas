@@ -236,6 +236,7 @@ button.link-summary:hover { border-color: var(--accent); }
 .link-open .icon { width: 18px; height: 18px; }
 .message { margin: 10px 0; }
 .message:empty { margin: 0; }
+.no-tag { color: var(--warn); }
 .bad:empty { display: none; }
 .message a { margin-left: 12px; }
 .next { font-weight: 600; }

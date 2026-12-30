@@ -16,8 +16,24 @@ export default async function render(el, api) {
   const runs = h('ul', { className: 'runs' });
   const next = h('a', { className: 'next', href: '#jenkins', hidden: true }, 'Next: Jenkins Copy');
 
+  // Tags on the latest commit of the branch, or null while that is not known.
+  let tags = null;
+  const tagInfo = h('p', { className: 'message', role: 'status' });
+  const loadTags = async () => {
+    const branch = picker.branch();
+    if (!branch || tags?.length) return;
+    const found = await api.get(`tags?${new URLSearchParams({ ticket: getTicket(), branch })}`);
+    if (branch !== picker.branch()) return;
+    tags = found;
+    tagInfo.classList.toggle('no-tag', !tags.length);
+    tagInfo.textContent = tags.length ? `Tag on the latest commit: ${tags.join(', ')}`
+      : 'The latest commit of this branch has no tag yet. GitHub Actions can start after the tag is pushed.';
+    updateButton();
+  };
+
   let isActive = false;
   const loadRuns = async () => {
+    await loadTags();
     const branch = picker.branch();
     const list = branch ? await api.get(`runs?branch=${encodeURIComponent(branch)}`) : [];
     if (branch !== picker.branch()) return; // the branch changed while waiting
@@ -33,11 +49,13 @@ export default async function render(el, api) {
       : [h('li', {}, picker.reason() || 'No runs on this branch yet')]));
   };
   const updateButton = () => {
-    button.disabled = !picker.branch();
-    hint.textContent = picker.reason();
+    button.disabled = !tags?.length;
+    hint.textContent = picker.reason() || (tags ? '' : 'Looking for the tag');
   };
   const picker = createBranchPicker(api, () => {
     message.textContent = '';
+    tags = null;
+    tagInfo.textContent = '';
     updateButton();
     updates.now();
   });
@@ -45,7 +63,7 @@ export default async function render(el, api) {
 
   const form = h('form', {}, requiredNote(),
     h('div', { className: 'fields' }, picker.ticketField, labeled('Target', target, 'KmsOn builds with byd.yaml, KmsOff builds with OTA.yaml.')),
-    picker.branchField, api.hasWidget('jenkins') ? options.el : '', h('div', { className: 'choices' }, button, hint));
+    picker.branchField, tagInfo, api.hasWidget('jenkins') ? options.el : '', h('div', { className: 'choices' }, button, hint));
   form.onsubmit = async (event) => {
     event.preventDefault();
     button.disabled = true;

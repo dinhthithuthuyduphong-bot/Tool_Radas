@@ -54,7 +54,10 @@ test('a sample ticket goes through all 3 widgets', async () => {
   const passed = await copy('/mnt/share');
   assert.equal(passed.status, 'success');
   const buildPage = await (await fetch(passed.url)).text();
-  assert.ok(buildPage.includes(`"SOURCE_URL": "${output.url}"`) && buildPage.includes('"DEST_PATH": "/mnt/share"'));
+  assert.ok(buildPage.includes(`<th>SOURCE_URL</th><td>${output.url}</td>`) && buildPage.includes('<th>DEST_PATH</th><td>/mnt/share</td>'));
+  assert.match(buildPage, /Simulated Jenkins[\s\S]*Finished: SUCCESS/);
+  const job = await env.get('/api/jenkins/job');
+  assert.match(await (await fetch(job.url)).text(), /Pipeline copy-output[\s\S]*#1/);
   assert.equal((await copy('not-absolute')).status, 'failure');
   const other = await env.post('/api/jenkins/trigger', { ticket: 'TNR-101', branch, source: 'http://x/', destination: '/a' });
   assert.equal(other.status, 409);
@@ -86,7 +89,7 @@ test('the chain continues through all steps, and can also start at step 2', asyn
   const job = await chainEnd('TNR-101');
   assert.equal(job.status, 'success', job.message);
   assert.deepEqual([job.step, job.run.status, job.build.status], ['jenkins', 'success', 'success']);
-  assert.ok((await (await fetch(job.build.url)).text()).includes('"DEST_PATH": "/mnt/chain"'));
+  assert.ok((await (await fetch(job.build.url)).text()).includes('<td>/mnt/chain</td>'));
 
   await env.post('/api/github-actions/trigger', {
     ticket: 'TNR-101', branch: 'int/chain', target: 'KmsOff', next: { copy: true, destination: 'relative' },
@@ -123,4 +126,22 @@ test('a failed GitHub Actions run has no output to copy', async () => {
   const { runs: [run], outputs } = await env.waitFor(load, (o) => o.runs[0]?.status === 'failure');
   assert.equal(run.target, 'KmsOff');
   assert.deepEqual(outputs, []);
+});
+
+test('GitHub Actions only builds a tagged commit', async () => {
+  const branch = 'int/no-tag';
+  await env.integrate('TNR-106', { releaseBranch: branch, tag: 'LATER' });
+  const request = { ticket: 'TNR-106', branch, target: 'KmsOn' };
+  const tags = () => env.get(`/api/github-actions/tags?ticket=TNR-106&branch=${branch}`);
+  env.git('tag', '-d', 'LATER');
+  assert.deepEqual(await tags(), []);
+  const refused = await env.post('/api/github-actions/trigger', request);
+  assert.equal(refused.status, 409);
+  assert.match(refused.data.error, /no tag yet/);
+  assert.deepEqual(await env.get(`/api/github-actions/runs?branch=${branch}`), []);
+  // More than one page of tags, on another commit.
+  for (let i = 0; i < 100; i++) env.git('tag', `A${i}`, 'main');
+  env.git('tag', 'LATER', branch);
+  assert.deepEqual(await tags(), ['LATER']);
+  assert.equal((await env.post('/api/github-actions/trigger', request)).status, 200);
 });

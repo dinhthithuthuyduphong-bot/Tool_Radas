@@ -11,7 +11,7 @@ const out = join(site, version);
 const base = `${sitePath}/${version}`;
 mkdirSync(out, { recursive: true });
 const root = fileURLToPath(new URL('../', import.meta.url));
-for (const path of ['web', 'widgets', 'demo', 'config/config.sample.json',
+for (const path of ['web', 'widgets', 'demo', 'config/config.sample.json', 'mock/jenkins-page.js',
   ...['chain', 'errors', 'github', 'jira', 'call-api', 'ticket-branches'].map((name) => `server/${name}.js`)]) {
   cpSync(join(root, path), join(out, path), { recursive: true });
 }

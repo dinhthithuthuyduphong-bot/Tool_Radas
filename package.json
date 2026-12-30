@@ -8,6 +8,7 @@
     "dev": "node server/dev.js",
     "start": "node server/index.js",
     "setup": "node setup/local.js",
+    "mock-jenkins": "node mock/run-jenkins.js",
     "jenkins": "docker compose --env-file .env -f jenkins/compose.yaml up -d --build",
     "check": "node setup/check.js",
     "try-copy": "node setup/try-copy.js",

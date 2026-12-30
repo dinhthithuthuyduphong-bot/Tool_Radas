@@ -83,6 +83,7 @@ export default function create({ config, env, github, jira }) {
         if (!output) throw new HttpError(409, 'This output is no longer from the latest run. Select it again.');
         return { queueId: await startCopy(output.url, destination) };
       },
+      'GET /job': () => ({ url: `${jobUrl}/`, name: path }),
       'GET /builds': listBuilds,
     },
   };

@@ -51,7 +51,7 @@ when the build log does not hold exactly one output link, or when someone select
    - The resolver's name and the files are recorded in the cherry-pick/revert commit. Each run is logged in `data/logs/`.
    - If the form holds details from another ticket, Check and Run stay disabled until you reload or clear them.
    - **Stop** ends a run until the push starts.
-2. **GitHub Actions**: ticket → commits linked to it in Jira → branch. KmsOn runs `byd.yaml`, KmsOff runs `OTA.yaml`.
+2. **GitHub Actions**: ticket → commits linked to it in Jira → branch. It only starts when the latest commit has a tag. KmsOn runs `byd.yaml`, KmsOff runs `OTA.yaml`.
    It asks before starting a second run of the same target on the same branch.
 3. **Jenkins Copy**: ticket → branch → latest run of each target on the branch's current commit. For runs that passed, the
    tool finds the Azure link in the log and starts the pipeline with that link and the destination path.

@@ -45,7 +45,7 @@ export async function runIntegration(context) {
   await play(context, createFill(names)(node.lines));
   if (node.error) throw new Error(node.error);
   context.beforePush();
-  addBranch({ name: input.releaseBranch, sha: node.sha, ticket: input.ticket, bswPath: input.bswPath });
+  addBranch({ name: input.releaseBranch, sha: node.sha, tag: input.tag, ticket: input.ticket, bswPath: input.bswPath });
   return node.sha;
 }
 

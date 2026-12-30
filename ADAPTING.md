@@ -106,6 +106,69 @@ JENKINS_TOKEN=
 Nếu công ty dùng chứng chỉ nội bộ, đặt biến `NODE_EXTRA_CA_CERTS=/đường/dẫn/ca.pem` **trước khi** chạy tool, vì đặt trong `.env`
 không có tác dụng. Nếu phải đi qua proxy, đặt thêm `NODE_USE_ENV_PROXY=1` (cần Node 22.21 hoặc 24 trở lên) cùng `HTTPS_PROXY`.
 
+### Jenkins: từ giả lập sang Jenkins của công ty
+
+Tool gọi Jenkins giả lập và Jenkins thật bằng cùng một API, nên khi chuyển **chỉ đổi config, không sửa code**.
+
+| | Đang giả lập | Jenkins công ty |
+|---|---|---|
+| Chạy bằng | `npm run dev`, hoặc `npm run mock-jenkins` khi GitHub và Jira đã là thật | Server có sẵn của công ty, không cần cài gì thêm |
+| Địa chỉ | `http://127.0.0.1:4002` | `jenkins.baseUrl` |
+| Pipeline | `sample-folder/copy-output` | `jenkins.path` |
+| Tham số | `SOURCE_URL`, `DEST_PATH` | `jenkins.params` |
+| Đăng nhập | Không có | `JENKINS_USER`, `JENKINS_TOKEN` trong `.env` |
+| Kết quả | Chỉ hiện các stage và log, **không copy file** | Copy file thật |
+
+**Bước 1. Lấy địa chỉ và đường dẫn.** Mở pipeline trên Jenkins công ty và nhìn thanh địa chỉ. Ví dụ
+`https://jenkins.cong-ty.example/job/BSW/job/copy-ota/`:
+
+- `baseUrl` là phần trước `/job/` đầu tiên: `https://jenkins.cong-ty.example`, không có `/` ở cuối. Nếu địa chỉ có thêm phần như
+  `/jenkins` trước `/job/` thì giữ lại.
+- `path` là các tên sau mỗi `/job/`, nối bằng `/`: `BSW/copy-ota`. Tên có dấu cách thì viết dấu cách, không viết `%20`.
+
+**Bước 2. Lấy tên tham số.** Bấm **Build with Parameters** trên pipeline. Cần một tham số nhận link output và một tham số nhận
+đường dẫn đích. Chép đúng tên, có phân biệt hoa thường. Không thấy nút này nghĩa là pipeline chưa khai báo tham số, hoặc
+Jenkinsfile vừa sửa chưa chạy lần nào.
+
+**Bước 3. Tạo token.** Đăng nhập Jenkins bằng tài khoản dùng chung, mở trang cấu hình của tài khoản đó (mục Security), tạo API Token.
+Tài khoản cần quyền Overall/Read, Job/Read và Job/Build. Dùng API token, đừng dùng mật khẩu: với mật khẩu Jenkins đòi thêm mã CSRF.
+
+**Bước 4. Khai báo.** Trong `config/config.local.json`:
+
+```json
+"jenkins": {
+  "baseUrl": "https://jenkins.cong-ty.example",
+  "path": "BSW/copy-ota",
+  "params": { "source": "TEN_THAM_SO_LINK", "destination": "TEN_THAM_SO_DICH" }
+}
+```
+
+Trong `.env`:
+
+```
+JENKINS_USER=ten-tai-khoan
+JENKINS_TOKEN=token-vua-tao
+```
+
+**Bước 5. Kiểm tra.** Tắt `npm run mock-jenkins`, chạy `npm run check`. Dòng `Jenkins job` phải là `OK`. Lệnh này chỉ đọc, không chạy pipeline.
+Khởi động lại tool, mở Jenkins Copy và bấm link **Open ... in Jenkins** ở cuối để chắc là đúng pipeline. Lần chạy đầu tiên dùng một thư mục đích để thử.
+
+Nhờ người giữ Jenkins xác nhận thêm:
+
+- Server chạy tool vào được Jenkins, và máy agent của Jenkins tải được link output (Azure).
+- Đường dẫn đích là đường dẫn **nhìn từ máy agent**, không phải từ máy của bạn, và tài khoản chạy agent ghi được vào đó.
+- Pipeline có tham số bắt buộc nào khác không. Hiện tool chỉ gửi 2 tham số trên.
+
+| Lỗi ở Jenkins | Nguyên nhân thường gặp |
+|---|---|
+| `401` | Sai user hoặc token |
+| `403` | Thiếu quyền Job/Build, hoặc đang dùng mật khẩu thay cho API token |
+| `404` | Sai `path`, hoặc tài khoản không được phép thấy pipeline |
+| `400` hoặc `500` khi bấm Run copy | Pipeline chưa khai báo tham số |
+| Copy chạy nhưng tham số trống | Sai tên trong `params` |
+
+Muốn quay lại giả lập: xóa mục `jenkins` khỏi `config.local.json`, xóa `JENKINS_TOKEN`, rồi chạy `npm run mock-jenkins`.
+
 ## 4. Chỗ có thể phải sửa code
 
 | Nếu ở công ty | Tool hiện tại | Sửa ở |
@@ -134,7 +197,7 @@ Mỗi bước đạt rồi mới sang bước sau.
 2. `npm start`, mở TnR Tickets và bấm **Use this ticket** với vài ticket thật. So form với ticket.
 3. Bấm **Check** ở bước 1. Đây là chạy thử, **không push**. Đọc kỹ phần diff của tag, F195 và `BSW_IMAGE_PATH` trong console.
 4. Trước khi push, hỏi team: **push tag mới có tự kích hoạt workflow nào khác không?**
-5. Chạy thật bước 1 với một ticket thử, tên branch và tag dễ nhận ra. Xong thì xem Jira đã hiện commit chưa.
+5. Chạy thật bước 1 với một ticket thử, tên branch và tag dễ nhận ra. Xong thì xem trên GitHub đã có **cả branch lẫn tag** chưa, và Jira đã hiện commit chưa.
 6. Chạy bước 2, rồi bước 3 với một **thư mục đích để thử**.
 7. Cuối cùng mới dùng **Run all 3 steps**.
 
@@ -159,6 +222,7 @@ Dọn branch và tag thử bằng tay trên GitHub, tool không tự xóa.
 | `git push failed` | Thiếu quyền push hoặc branch protection. GitHub chưa thay đổi gì |
 | `has no commits linked to this repo yet` | Jira chưa nối repo, chưa kịp đồng bộ, hoặc commit không ghi mã ticket |
 | `No branch has a latest commit that belongs to ...` | Có người push thêm commit không ghi mã ticket lên branch |
+| `... has no tag yet` | Commit mới nhất của branch chưa có tag, thường do có người push thêm commit. Bước 2 chỉ chạy khi có tag |
 | `Expected exactly 1 ... with F195` | Tên model sai, hoặc F195 không có trường F195 dạng `[..]` |
 | `Add ... to allowedHosts` | Tên miền chưa có trong config |
 
@@ -166,5 +230,5 @@ Dọn branch và tag thử bằng tay trên GitHub, tool không tự xóa.
 
 - **Đã chạy với hệ thống thật của bản mẫu:** đọc PR và branch trên GitHub, 2 workflow, pipeline Jenkins copy một file thật, tạo và
   đọc ticket trên Jira Cloud, từ ticket tìm ra branch qua commit mà Jira đã nối.
-- **Chưa chạy thật:** push branch và tag cùng lúc của bước 1, cả chuỗi 3 bước liền nhau.
+- **Chưa chạy thật:** push tag của bước 1, cả chuỗi 3 bước liền nhau.
 - **Chưa thử:** GitHub Enterprise Server, Jira Server/Data Center, Azure Blob, reverse proxy và SSO.

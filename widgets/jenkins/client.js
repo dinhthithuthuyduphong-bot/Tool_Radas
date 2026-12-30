@@ -90,7 +90,9 @@ export default async function render(el, api) {
     }
   };
 
-  el.append(form, message, h('h3', {}, 'Jenkins status'), builds);
+  const job = await api.get('job');
+  el.append(form, message, h('h3', {}, 'Jenkins status'), builds,
+    h('a', { href: job.url, target: '_blank', rel: 'noreferrer' }, `Open ${job.name} in Jenkins`));
   // Follow a copy that was started by the automatic chain as if it was started here.
   onChainChange((job) => {
     if (!job?.queueId || job.queueId === mine?.queueId) return;

@@ -13,7 +13,7 @@ const services = import('./services.js');
 const app = start();
 
 async function start() {
-  const { URLS, recording, describeLink } = await services;
+  const { URLS, recording, describeLink, renderJenkinsLink } = await services;
   const [{ createChain }, { createGithub }, { createJira }] = await Promise.all([
     import('../server/chain.js'), import('../server/github.js'), import('../server/jira.js')]);
   const sample = await (await realFetch(new URL('../config/config.sample.json', import.meta.url))).json();
@@ -27,7 +27,13 @@ async function start() {
   for (const id of config.widgets) widgets.set(id, (await import(`../widgets/${id}/server.js`)).default(shared));
 
   document.addEventListener('click', (event) => {
-    const text = describeLink(event.target.closest?.('a')?.href ?? '');
+    const href = event.target.closest?.('a')?.href ?? '';
+    if (renderJenkinsLink(href)) {
+      event.preventDefault();
+      showPage(href, renderJenkinsLink);
+      return;
+    }
+    const text = describeLink(href);
     if (!text) return;
     event.preventDefault();
     showText(text);
@@ -57,13 +63,29 @@ async function start() {
 }
 
 function showText(text) {
+  const note = Object.assign(document.createElement('p'), { textContent: 'Simulated in this demo' });
+  showDialog(note, Object.assign(document.createElement('pre'), { textContent: text }));
+}
+
+// The simulated Jenkins, with working links between its pages.
+function showPage(address, render) {
+  const frame = Object.assign(document.createElement('iframe'), { title: 'Simulated Jenkins', srcdoc: render(address) });
+  frame.onload = () => frame.contentDocument.addEventListener('click', (event) => {
+    const href = event.target.closest('a')?.href;
+    if (!href) return;
+    event.preventDefault();
+    frame.srcdoc = render(href);
+  });
+  showDialog(frame).classList.add('wide');
+}
+
+function showDialog(...content) {
   const dialog = document.createElement('dialog');
   dialog.className = 'demo-dialog';
-  const note = Object.assign(document.createElement('p'), { textContent: 'Simulated in this demo' });
-  const content = Object.assign(document.createElement('pre'), { textContent: text });
   const close = Object.assign(document.createElement('button'), { textContent: 'Close', onclick: () => dialog.close() });
-  dialog.append(note, content, close);
+  dialog.append(...content, close);
   dialog.onclose = () => dialog.remove();
   document.body.append(dialog);
   dialog.showModal();
+  return dialog;
 }
