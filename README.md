@@ -171,29 +171,8 @@ secret `AZURE_STORAGE_KEY` and the variable `AZURE_STORAGE_ACCOUNT` in the repo 
 
 ## Using the company's systems
 
-Create `config/config.local.json` (gitignored). Each top-level key replaces the whole matching key of the sample config.
-
-- `contact`: who to ask for help, shown on the Contact page: `{ "name": "", "email": "", "chatUrl": "" }`. `npm run dev` reads
-  only this key from the local config.
-- `team.seed`: the names to start with. Later changes are made on the page.
-- `allowedHosts`: host names people use to open the tool, when it is not `localhost`.
-- `repo`: the real `webUrl` and `cloneUrl`. Git uses the access already set up on the machine (SSH key or credential helper).
-- `integration`: `tagField` is the name of the tag field in `bsw_config*.sh` or `bsw_config*.json`. Files without it are
-  skipped with a warning in the console. Remove `gitUser` to use the machine's own git identity.
-- `outputLinkPattern`: a regex that matches output links in the log. The sample matches `*.blob.core.windows.net`.
-- `github.baseUrl`: `https://api.github.com`, or `https://<host>/api/v3` for GitHub Enterprise Server.
-- `jira`: `searchPath` is `/rest/api/2/search` for Jira Server/Data Center and `/rest/api/2/search/jql` for Jira Cloud.
-  The sample follows Jira Server. `devApplicationType` is Jira's type for the GitHub connection and may be `github`,
-  `githube` or `GitHub`. Open `<jira>/rest/dev-status/1.0/issue/summary?issueId=<id>` to see the value your Jira uses.
-- `jenkins`: write a job inside a folder as `folder/job` in `path`. `params` holds the pipeline's parameter names.
-
-Set the tokens as environment variables or in `.env`, then run `npm run check` and `npm start`:
-
-- `GITHUB_TOKEN`: Actions read/write, Contents read and Pull requests read.
-- `JENKINS_USER`, `JENKINS_TOKEN`: Read and Build on the job.
-- `JIRA_TOKEN`: a Jira Server personal access token. If `JIRA_USER` is also set, Basic auth is used (Jira Cloud: email + API token).
-
-GitHub only allows starting a workflow by hand when its file also exists on the default branch.
+See [ADAPTING.md](ADAPTING.md) (in Vietnamese): what to ask first, the config, where code may have to change, a safe order for
+the first runs, and common errors.
 
 ## Current limits
 
