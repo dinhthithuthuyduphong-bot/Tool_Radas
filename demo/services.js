@@ -50,8 +50,8 @@ function github(path, query, options) {
   if ((m = path.match(/\/jobs\/(\d+)\/logs$/))) return new Response(runLog(runs.find((r) => r.id === Number(m[1]))));
   return notFound();
 }
-const runLog = (run) => [`Build ${targetOf(run)} from ${run.branch.name}`, `bsw_path="${run.branch.bswPath}"`,
-  ...(passes(run) ? [`Output: ${URLS.storage}/ota/${run.branch.sha.slice(0, 10)}/ota_package_${targetOf(run)}.zip`] : ['Error: bsw_path does not exist'])].join('\n');
+const runLog = (run) => [`Build ${targetOf(run)} from ${run.branch.name}`, `BSW_IMAGE_PATH="${run.branch.bswPath}"`,
+  ...(passes(run) ? [`Output: ${URLS.storage}/ota/${run.branch.sha.slice(0, 10)}/ota_package_${targetOf(run)}.zip`] : ['Error: BSW_IMAGE_PATH does not exist'])].join('\n');
 
 function jenkins(path, query, options) {
   if (path.endsWith('/buildWithParameters')) {

@@ -61,11 +61,11 @@ when the build log does not hold exactly one output link, or when someone select
 | In the ticket | Goes to |
 |---|---|
 | Table with `Branch` and `Tag` | Base branch and tag name. Without a tag there, the `Internal SW version` |
-| Table with a row `F195` and one column per model | F195. A cell may hold the bytes twice, `0x66,0x77` and `102 119`: the hexadecimal ones are used, and a difference is reported |
+| Table with a row `F195` and one column per model | F195. A cell may hold the bytes twice, `0x66,0x77` and `102 119`: the decimal ones are used, and a difference is reported |
 | Table with a column `PR`, below a line that says "cherrypick" or "revert" | Cherry-pick or revert links. Entries that are not links are reported |
 | `KMSOn` or `KMSOff` | The target for "Continue automatically" |
 
-The release branch and the BSW path are entered by hand. `Label: value` lines (`Base branch: ...`, `Tag name: ...`, `F195: s6hc = 66 77 88`,
+The release branch and the BSW path are entered by hand. `Label: value` lines (`Base branch: ...`, `Tag name: ...`, `F195: s6hc = 102 119 136`,
 `Cherry-pick: <link>; <link>`) and free-form tickets, in English or Vietnamese, work too. The tool makes a best guess, lists what it
 could not find, and shows the ticket text for comparison.
 
@@ -162,6 +162,19 @@ A GitHub Codespace runs the tool and Jenkins on GitHub's servers. Do steps 1 and
 3. Open the ports "Tool" and "Jenkins" from the Ports tab. They are private: only your GitHub account can open them.
 4. `npm run try-copy` in its terminal lets the Jenkins pipeline copy one real file and compares the result. The workflow
    "Real Jenkins and Jira" does the same on GitHub Actions after every change to that part.
+
+### A Jenkins with its own link
+
+The Dockerfile in `jenkins/` runs on any container host, for example Railway. For sample content only.
+
+1. On the host, create a service from this GitHub repo with **Root Directory** `/jenkins`.
+2. Add the variable `JENKINS_PASSWORD`, at least 12 characters. Without it Jenkins stops, because it would be open to everyone.
+3. Generate a public domain with target port 8080. Log in there as `tool` with that password. On a host other than Railway, also
+   set `JENKINS_PUBLIC_URL` to that address.
+4. In this repo, under Settings > Secrets and variables > Actions, add the variable `JENKINS_URL` (the address) and the secret
+   `JENKINS_PASSWORD` (the same password). The workflow "Real Jenkins and Jira" then uses that Jenkins instead of a temporary one.
+
+Without a volume, a restart deletes the build history and copied files. The user and the pipeline are created again.
 
 If your network blocks Codespaces, add the three `JIRA_...` values under Settings > Secrets and variables > Actions and run that
 workflow instead. It creates the sample tickets and checks every connection, but the tool cannot be opened in a browser.

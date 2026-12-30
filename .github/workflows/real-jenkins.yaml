@@ -17,6 +17,8 @@ jobs:
     env:
       BSW_REPO: dinhthithuthuyduphong-bot/sample-bsw
       GITHUB_TOKEN: ${{ github.token }}
+      JENKINS_URL: ${{ vars.JENKINS_URL }} # a Jenkins that is always on, otherwise a temporary one is started here
+      JENKINS_PASSWORD: ${{ secrets.JENKINS_PASSWORD }}
       JIRA_SITE: ${{ secrets.JIRA_SITE }}
       JIRA_USER: ${{ secrets.JIRA_USER }}
       JIRA_TOKEN: ${{ secrets.JIRA_TOKEN }}

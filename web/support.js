@@ -16,7 +16,7 @@ const GLOSSARY = [
   ['Cherry-pick', 'Copy the change of a PR or commit onto the release branch.'],
   ['Revert', 'Undo the change of a PR or commit on the release branch.'],
   ['Conflict', 'Two changes touch the same lines, so a person has to choose the result.'],
-  ['F195', 'The version bytes of a model, stored in its bsw_config file.'],
+  ['F195', 'The version bytes of a model, stored in its bsw_BswParam_DiagCust file.'],
   ['KmsOn / KmsOff', 'The two build variants. Each uses its own GitHub Actions workflow.'],
 ];
 

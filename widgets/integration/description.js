@@ -93,26 +93,26 @@ function readTables(blocks) {
 
 const refOf = (text = '') => text.match(/^[\w][\w./-]*$/)?.[0] ?? '';
 
-// A cell may give the same bytes twice: "0x42,0x4D" and below it "66 77" in decimal.
+// A cell may give the same bytes twice: "0x66,0x77" and below it "102 119". The decimal ones go into the config file.
 function readBytes(text) {
-  const bytes = text.match(/(?<!\w)0x[0-9a-f]{1,2}(?!\w)/gi);
-  if (!bytes) return { bytes: text.split('\n')[0].match(/(?<!\w)[0-9a-f]{2}(?!\w)/gi) ?? [] };
-  const decimals = text.match(/(?<!\w)\d{1,3}(?!\w)/g) ?? [];
-  return { bytes, differs: decimals.length > 0 && decimals.map(Number).join() !== bytes.map(Number).join() };
+  const hex = (text.match(/(?<!\w)0x[0-9a-f]{1,2}(?!\w)/gi) ?? []).map(Number);
+  const rest = text.replace(/(?<!\w)0x[0-9a-f]{1,2}(?!\w)/gi, ' ').trim();
+  const decimal = /^[\d\s,]+$/.test(rest) ? rest.split(/[\s,]+/).filter(Boolean).map(Number) : [];
+  return { bytes: decimal.length ? decimal : hex, differs: hex.length > 0 && decimal.length > 0 && hex.join() !== decimal.join() };
 }
 
 // In paragraphs that mention F195, find "<model> ... <bytes>".
 function findF195(text) {
-  const byte = '(?:0x)?[0-9a-f]{2}';
+  const byte = '(?:0x[0-9a-f]{1,2}|\\d{1,3})';
   const pattern = new RegExp(
-    String.raw`(?<![\p{L}\w])(?!(?:change[sd]?|set|is|to|of|for|and|with|values?)(?![\w-]))([a-z][\w-]*)(?![\p{L}])(?:[\s:=|>\-{]|change[sd]?|set|is|to|đổi|thành|sang|là)*?[\s:=|>{](${byte}(?:[\s,]+${byte})+)(?![\p{L}\w])`,
+    String.raw`(?<![\p{L}\w])(?!(?:change[sd]?|set|is|to|of|for|and|with|values?)(?![\w-]))([a-z][\w-]*)(?![\p{L}])(?:[\s:=|>\-{]|change[sd]?|set|is|to|đổi|thành|sang|là)*?[\s:=|>{](${byte}(?:[\s,]+${byte})+)(?![\p{L}\w])(?![\s,]+[0-9a-f]{2}(?![\p{L}\w]))`,
     'giu',
   );
   return text.split(/\n\s*\n/).filter((part) => /F195/i.test(part))
     .flatMap((part) => part.split('\n'))
     .filter((line) => !/https?:/.test(line))
     .flatMap((line) => [...line.replace(/F195/gi, ' ').matchAll(pattern)])
-    .map(([, model, bytes]) => `${model} = ${bytes.split(/[\s,]+/).join(' ')}`)
+    .map(([, model, bytes]) => `${model} = ${bytes.split(/[\s,]+/).map(Number).join(' ')}`)
     .join('; ');
 }
 

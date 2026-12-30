@@ -13,15 +13,15 @@ const LABELS = {
 const HELP = {
   baseBranch: 'The existing branch to start from. The tool uses its latest commit on GitHub.',
   releaseBranch: 'The name of the new branch to create. It must not exist on GitHub yet.',
-  tag: 'Written to every bsw_config file in the byd folder, and also pushed as a git tag.',
-  bswPath: 'Where the BSW is stored. The tool puts it between the quotes of bsw_path="" in create_ota.sh.',
-  f195: 'Model, equals sign, then the bytes. s6hc = 66 77 88 changes F195 in bsw_config_s6hc to {66,77,88}. Press Enter for the next model.',
+  tag: 'Written to every bsw_BswParam_DiagCust.byd_*.json file, filled up with spaces to 18 characters, and also pushed as a git tag.',
+  bswPath: 'Where the BSW is stored. The tool puts it between the quotes of BSW_IMAGE_PATH="" in create_csw_image_for_byd.sh.',
+  f195: 'Model, equals sign, then the decimal values. s6hc = 102 119 136 writes [102, 119, 136] to the byd_s6hc file. Values with 0x are converted. Press Enter for the next model.',
   cherryPick: 'PRs or commits to add to the release branch, applied from top to bottom. Press Enter for the next link.',
   revert: 'PRs or commits to undo on the release branch, after the cherry-picks.',
 };
 const EXAMPLES = {
   baseBranch: 'release/2026.12', releaseBranch: 'int/TNR-101', tag: 'SAMPLE_BSW_1.0.0', bswPath: '/srv/bsw/1.0.0',
-  f195: 's6hc = 66 77 88', cherryPick: 'https://github.com/owner/repo/pull/12', revert: 'https://github.com/owner/repo/commit/67fde4d',
+  f195: 's6hc = 102 119 136', cherryPick: 'https://github.com/owner/repo/pull/12', revert: 'https://github.com/owner/repo/commit/67fde4d',
 };
 const NAMES = [...Object.keys(LABELS), 'bswPath'];
 const INPUT_ORDER = ['baseBranch', 'releaseBranch', 'tag', 'bswPath', 'f195', 'cherryPick', 'revert'];

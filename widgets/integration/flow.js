@@ -33,7 +33,7 @@ export async function runIntegration(context) {
     for (const sha of item.shas) await applyWithHelp(context, workspace, item, sha, resolved);
   }
 
-  log('step', 'Update tag name, F195 and bsw_path');
+  log('step', 'Update tag name, F195 and BSW path');
   const changed = await editFiles(context, workspace);
   await git.run('diff', '-U0', '--', ...changed);
 
@@ -84,7 +84,7 @@ export async function checkIntegration(context) {
     if (['conflict', 'error'].includes(result.status)) uncertain = true;
   }
 
-  log('step', 'Try updating tag name, F195 and bsw_path');
+  log('step', 'Try updating tag name, F195 and BSW path');
   try {
     await git.run('diff', '-U0', '--', ...await editFiles(context, workspace));
   } catch (err) {

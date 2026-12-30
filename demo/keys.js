@@ -7,7 +7,7 @@ export const PLACEHOLDERS = {
 
 // What must match a recording: everything that changes which git commands run.
 export const inputKey = ({ baseBranch, f195, cherryPick, revert }) => JSON.stringify([
-  baseBranch, f195.map((f) => `${f.model}=${f.value}`), cherryPick.map((c) => c.sha ?? c.pull), revert.map((c) => c.sha ?? c.pull),
+  baseBranch, f195.map((f) => `${f.model}=${f.bytes}`), cherryPick.map((c) => c.sha ?? c.pull), revert.map((c) => c.sha ?? c.pull),
 ]);
 
 export const choiceKey = ({ files = [] }) =>

@@ -36,7 +36,7 @@ pipeline {
       }
     }
     stage('Copy') { steps { sh 'mkdir -p -- "$DEST_PATH" && cp -- out/* "$DEST_PATH/"' } }
-    stage('Verify') { steps { sh 'for f in out/*; do cmp -- "$f" "$DEST_PATH/${f##*/}"; done' } }
+    stage('Verify') { steps { sh 'for f in out/*; do cmp -- "$f" "$DEST_PATH/${f##*/}"; done; ls -l -- "$DEST_PATH"' } }
   }
   post { always { deleteDir() } }
 }

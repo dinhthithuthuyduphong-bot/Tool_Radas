@@ -54,6 +54,22 @@ await check('Jira linked commits', async () => {
   }
   return 'the API answers, but no ticket has commits yet. Run step 1 for a ticket, then check again';
 });
+// Read-only details that decide whether people see the commits when they open a ticket.
+await check('Jira development panel', async () => {
+  const project = tickets[0]?.key.replace(/-\d+$/, '');
+  if (!project) throw new Error('no ticket to try');
+  const { style, projectTypeKey } = await jira(`/rest/api/2/project/${project}`);
+  const { permissions } = await jira(`/rest/api/2/mypermissions?projectKey=${project}&permissions=VIEW_DEV_TOOLS`);
+  const { features = [] } = await jira(`/rest/api/3/project/${project}/features`).catch(() => ({}));
+  const counts = [];
+  for (const { id, key } of tickets) {
+    const { summary } = await jira(`/rest/dev-status/1.0/issue/summary?issueId=${id}`);
+    const found = Object.entries(summary ?? {}).filter(([, v]) => v.overall?.count).map(([name, v]) => `${v.overall.count} ${name}`);
+    if (found.length) counts.push(`${key} ${found.join(', ')}`);
+  }
+  return `${style} ${projectTypeKey} project, View development tools: ${permissions.VIEW_DEV_TOOLS?.havePermission}, `
+    + `features: ${features.map((f) => `${f.feature} ${f.state}`).join(', ') || 'not listed'}; ${counts.join('; ') || 'nothing linked'}`;
+});
 await check('Jenkins job', async () => {
   const path = config.jenkins.path.split('/').map((p) => `/job/${encodeURIComponent(p)}`).join('');
   const { buildable, property } = await jenkins(`${path}/api/json?tree=buildable,property[parameterDefinitions[name]]`);

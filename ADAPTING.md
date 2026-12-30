@@ -16,7 +16,7 @@ Mục 4 liệt kê những chỗ có thể phải sửa code.
 | GitHub là github.com hay GitHub Enterprise Server | IT | `github.baseUrl` |
 | Tên 2 workflow, chúng có `workflow_dispatch` không, có input bắt buộc không | Người giữ GitHub Actions | `targets` |
 | Một log build thật (đọc tại công ty) | Bạn tự lấy | `outputLinkPattern` |
-| Tên trường tag trong `bsw_config*`, dạng của dòng F195 và `bsw_path` | Bạn tự xem trong repo | `integration` |
+| Tên file, tên trường F195 và tag, dòng đường dẫn BSW có đúng như mục 3 không | Bạn tự xem trong repo | `integration` |
 | Jira là Cloud hay Server/Data Center, đã nối với GitHub chưa | Người quản trị Jira | `jira` |
 | Đường dẫn job Jenkins và tên 2 tham số của nó | Người giữ Jenkins | `jenkins` |
 | Tài khoản dùng chung (service account) cho GitHub, Jira, Jenkins | IT | Token ở mục 3 |
@@ -53,8 +53,12 @@ Tạo `config/config.local.json`. File này và `.env` không bao giờ được
   "outputLinkPattern": "https://[\\w-]+\\.blob\\.core\\.windows\\.net/[^\\s\"'<>]+",
   "integration": {
     "configDir": "byd",
-    "tagField": "TEN_TRUONG_TAG",
-    "otaScript": "create_ota.sh",
+    "configPrefix": "bsw_BswParam_DiagCust.byd_",
+    "tagField": "DID_FD07_SupplierSoftwareVersionNumber",
+    "tagLength": 18,
+    "f195Field": "DID_F195_ECUSoftwareVersion",
+    "pathScript": "create_csw_image_for_byd.sh",
+    "pathVariable": "BSW_IMAGE_PATH",
     "gitUser": { "name": "SW INT Tool", "email": "EMAIL-SERVICE-ACCOUNT" }
   },
   "github": { "baseUrl": "https://api.github.com" },
@@ -79,7 +83,9 @@ Tạo `config/config.local.json`. File này và `.env` không bao giờ được
 | `github.baseUrl` | GitHub Enterprise Server: `https://<host>/api/v3` |
 | `targets` | Tên hiện trên trang và file workflow. File phải có trên default branch, và trên branch được build |
 | `outputLinkPattern` | Regex tìm link output trong log. Trong JSON phải viết `\\` thay cho `\` |
-| `integration.tagField` | Tên trường tag thật. `TAG_NAME` chỉ là tên tạm của bản mẫu |
+| `integration.configDir` | Chỉ sửa các file nằm trong thư mục tên này |
+| `integration.configPrefix` | Tag được ghi vào mọi file `<prefix>*.json`. F195 chỉ ghi vào file của model: `<prefix>sc6h.value.json` hoặc `<prefix>sc6h.json` |
+| `integration.tagLength` | Tag ngắn hơn thì thêm khoảng trắng phía sau cho đủ 18 ký tự. Dài hơn thì tool báo lỗi và không chạy |
 | `integration.gitUser` | Bỏ dòng này nếu muốn dùng tên git có sẵn trên server |
 | `jira.searchPath` | Server/Data Center: `/rest/api/2/search`. Cloud: `/rest/api/2/search/jql` |
 | `team.seed`, `machines.seed` | Chỉ dùng cho lần chạy đầu. Sau đó sửa ngay trên trang |
@@ -105,9 +111,9 @@ không có tác dụng. Nếu phải đi qua proxy, đặt thêm `NODE_USE_ENV_P
 | Nếu ở công ty | Tool hiện tại | Sửa ở |
 |---|---|---|
 | Workflow cần input khi chạy | Chỉ gửi tên branch | `dispatch` trong `server/github.js` |
-| F195 trong file ghi khác trong ticket | Ghi đúng như ticket: ticket có `0x0A` thì file là `{0x0A,...}`, ticket có `0A` thì file là `{0A,...}` | `parseF195` trong `widgets/integration/input.js` |
-| Tên model trong ticket khác tên file | Không phân biệt hoa thường: `S6HC` khớp `bsw_config_s6hc`, nhưng `SH6C` thì không | `widgets/integration/edits.js` |
-| Tên hoặc dạng file config khác | `bsw_config*.sh` hoặc `.json`, F195 nằm trên một dòng dạng `{66,77,88}`, script có đúng một dòng `bsw_path="..."` | `widgets/integration/edits.js` |
+| F195 trong file không phải số thập phân | Ghi `[102, 119, 136]`. Ticket có `0x66` thì được đổi sang thập phân | `parseF195` trong `widgets/integration/input.js` |
+| Tên model trong ticket khác tên file | Không phân biệt hoa thường: `SC6H` khớp file `..byd_sc6h.value.json`, nhưng `S6HC` thì không | `widgets/integration/edits.js` |
+| File config không phải JSON, hoặc dòng đường dẫn không có dạng `export BSW_IMAGE_PATH="..."` | Chỉ sửa được hai dạng này | `widgets/integration/edits.js` |
 | Muốn nội dung commit khác | `TNR-101 SW INT trigger auto for <tag>`. **Giữ mã ticket trong đó**, Jira cần nó để nối commit | `message` trong `widgets/integration/flow.js` |
 | Mô tả ticket viết kiểu khác | Đọc các bảng (Internal SW version, F195 theo model, Component/Branch/Tag, PR), dòng `Tên: giá trị`, và đoán với ticket viết tự do | `widgets/integration/description.js` |
 | Jira chưa nối với GitHub | Tìm branch qua commit mà Jira đã nối với ticket | `server/ticket-branches.js`, ví dụ lấy thẳng dòng `Release branch` trong ticket |
@@ -126,7 +132,7 @@ Mỗi bước đạt rồi mới sang bước sau.
 
 1. `npm run check`: chỉ đọc, không thay đổi gì. Mọi dòng phải là `OK`.
 2. `npm start`, mở TnR Tickets và bấm **Use this ticket** với vài ticket thật. So form với ticket.
-3. Bấm **Check** ở bước 1. Đây là chạy thử, **không push**. Đọc kỹ phần diff của tag, F195 và `bsw_path` trong console.
+3. Bấm **Check** ở bước 1. Đây là chạy thử, **không push**. Đọc kỹ phần diff của tag, F195 và `BSW_IMAGE_PATH` trong console.
 4. Trước khi push, hỏi team: **push tag mới có tự kích hoạt workflow nào khác không?**
 5. Chạy thật bước 1 với một ticket thử, tên branch và tag dễ nhận ra. Xong thì xem Jira đã hiện commit chưa.
 6. Chạy bước 2, rồi bước 3 với một **thư mục đích để thử**.
@@ -153,7 +159,7 @@ Dọn branch và tag thử bằng tay trên GitHub, tool không tự xóa.
 | `git push failed` | Thiếu quyền push hoặc branch protection. GitHub chưa thay đổi gì |
 | `has no commits linked to this repo yet` | Jira chưa nối repo, chưa kịp đồng bộ, hoặc commit không ghi mã ticket |
 | `No branch has a latest commit that belongs to ...` | Có người push thêm commit không ghi mã ticket lên branch |
-| `Expected exactly 1 ... with F195` | Tên model sai, hoặc F195 không nằm trên một dòng dạng `{..}` |
+| `Expected exactly 1 ... with F195` | Tên model sai, hoặc F195 không có trường F195 dạng `[..]` |
 | `Add ... to allowedHosts` | Tên miền chưa có trong config |
 
 ## Đã kiểm chứng tới đâu

@@ -1,5 +1,6 @@
 // Runs the real Jenkins pipeline once, the way the tool does: copies the newest sample output of the BSW repo to
 // /mnt/share/try-copy, which is data/share/try-copy here, and compares the two files.
+// A Jenkins on another server compares the files itself, in the stage Verify.
 //   npm run try-copy
 import '../server/env.js';
 import { appendFileSync, readFileSync, rmSync } from 'node:fs';
@@ -33,9 +34,13 @@ if (build && process.env.GITHUB_STEP_SUMMARY) { // shows the Jenkins console on 
   const log = await fetch(`${baseUrl}/${path.split('/').map((p) => `job/${p}`).join('/')}/${build.label.slice(1)}/consoleText`, {
     headers: { Authorization: `Basic ${Buffer.from(`${JENKINS_USER}:${JENKINS_TOKEN}`).toString('base64')}` },
   });
-  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Jenkins build ${build.label}: ${build.status}\n\n\`\`\`\n${await log.text()}\n\`\`\`\n`);
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY, `## Jenkins build [${build.label}](${build.url}): ${build.status}\n\n\`\`\`\n${await log.text()}\n\`\`\`\n`);
 }
 if (build?.status !== 'success') throw new Error(`Jenkins build ${build ? `${build.label}: ${build.status}, see ${build.url}console` : 'did not start'}`);
+if (!/^http:\/\/127\.0\.0\.1:/.test(config.jenkins.baseUrl)) {
+  console.log(`OK      Jenkins build ${build.label} copied and compared the file: ${build.url}`);
+  process.exit();
+}
 const source = await fetch(asset.url, { headers: { ...auth, Accept: 'application/octet-stream' } });
 if (!source.ok) throw new Error(`GitHub answered ${source.status} for ${asset.name}`);
 const copied = readFileSync(`${folder}/${asset.name}`);

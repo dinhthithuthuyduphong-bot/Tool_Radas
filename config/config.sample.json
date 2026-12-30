@@ -25,8 +25,12 @@
   "outputLinkPattern": "https?://(?:api\\.github\\.com/repos/[\\w.-]+/[\\w.-]+/releases/assets|[\\w-]+\\.blob\\.core\\.windows\\.net|127\\.0\\.0\\.1:\\d+/azure-blob)/[^\\s\"'<>]+",
   "integration": {
     "configDir": "byd",
-    "tagField": "TAG_NAME",
-    "otaScript": "create_ota.sh",
+    "configPrefix": "bsw_BswParam_DiagCust.byd_",
+    "tagField": "DID_FD07_SupplierSoftwareVersionNumber",
+    "tagLength": 18,
+    "f195Field": "DID_F195_ECUSoftwareVersion",
+    "pathScript": "create_csw_image_for_byd.sh",
+    "pathVariable": "BSW_IMAGE_PATH",
     "gitUser": {
       "name": "SW INT Tool",
       "email": "sw-int@example.invalid"

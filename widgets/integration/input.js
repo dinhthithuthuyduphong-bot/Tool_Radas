@@ -18,6 +18,10 @@ export function parseInput(body, config) {
   };
   if (input.releaseBranch === input.baseBranch) throw new HttpError(400, 'Release branch must differ from the base branch', 'releaseBranch');
   if (input.releaseBranch === input.tag) throw new HttpError(400, 'Tag name must differ from the release branch', 'tag');
+  const { tagLength } = config.integration;
+  if (input.tag.length > tagLength) {
+    throw new HttpError(400, `Tag name has ${input.tag.length} characters, but the config files have room for ${tagLength}`, 'tag');
+  }
   // The value goes inside "" in a shell file, so reject characters that would break or inject into the string.
   if (!input.bswPath || /["$`\r\n]|\\$/.test(input.bswPath)) {
     throw new HttpError(400, 'BSW path is empty or has a character that is not allowed: " $ ` or a trailing \\', 'bswPath');
@@ -32,15 +36,15 @@ function parseRef(value, label, field) {
   return ref;
 }
 
-// "s6hc = 66 77 88; s7ev = 11 22 33" -> [{ model, value: "{66,77,88}" }]
+// "s6hc = 102 119 136; s7ev = 0x0A 0x0B 0x0C" -> [{ model, bytes: [102, 119, 136] }]. Values are decimal unless they start with 0x.
 export function parseF195(text) {
   return split(text).map((part) => {
-    const [, model, values] = part.match(/^([\w-]+)\s*[=:]\s*\{?([^{}]+)\}?$/) ?? [];
+    const [, model, values] = part.match(/^([\w-]+)\s*[=:]\s*[{[]?([^{}[\]]+)[}\]]?$/) ?? [];
     const bytes = values?.split(/[\s,]+/).filter(Boolean) ?? [];
-    if (!bytes.length || !bytes.every((b) => /^(0x)?[0-9a-f]{1,2}$/i.test(b))) {
-      throw new HttpError(400, `Invalid F195: "${part}". Example: s6hc = 66 77 88`, 'f195');
+    if (!bytes.length || !bytes.every((b) => /^(0x[0-9a-f]{1,2}|\d{1,3})$/i.test(b) && Number(b) <= 255)) {
+      throw new HttpError(400, `Invalid F195: "${part}". Use decimal values from 0 to 255, or 0x for hexadecimal. Example: s6hc = 102 119 136`, 'f195');
     }
-    return { model, value: `{${bytes.join(',')}}` };
+    return { model, bytes: bytes.map(Number) };
   });
 }
 

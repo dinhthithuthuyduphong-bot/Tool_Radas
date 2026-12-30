@@ -1,12 +1,12 @@
 // Mocks the parts of the GitHub REST API the tool uses, backed by the sample git repo.
-// A workflow fails when bsw_path is empty or contains "fail".
+// A workflow fails when BSW_IMAGE_PATH is empty or contains "fail".
 import { createMockServer, json, page, stateOf } from './http.js';
 import { gitRead, readPulls } from './sample-repo.js';
 
 export function createMockGithub({ repoDir, queueMs = 2000, runMs = 8000 }) {
   const runs = [];
   const git = (...args) => gitRead(repoDir, ...args);
-  const succeeds = (n) => /bsw_path="(?!.*fail)[^"]+"/.test(git('show', `${n.sha}:byd/create_ota.sh`));
+  const succeeds = (n) => /BSW_IMAGE_PATH="(?!.*fail)[^"]+"/.test(git('show', `${n.sha}:byd/create_csw_image_for_byd.sh`));
 
   return createMockServer(({ req, res, url, origin, body }) => {
     const match = url.pathname.match(/^(\/repos)?(\/[^/]+\/[^/]+)(\/.*)$/);

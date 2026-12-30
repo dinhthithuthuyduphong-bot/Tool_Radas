@@ -51,7 +51,7 @@ test('conflict: every block must be resolved, and pushing needs confirmation', a
   const run = await env.answer('confirm', { promptId: review.prompt.id, user: 'An' });
   assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
   assert.equal(env.git('show', `int/TNR-102:${FILE}`), '#define VOLTAGE_LIMIT 13 // agreed ±1');
-  assert.match(env.git('show', 'int/TNR-102:byd/config/bsw_config_s7ev.json'), /"F195": "\{0x44,0x55,0x66\}"/);
+  assert.match(env.git('show', 'int/TNR-102:byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json'), /"DID_F195_ECUSoftwareVersion": \[68, 85, 102\]/);
   assert.match(env.git('log', '-1', '--format=%B', 'int/TNR-102~1'), /Conflict-resolved-by: An\nConflict-files: src\/voltage\.h/);
 
   const [log] = await env.get('/api/integration/logs');
@@ -233,17 +233,17 @@ test('reverting a rebased PR with several commits, and a second revert is skippe
 test('F195 for a model without a file fails and pushes nothing', async () => {
   const run = await env.integrate('TNR-103', { releaseBranch: 'int/x', tag: 'X', f195: 'missing = 11 22 33' });
   assert.equal(run.status, 'failure');
-  assert.match(run.lines.at(-1).text, /bsw_config_missing\.json.*found 0/);
+  assert.match(run.lines.at(-1).text, /byd_missing\.json.*found 0/);
   assert.ok(!branches().includes('int/x'));
 });
 
 test('validates input', () => {
   const valid = { ticket: 'TNR-1', baseBranch: 'main', releaseBranch: 'int/a', tag: 'T1', bswPath: '/a b' };
   const parse = (changes) => parseInput({ ...valid, ...changes }, env.config);
-  assert.deepEqual(parse({ f195: 's6hc = 66 77 88' }).f195, [{ model: 's6hc', value: '{66,77,88}' }]);
+  assert.deepEqual(parse({ f195: 's6hc = [66, 0x77, 88]' }).f195, [{ model: 's6hc', bytes: [66, 119, 88] }]);
   for (const bad of [
     { ticket: '1' }, { baseBranch: '--upload-pack=x' }, { releaseBranch: 'a..b' }, { tag: '' },
-    { bswPath: '$(id)' }, { bswPath: '' }, { f195: 's6hc = zz' }, { cherryPick: 'https://example.com/a/b/pull/1' },
+    { bswPath: '$(id)' }, { bswPath: '' }, { f195: 's6hc = zz' }, { f195: 's6hc = 256' }, { f195: 's6hc = 9C' }, { tag: 'T'.repeat(19) }, { cherryPick: 'https://example.com/a/b/pull/1' },
   ]) assert.throws(() => parse(bad), { status: 400 }, JSON.stringify(bad));
 });
 
@@ -284,7 +284,7 @@ test('reads the tables of an integration request', () => {
   ].join('\r\n\r\n');
   const { warnings, ...values } = parseDescription(text('*0x0A,0x0B,0x0C*\n10 11 12   '));
   assert.deepEqual(values, {
-    baseBranch: 'release/1', releaseBranch: '', tag: 'SAMPLE_TASK', f195: 'M1X = 0x0A 0x0B 0x0C; S7 = 0x01 0x02',
+    baseBranch: 'release/1', releaseBranch: '', tag: 'SAMPLE_TASK', f195: 'M1X = 10 11 12; S7 = 1 2',
     cherryPick: [1, 2, 3].map(pr).join('; '), revert: pr(4), target: 'KmsOff',
   });
   assert.deepEqual(warnings, ['"pr_Sample_b" in the revert table is not a PR or commit link.']);
@@ -303,7 +303,8 @@ test('free-form ticket', async () => {
 test('F195 and link variants', () => {
   const f195 = (text) => parseDescription(text).f195;
   assert.equal(f195('F195: s6hc = 66 77 88; s7ev = 11 22 33'), 's6hc = 66 77 88; s7ev = 11 22 33');
-  assert.equal(f195('F195:\n- s6hc: {66,77,88}\n- s7ev -> 0x11 0x22 0x33'), 's6hc = 66 77 88; s7ev = 0x11 0x22 0x33');
+  assert.equal(f195('F195:\n- s6hc: {66,77,88}\n- s7ev -> 0x11 0x22 0x33'), 's6hc = 66 77 88; s7ev = 17 34 51');
+  assert.equal(f195('F195: s6hc = 102 119 9C'), ''); // hexadecimal without 0x is not guessed
   assert.equal(f195('|s6hc|F195|66 77 88|'), 's6hc = 66 77 88');
   assert.equal(f195('F195 đổi thành 66 77 88'), '');
   assert.equal(f195('F195 của s7ev đổi thành 77 88 99'), 's7ev = 77 88 99');
