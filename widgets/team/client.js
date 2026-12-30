@@ -55,10 +55,6 @@ export default async function render(el, api) {
     return last === day ? 'today only' : `until ${format(last, { weekday: 'short', day: 'numeric', month: 'short' })}`;
   };
   const showToday = (day) => {
-    const by = (status) => team.filter((m) => statusOn(m, day) === status);
-    const group = (status, title, note) => h('section', { className: `presence ${status}` },
-      h('h3', {}, h('span', { className: 'count' }, String(by(status).length)), title),
-      h('div', { className: 'people' }, ...(by(status).length ? by(status).map((m) => person(m, note?.(m))) : [h('small', {}, 'Nobody')])));
     const heading = h('h3', { className: 'today' }, format(day, { weekday: 'long', day: 'numeric', month: 'long' }));
     if (isWeekend(day)) {
       today.replaceChildren(heading, h('p', {}, 'It is the weekend.'));
@@ -66,20 +62,20 @@ export default async function render(el, api) {
       api.setTile();
       return;
     }
-    const note = (m) => until(m, day);
-    today.replaceChildren(heading, h('div', { className: 'presences' },
-      group('leave', 'On leave', note), group('wfh', 'Working from home', note), group('office', 'In the office')));
-
-    // The home page shows everyone, absences first, so nobody has to open this window.
-    const inOffice = by('office').length;
-    api.setStatus(inOffice === team.length ? `All ${team.length} are in the office` : `${inOffice} of ${team.length} in the office`);
+    const away = team.filter((m) => statusOn(m, day) !== 'office').length;
+    const headline = () => h('p', { className: 'headline' },
+      ...(away ? [h('span', {}, String(away)), ' not in the office'] : ['Everyone is in the office']));
     const short = shortNames(team.map((m) => m.name));
-    api.setTile(h('div', { className: 'people' }, ...['leave', 'wfh', 'office'].flatMap(by).map((m) => {
+    // One seat per person, always in the same place, so an empty seat is found by position and colour.
+    const seats = (nameOf, noteOf) => h('ul', { className: 'seats' }, ...team.map((m) => {
       const status = statusOn(m, day);
-      const name = short.get(m.name);
-      return h('span', { className: `badge ${status}${m.online ? ' online' : ''}`, title: `${m.name}: ${LABELS[status]}${m.online ? ', online' : ''}` },
-        status === 'office' ? name : `${name} · ${LABELS[status]}`);
-    })));
+      return h('li', { className: `seat ${status}${m.online ? ' online' : ''}`, title: `${m.name}: ${LABELS[status]}${m.online ? ', online' : ''}` },
+        h('strong', {}, nameOf(m)), h('span', {}, noteOf(m, status)));
+    }));
+    today.replaceChildren(heading, headline(),
+      seats((m) => m.name, (m, status) => (status === 'office' ? 'Office' : `${LABELS[status]}, ${until(m, day)}`)));
+    api.setTile(h('div', {}, headline(), seats((m) => short.get(m.name), (m, status) => (status === 'office' ? '' : LABELS[status]))));
+    api.setStatus(away ? `${away} free ${away === 1 ? 'seat' : 'seats'} today` : 'No free seats today');
   };
 
   // ---------- calendar
