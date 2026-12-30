@@ -18,9 +18,9 @@ export function parseInput(body, config) {
   };
   if (input.releaseBranch === input.baseBranch) throw new HttpError(400, 'Release branch must differ from the base branch', 'releaseBranch');
   if (input.releaseBranch === input.tag) throw new HttpError(400, 'Tag name must differ from the release branch', 'tag');
-  const { tagLength } = config.integration;
-  if (input.tag.length > tagLength) {
-    throw new HttpError(400, `Tag name has ${input.tag.length} characters, but the config files have room for ${tagLength}`, 'tag');
+  const room = config.integration.tagLength - 2; // tagLength counts the two quotes
+  if (input.tag.length > room) {
+    throw new HttpError(400, `Tag name has ${input.tag.length} characters, but the config files have room for ${room}`, 'tag');
   }
   // The value goes inside "" in a shell file, so reject characters that would break or inject into the string.
   if (!input.bswPath || /["$`\r\n]|\\$/.test(input.bswPath)) {

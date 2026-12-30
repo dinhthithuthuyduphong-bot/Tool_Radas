@@ -92,7 +92,7 @@
      ],
      [
       "output",
-      "HEAD is now at ea08ebb Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "HEAD is now at a05d84e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "command",
@@ -124,15 +124,15 @@
      ],
      [
       "output",
-      "  ea08ebb Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "  a05d84e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      "  6f8c72a Add OTA retry (#3)"
+      "  7a2d6e2 Add OTA retry (#3)"
      ],
      [
       "output",
-      "  cb142cd Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "  1bfbd4c Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -152,7 +152,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> ea08ebb"
+      " git branch <new-branch-name> a05d84e"
      ],
      [
       "output",
@@ -192,7 +192,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "command",
@@ -200,7 +200,7 @@
      ],
      [
       "output",
-      "HEAD is now at be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at fee8649 Use neutral sample names"
      ],
      [
       "step",
@@ -220,7 +220,7 @@
      ],
      [
       "output",
-      "[detached HEAD c4f3603] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[detached HEAD d8cc223] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -256,7 +256,7 @@
      ],
      [
       "output",
-      "[detached HEAD 14c1586] Add OTA retry (#3)"
+      "[detached HEAD dd5d5d3] Add OTA retry (#3)"
      ],
      [
       "output",
@@ -292,11 +292,11 @@
      ],
      [
       "output",
-      "[detached HEAD 1c220b1] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[detached HEAD dab1c63] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:07:58 2026 +0000"
+      " Date: Wed Dec 30 08:29:45 2026 +0000"
      ],
      [
       "output",
@@ -308,23 +308,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..a756281 100644"
+      "index 83059d5..f65323a 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -332,63 +332,35 @@
      ],
      [
       "output",
-      "-    \"DID_F195_ECUSoftwareVersion\": [55, 66, 77],"
+      "-    \"SAMPLE_F195\": [55, 66, 77],"
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_F195_ECUSoftwareVersion\": [102, 119, 136],"
+      "+    \"SAMPLE_F195\": [102, 119, 136],"
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index f80bbd6..cb88a4e 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
-     ],
-     [
-      "output",
-      "index 0b2feb7..e48489f 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -396,27 +368,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -424,11 +424,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "command",
@@ -436,7 +436,7 @@
      ],
      [
       "output",
-      "HEAD is now at 1c220b1 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "HEAD is now at dab1c63 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "step",
@@ -493,7 +493,7 @@
      ],
      [
       "output",
-      "HEAD is now at 1c220b1 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "HEAD is now at dab1c63 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "command",
@@ -525,15 +525,15 @@
      ],
      [
       "output",
-      "  1c220b1 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "  dab1c63 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      "  14c1586 Add OTA retry (#3)"
+      "  dd5d5d3 Add OTA retry (#3)"
      ],
      [
       "output",
-      "  c4f3603 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "  d8cc223 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -553,7 +553,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> 1c220b1"
+      " git branch <new-branch-name> dab1c63"
      ],
      [
       "output",
@@ -593,7 +593,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "step",
@@ -653,7 +653,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH c4f3603] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[int/PLACEHOLDER-BRANCH d8cc223] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -681,7 +681,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 14c1586] Add OTA retry (#3)"
+      "[int/PLACEHOLDER-BRANCH dd5d5d3] Add OTA retry (#3)"
      ],
      [
       "output",
@@ -709,11 +709,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 1c220b1] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[int/PLACEHOLDER-BRANCH 276c7a4] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:07:58 2026 +0000"
+      " Date: Wed Dec 30 08:29:46 2026 +0000"
      ],
      [
       "output",
@@ -725,23 +725,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..a756281 100644"
+      "index 83059d5..f65323a 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -749,63 +749,35 @@
      ],
      [
       "output",
-      "-    \"DID_F195_ECUSoftwareVersion\": [55, 66, 77],"
+      "-    \"SAMPLE_F195\": [55, 66, 77],"
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_F195_ECUSoftwareVersion\": [102, 119, 136],"
+      "+    \"SAMPLE_F195\": [102, 119, 136],"
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index f80bbd6..cb88a4e 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
-     ],
-     [
-      "output",
-      "index 0b2feb7..e48489f 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -813,27 +785,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -841,11 +841,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "step",
@@ -853,7 +853,7 @@
      ],
      [
       "command",
-      "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "command",
@@ -861,7 +861,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH c11a72b] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH e662cea] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -896,7 +896,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "c11a72b46e31bbc04e364a02ded4ddcce2c266ce"
+    "sha": "e662cea6b1ad48d3ec00a6d75ab34d1822cd488c"
    }
   },
   "[\"release/2026.12\",[\"S7EV=68,85,102\"],[4],[]]": {
@@ -920,7 +920,7 @@
      ],
      [
       "output",
-      "HEAD is now at c11a72b PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at e662cea PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -972,7 +972,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "command",
@@ -980,7 +980,7 @@
      ],
      [
       "output",
-      "HEAD is now at be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at fee8649 Use neutral sample names"
      ],
      [
       "step",
@@ -1036,11 +1036,11 @@
      ],
      [
       "command",
-      "git reset --hard be38af279fe352bbe3cb66cc43b9fb3cc3aea7a5"
+      "git reset --hard fee86492856d69f991fc02879fb5a381eccbde27"
      ],
      [
       "output",
-      "HEAD is now at be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at fee8649 Use neutral sample names"
      ],
      [
       "step",
@@ -1048,23 +1048,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -1072,27 +1072,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index f80bbd6..a527da0 100644"
+      "index d45a8db..ad0bcd3 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -1100,35 +1100,35 @@
      ],
      [
       "output",
-      "-    \"DID_F195_ECUSoftwareVersion\": [11, 22, 33],"
+      "-    \"SAMPLE_F195\": [11, 22, 33],"
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_F195_ECUSoftwareVersion\": [68, 85, 102],"
+      "+    \"SAMPLE_F195\": [68, 85, 102],"
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
@@ -1136,27 +1136,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index 7a0a3a2..a526668 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/create_image.sh"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -1164,11 +1164,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "command",
@@ -1176,7 +1176,7 @@
      ],
      [
       "output",
-      "HEAD is now at be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at fee8649 Use neutral sample names"
      ],
      [
       "step",
@@ -1220,7 +1220,7 @@
      ],
      [
       "output",
-      "HEAD is now at be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at fee8649 Use neutral sample names"
      ],
      [
       "command",
@@ -1272,7 +1272,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "step",
@@ -1504,23 +1504,23 @@
        ],
        [
         "command",
-        "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "index b7af78e..11bb0f5 100644"
+        "index 83059d5..bd9e47e 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "--- a/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "+++ b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
@@ -1528,27 +1528,27 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "index f80bbd6..a527da0 100644"
+        "index d45a8db..ad0bcd3 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "--- a/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "+++ b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
@@ -1556,35 +1556,35 @@
        ],
        [
         "output",
-        "-    \"DID_F195_ECUSoftwareVersion\": [11, 22, 33],"
+        "-    \"SAMPLE_F195\": [11, 22, 33],"
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_F195_ECUSoftwareVersion\": [68, 85, 102],"
+        "+    \"SAMPLE_F195\": [68, 85, 102],"
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "index 0b2feb7..e48489f 100644"
+        "index cc534d3..f10f51d 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "--- a/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "+++ b/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
@@ -1592,27 +1592,27 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+        "diff --git a/byd/create_image.sh b/byd/create_image.sh"
        ],
        [
         "output",
-        "index 671b4b9..3b75dcb 100644"
+        "index 7a0a3a2..a526668 100644"
        ],
        [
         "output",
-        "--- a/byd/create_csw_image_for_byd.sh"
+        "--- a/byd/create_image.sh"
        ],
        [
         "output",
-        "+++ b/byd/create_csw_image_for_byd.sh"
+        "+++ b/byd/create_image.sh"
        ],
        [
         "output",
@@ -1620,11 +1620,11 @@
        ],
        [
         "output",
-        "-export BSW_IMAGE_PATH=\"\""
+        "-export BSW_PATH=\"\""
        ],
        [
         "output",
-        "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+        "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
        ],
        [
         "step",
@@ -1632,7 +1632,7 @@
        ],
        [
         "command",
-        "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "command",
@@ -1640,7 +1640,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 57e6739] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH 3033ef9] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -1660,19 +1660,19 @@
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json | 2 +-"
+        " byd/config/sample_params.model_s6hc.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json | 4 ++--"
+        " byd/config/sample_params.model_s7ev.value.json | 4 ++--"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json | 2 +-"
+        " byd/config/sample_params.model_s8ev.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/create_csw_image_for_byd.sh                      | 2 +-"
+        " byd/create_image.sh                            | 2 +-"
        ],
        [
         "output",
@@ -1729,7 +1729,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "f08d53973e32ba84d439ee44ed147d6ce658095e"
+        "sha": "8589a18c5bbb74d649167b82230ee655899fd236"
        }
       }
      },
@@ -1753,7 +1753,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH b75cc0c] Merge pull request #4 from dinhthithuthuyduphong-bot/feature/change-voltage_limit"
+        "[int/PLACEHOLDER-BRANCH c83458f] Merge pull request #4 from dinhthithuthuyduphong-bot/feature/change-voltage_limit"
        ],
        [
         "output",
@@ -1777,23 +1777,23 @@
        ],
        [
         "command",
-        "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "index b7af78e..11bb0f5 100644"
+        "index 83059d5..bd9e47e 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "--- a/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "+++ b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
@@ -1801,27 +1801,27 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "index f80bbd6..a527da0 100644"
+        "index d45a8db..ad0bcd3 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "--- a/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "+++ b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
@@ -1829,35 +1829,35 @@
        ],
        [
         "output",
-        "-    \"DID_F195_ECUSoftwareVersion\": [11, 22, 33],"
+        "-    \"SAMPLE_F195\": [11, 22, 33],"
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_F195_ECUSoftwareVersion\": [68, 85, 102],"
+        "+    \"SAMPLE_F195\": [68, 85, 102],"
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "index 0b2feb7..e48489f 100644"
+        "index cc534d3..f10f51d 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "--- a/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "+++ b/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
@@ -1865,27 +1865,27 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+        "diff --git a/byd/create_image.sh b/byd/create_image.sh"
        ],
        [
         "output",
-        "index 671b4b9..3b75dcb 100644"
+        "index 7a0a3a2..a526668 100644"
        ],
        [
         "output",
-        "--- a/byd/create_csw_image_for_byd.sh"
+        "--- a/byd/create_image.sh"
        ],
        [
         "output",
-        "+++ b/byd/create_csw_image_for_byd.sh"
+        "+++ b/byd/create_image.sh"
        ],
        [
         "output",
@@ -1893,11 +1893,11 @@
        ],
        [
         "output",
-        "-export BSW_IMAGE_PATH=\"\""
+        "-export BSW_PATH=\"\""
        ],
        [
         "output",
-        "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+        "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
        ],
        [
         "step",
@@ -1905,7 +1905,7 @@
        ],
        [
         "command",
-        "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "command",
@@ -1913,7 +1913,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH e7e87f6] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH f59eb13] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -1933,23 +1933,23 @@
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json | 2 +-"
+        " byd/config/sample_params.model_s6hc.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json | 4 ++--"
+        " byd/config/sample_params.model_s7ev.value.json | 4 ++--"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json | 2 +-"
+        " byd/config/sample_params.model_s8ev.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/create_csw_image_for_byd.sh                      | 2 +-"
+        " byd/create_image.sh                            | 2 +-"
        ],
        [
         "output",
-        " src/voltage.h                                        | 2 +-"
+        " src/voltage.h                                  | 2 +-"
        ],
        [
         "output",
@@ -2006,7 +2006,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "e7e87f642a020676e1ec58a56fadf133033e940b"
+        "sha": "f59eb13cf1afee3779dc780a25b53fbbda5ea6d1"
        }
       }
      },
@@ -2030,7 +2030,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 916b6bf] Merge pull request #4 from dinhthithuthuyduphong-bot/feature/change-voltage_limit"
+        "[int/PLACEHOLDER-BRANCH 25856bd] Merge pull request #4 from dinhthithuthuyduphong-bot/feature/change-voltage_limit"
        ],
        [
         "output",
@@ -2054,23 +2054,23 @@
        ],
        [
         "command",
-        "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "index b7af78e..11bb0f5 100644"
+        "index 83059d5..bd9e47e 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "--- a/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "+++ b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
@@ -2078,27 +2078,27 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "index f80bbd6..a527da0 100644"
+        "index d45a8db..ad0bcd3 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "--- a/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "+++ b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
@@ -2106,35 +2106,35 @@
        ],
        [
         "output",
-        "-    \"DID_F195_ECUSoftwareVersion\": [11, 22, 33],"
+        "-    \"SAMPLE_F195\": [11, 22, 33],"
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_F195_ECUSoftwareVersion\": [68, 85, 102],"
+        "+    \"SAMPLE_F195\": [68, 85, 102],"
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "index 0b2feb7..e48489f 100644"
+        "index cc534d3..f10f51d 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "--- a/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "+++ b/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
@@ -2142,27 +2142,27 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+        "diff --git a/byd/create_image.sh b/byd/create_image.sh"
        ],
        [
         "output",
-        "index 671b4b9..3b75dcb 100644"
+        "index 7a0a3a2..a526668 100644"
        ],
        [
         "output",
-        "--- a/byd/create_csw_image_for_byd.sh"
+        "--- a/byd/create_image.sh"
        ],
        [
         "output",
-        "+++ b/byd/create_csw_image_for_byd.sh"
+        "+++ b/byd/create_image.sh"
        ],
        [
         "output",
@@ -2170,11 +2170,11 @@
        ],
        [
         "output",
-        "-export BSW_IMAGE_PATH=\"\""
+        "-export BSW_PATH=\"\""
        ],
        [
         "output",
-        "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+        "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
        ],
        [
         "step",
@@ -2182,7 +2182,7 @@
        ],
        [
         "command",
-        "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "command",
@@ -2190,7 +2190,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 2af61d1] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH dbfc07e] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -2210,23 +2210,23 @@
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json | 2 +-"
+        " byd/config/sample_params.model_s6hc.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json | 4 ++--"
+        " byd/config/sample_params.model_s7ev.value.json | 4 ++--"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json | 2 +-"
+        " byd/config/sample_params.model_s8ev.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/create_csw_image_for_byd.sh                      | 2 +-"
+        " byd/create_image.sh                            | 2 +-"
        ],
        [
         "output",
-        " src/voltage.h                                        | 1 +"
+        " src/voltage.h                                  | 1 +"
        ],
        [
         "output",
@@ -2283,7 +2283,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "2af61d1dc343a6fe84e469b4b41a171b3e79976d"
+        "sha": "dbfc07e5a421e431c6ce1c57a9414742298a90d3"
        }
       }
      }
@@ -2311,7 +2311,7 @@
      ],
      [
       "output",
-      "HEAD is now at 2af61d1 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at dbfc07e PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -2363,7 +2363,7 @@
      ],
      [
       "output",
-      "Latest commit: b87a290 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: 1f199df Use neutral sample names (Sample Dev, 2026-12-30 08:29:16 +0000)"
      ],
      [
       "command",
@@ -2371,7 +2371,7 @@
      ],
      [
       "output",
-      "HEAD is now at b87a290 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at 1f199df Use neutral sample names"
      ],
      [
       "step",
@@ -2379,51 +2379,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "index f80bbd6..cb88a4e 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -2431,27 +2403,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -2459,27 +2431,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -2487,11 +2487,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "command",
@@ -2499,7 +2499,7 @@
      ],
      [
       "output",
-      "HEAD is now at b87a290 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at 1f199df Use neutral sample names"
      ],
      [
       "step",
@@ -2531,7 +2531,7 @@
      ],
      [
       "output",
-      "HEAD is now at b87a290 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at 1f199df Use neutral sample names"
      ],
      [
       "command",
@@ -2583,7 +2583,7 @@
      ],
      [
       "output",
-      "Latest commit: b87a290 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: 1f199df Use neutral sample names (Sample Dev, 2026-12-30 08:29:16 +0000)"
      ],
      [
       "step",
@@ -2603,51 +2603,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "index f80bbd6..cb88a4e 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -2655,27 +2627,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -2683,27 +2655,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -2711,11 +2711,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "step",
@@ -2723,7 +2723,7 @@
      ],
      [
       "command",
-      "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "command",
@@ -2731,7 +2731,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH c0212ae] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH c0c8b0c] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -2766,7 +2766,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "c0212ae5d4b8b5f00b6ca6a76141b3b9c8656740"
+    "sha": "c0c8b0c5ae69f2b3c6270d0d9d742db5724bb14d"
    }
   },
   "[\"release/2026.12\",[\"s7ev=77,88,99\"],[2,5],[1]]": {
@@ -2790,7 +2790,7 @@
      ],
      [
       "output",
-      "HEAD is now at c0212ae PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at c0c8b0c PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -2842,7 +2842,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "command",
@@ -2850,7 +2850,7 @@
      ],
      [
       "output",
-      "HEAD is now at be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at fee8649 Use neutral sample names"
      ],
      [
       "step",
@@ -2870,7 +2870,7 @@
      ],
      [
       "output",
-      "[detached HEAD 08fc2a3] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[detached HEAD 1f40dac] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -2910,7 +2910,7 @@
      ],
      [
       "output",
-      "[detached HEAD d90d3ee] Add logging"
+      "[detached HEAD d89affb] Add logging"
      ],
      [
       "output",
@@ -2934,7 +2934,7 @@
      ],
      [
       "output",
-      "[detached HEAD 9d9cb24] Raise log level"
+      "[detached HEAD 427160b] Raise log level"
      ],
      [
       "output",
@@ -2966,11 +2966,11 @@
      ],
      [
       "output",
-      "[detached HEAD 5ed4c3e] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[detached HEAD 08ba996] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:08:03 2026 +0000"
+      " Date: Wed Dec 30 08:29:49 2026 +0000"
      ],
      [
       "output",
@@ -2982,23 +2982,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -3006,27 +3006,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index f80bbd6..f4ab32d 100644"
+      "index d45a8db..c4f892e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -3034,35 +3034,35 @@
      ],
      [
       "output",
-      "-    \"DID_F195_ECUSoftwareVersion\": [11, 22, 33],"
+      "-    \"SAMPLE_F195\": [11, 22, 33],"
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_F195_ECUSoftwareVersion\": [77, 88, 99],"
+      "+    \"SAMPLE_F195\": [77, 88, 99],"
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
@@ -3070,27 +3070,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index 7a0a3a2..a526668 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/create_image.sh"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -3098,11 +3098,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "command",
@@ -3110,7 +3110,7 @@
      ],
      [
       "output",
-      "HEAD is now at 5ed4c3e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "HEAD is now at 08ba996 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "step",
@@ -3167,7 +3167,7 @@
      ],
      [
       "output",
-      "HEAD is now at 5ed4c3e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "HEAD is now at 08ba996 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "command",
@@ -3199,19 +3199,19 @@
      ],
      [
       "output",
-      "  5ed4c3e Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "  08ba996 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      "  9d9cb24 Raise log level"
+      "  427160b Raise log level"
      ],
      [
       "output",
-      "  d90d3ee Add logging"
+      "  d89affb Add logging"
      ],
      [
       "output",
-      "  08fc2a3 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "  1f40dac Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -3231,7 +3231,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> 5ed4c3e"
+      " git branch <new-branch-name> 08ba996"
      ],
      [
       "output",
@@ -3271,7 +3271,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "step",
@@ -3335,7 +3335,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH f069175] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[int/PLACEHOLDER-BRANCH f66e850] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -3363,7 +3363,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 4b324fc] Add logging"
+      "[int/PLACEHOLDER-BRANCH 533f7da] Add logging"
      ],
      [
       "output",
@@ -3387,7 +3387,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 8f5f264] Raise log level"
+      "[int/PLACEHOLDER-BRANCH 5fbf529] Raise log level"
      ],
      [
       "output",
@@ -3411,11 +3411,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH c034ba1] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[int/PLACEHOLDER-BRANCH 3957e88] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:08:03 2026 +0000"
+      " Date: Wed Dec 30 08:29:50 2026 +0000"
      ],
      [
       "output",
@@ -3427,23 +3427,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -3451,27 +3451,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index f80bbd6..f4ab32d 100644"
+      "index d45a8db..c4f892e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -3479,35 +3479,35 @@
      ],
      [
       "output",
-      "-    \"DID_F195_ECUSoftwareVersion\": [11, 22, 33],"
+      "-    \"SAMPLE_F195\": [11, 22, 33],"
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_F195_ECUSoftwareVersion\": [77, 88, 99],"
+      "+    \"SAMPLE_F195\": [77, 88, 99],"
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
@@ -3515,27 +3515,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index 7a0a3a2..a526668 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/create_image.sh"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -3543,11 +3543,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "step",
@@ -3555,7 +3555,7 @@
      ],
      [
       "command",
-      "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "command",
@@ -3563,7 +3563,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH a4abc81] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH b5c1032] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -3598,7 +3598,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "a4abc81aeec4645e54ea0805cc93f1a12641ebac"
+    "sha": "b5c10326f1e90c4df36f7cdd4d593b3e983aecd4"
    }
   },
   "[\"release/2026.12\",[],[2,8],[]]": {
@@ -3622,7 +3622,7 @@
      ],
      [
       "output",
-      "HEAD is now at a4abc81 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at b5c1032 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -3674,7 +3674,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "command",
@@ -3682,7 +3682,7 @@
      ],
      [
       "output",
-      "HEAD is now at be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at fee8649 Use neutral sample names"
      ],
      [
       "step",
@@ -3702,7 +3702,7 @@
      ],
      [
       "output",
-      "[detached HEAD f069175] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[detached HEAD f66e850] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -3774,11 +3774,11 @@
      ],
      [
       "command",
-      "git reset --hard f069175f314ed7e611f49809a768fee43b7e81f4"
+      "git reset --hard f66e85042011e09ceab2f6e63978e352d73a61e8"
      ],
      [
       "output",
-      "HEAD is now at f069175 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "HEAD is now at f66e850 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "step",
@@ -3786,51 +3786,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "index f80bbd6..cb88a4e 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -3838,27 +3810,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -3866,27 +3838,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -3894,11 +3894,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "command",
@@ -3906,7 +3906,7 @@
      ],
      [
       "output",
-      "HEAD is now at f069175 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "HEAD is now at f66e850 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "step",
@@ -3964,7 +3964,7 @@
      ],
      [
       "output",
-      "HEAD is now at f069175 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "HEAD is now at f66e850 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "command",
@@ -3984,7 +3984,7 @@
      ],
      [
       "output",
-      "Previous HEAD position was f069175 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "Previous HEAD position was f66e850 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -4020,7 +4020,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "step",
@@ -4068,7 +4068,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 77c115b] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[int/PLACEHOLDER-BRANCH 7f6651a] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -4298,51 +4298,23 @@
        ],
        [
         "command",
-        "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "index b7af78e..11bb0f5 100644"
+        "index 83059d5..bd9e47e 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "--- a/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-       ],
-       [
-        "output",
-        "@@ -3 +3 @@"
-       ],
-       [
-        "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-       ],
-       [
-        "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-       ],
-       [
-        "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-       ],
-       [
-        "output",
-        "index f80bbd6..cb88a4e 100644"
-       ],
-       [
-        "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-       ],
-       [
-        "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "+++ b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
@@ -4350,27 +4322,27 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "index 0b2feb7..e48489f 100644"
+        "index d45a8db..d5f7101 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "--- a/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "+++ b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
@@ -4378,27 +4350,55 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+        "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "index 671b4b9..3b75dcb 100644"
+        "index cc534d3..f10f51d 100644"
        ],
        [
         "output",
-        "--- a/byd/create_csw_image_for_byd.sh"
+        "--- a/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/create_csw_image_for_byd.sh"
+        "+++ b/byd/config/sample_params.model_s8ev.value.json"
+       ],
+       [
+        "output",
+        "@@ -3 +3 @@"
+       ],
+       [
+        "output",
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+       ],
+       [
+        "output",
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+       ],
+       [
+        "output",
+        "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+       ],
+       [
+        "output",
+        "index 7a0a3a2..a526668 100644"
+       ],
+       [
+        "output",
+        "--- a/byd/create_image.sh"
+       ],
+       [
+        "output",
+        "+++ b/byd/create_image.sh"
        ],
        [
         "output",
@@ -4406,11 +4406,11 @@
        ],
        [
         "output",
-        "-export BSW_IMAGE_PATH=\"\""
+        "-export BSW_PATH=\"\""
        ],
        [
         "output",
-        "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+        "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
        ],
        [
         "step",
@@ -4418,7 +4418,7 @@
        ],
        [
         "command",
-        "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "command",
@@ -4426,7 +4426,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 223c051] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH a328eea] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -4446,23 +4446,23 @@
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json | 2 +-"
+        " byd/config/sample_params.model_s6hc.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json | 2 +-"
+        " byd/config/sample_params.model_s7ev.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json | 2 +-"
+        " byd/config/sample_params.model_s8ev.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/create_csw_image_for_byd.sh                      | 2 +-"
+        " byd/create_image.sh                            | 2 +-"
        ],
        [
         "output",
-        " src/diagnostic.h                                     | 1 +"
+        " src/diagnostic.h                               | 1 +"
        ],
        [
         "output",
@@ -4519,7 +4519,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "003734401859521530b29cee460237398637a943"
+        "sha": "42c2c5eac996c255b54f22422ee5688cf7c3af67"
        }
       }
      },
@@ -4543,7 +4543,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 796f42b] Set timer to 30 (#8)"
+        "[int/PLACEHOLDER-BRANCH fcaa71f] Set timer to 30 (#8)"
        ],
        [
         "output",
@@ -4567,51 +4567,23 @@
        ],
        [
         "command",
-        "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "index b7af78e..11bb0f5 100644"
+        "index 83059d5..bd9e47e 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "--- a/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-       ],
-       [
-        "output",
-        "@@ -3 +3 @@"
-       ],
-       [
-        "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-       ],
-       [
-        "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-       ],
-       [
-        "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-       ],
-       [
-        "output",
-        "index f80bbd6..cb88a4e 100644"
-       ],
-       [
-        "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-       ],
-       [
-        "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "+++ b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
@@ -4619,27 +4591,27 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "index 0b2feb7..e48489f 100644"
+        "index d45a8db..d5f7101 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "--- a/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "+++ b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
@@ -4647,27 +4619,55 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+        "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "index 671b4b9..3b75dcb 100644"
+        "index cc534d3..f10f51d 100644"
        ],
        [
         "output",
-        "--- a/byd/create_csw_image_for_byd.sh"
+        "--- a/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/create_csw_image_for_byd.sh"
+        "+++ b/byd/config/sample_params.model_s8ev.value.json"
+       ],
+       [
+        "output",
+        "@@ -3 +3 @@"
+       ],
+       [
+        "output",
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+       ],
+       [
+        "output",
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+       ],
+       [
+        "output",
+        "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+       ],
+       [
+        "output",
+        "index 7a0a3a2..a526668 100644"
+       ],
+       [
+        "output",
+        "--- a/byd/create_image.sh"
+       ],
+       [
+        "output",
+        "+++ b/byd/create_image.sh"
        ],
        [
         "output",
@@ -4675,11 +4675,11 @@
        ],
        [
         "output",
-        "-export BSW_IMAGE_PATH=\"\""
+        "-export BSW_PATH=\"\""
        ],
        [
         "output",
-        "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+        "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
        ],
        [
         "step",
@@ -4687,7 +4687,7 @@
        ],
        [
         "command",
-        "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "command",
@@ -4695,7 +4695,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH f35df80] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH c633d5a] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -4715,27 +4715,27 @@
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json | 2 +-"
+        " byd/config/sample_params.model_s6hc.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json | 2 +-"
+        " byd/config/sample_params.model_s7ev.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json | 2 +-"
+        " byd/config/sample_params.model_s8ev.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/create_csw_image_for_byd.sh                      | 2 +-"
+        " byd/create_image.sh                            | 2 +-"
        ],
        [
         "output",
-        " src/diagnostic.h                                     | 1 +"
+        " src/diagnostic.h                               | 1 +"
        ],
        [
         "output",
-        " src/timer.h                                          | 2 +-"
+        " src/timer.h                                    | 2 +-"
        ],
        [
         "output",
@@ -4792,7 +4792,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "04b7a64178bd727f2af2c35ea3aea6a8b3e52685"
+        "sha": "ddf33d1b44a0626295160e56ba84d4f5c70f24ab"
        }
       }
      },
@@ -4816,7 +4816,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 1bddc85] Set timer to 30 (#8)"
+        "[int/PLACEHOLDER-BRANCH 15cbc8d] Set timer to 30 (#8)"
        ],
        [
         "output",
@@ -4840,51 +4840,23 @@
        ],
        [
         "command",
-        "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "index b7af78e..11bb0f5 100644"
+        "index 83059d5..bd9e47e 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+        "--- a/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-       ],
-       [
-        "output",
-        "@@ -3 +3 @@"
-       ],
-       [
-        "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-       ],
-       [
-        "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-       ],
-       [
-        "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-       ],
-       [
-        "output",
-        "index f80bbd6..cb88a4e 100644"
-       ],
-       [
-        "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-       ],
-       [
-        "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+        "+++ b/byd/config/sample_params.model_s6hc.value.json"
        ],
        [
         "output",
@@ -4892,27 +4864,27 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "index 0b2feb7..e48489f 100644"
+        "index d45a8db..d5f7101 100644"
        ],
        [
         "output",
-        "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "--- a/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+        "+++ b/byd/config/sample_params.model_s7ev.value.json"
        ],
        [
         "output",
@@ -4920,27 +4892,55 @@
        ],
        [
         "output",
-        "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
        ],
        [
         "output",
-        "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
        ],
        [
         "output",
-        "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+        "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "index 671b4b9..3b75dcb 100644"
+        "index cc534d3..f10f51d 100644"
        ],
        [
         "output",
-        "--- a/byd/create_csw_image_for_byd.sh"
+        "--- a/byd/config/sample_params.model_s8ev.value.json"
        ],
        [
         "output",
-        "+++ b/byd/create_csw_image_for_byd.sh"
+        "+++ b/byd/config/sample_params.model_s8ev.value.json"
+       ],
+       [
+        "output",
+        "@@ -3 +3 @@"
+       ],
+       [
+        "output",
+        "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+       ],
+       [
+        "output",
+        "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+       ],
+       [
+        "output",
+        "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+       ],
+       [
+        "output",
+        "index 7a0a3a2..a526668 100644"
+       ],
+       [
+        "output",
+        "--- a/byd/create_image.sh"
+       ],
+       [
+        "output",
+        "+++ b/byd/create_image.sh"
        ],
        [
         "output",
@@ -4948,11 +4948,11 @@
        ],
        [
         "output",
-        "-export BSW_IMAGE_PATH=\"\""
+        "-export BSW_PATH=\"\""
        ],
        [
         "output",
-        "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+        "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
        ],
        [
         "step",
@@ -4960,7 +4960,7 @@
        ],
        [
         "command",
-        "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+        "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
        ],
        [
         "command",
@@ -4968,7 +4968,7 @@
        ],
        [
         "output",
-        "[int/PLACEHOLDER-BRANCH 4b9a9a5] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+        "[int/PLACEHOLDER-BRANCH 039c93d] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
        ],
        [
         "output",
@@ -4988,27 +4988,27 @@
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json | 2 +-"
+        " byd/config/sample_params.model_s6hc.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json | 2 +-"
+        " byd/config/sample_params.model_s7ev.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json | 2 +-"
+        " byd/config/sample_params.model_s8ev.value.json | 2 +-"
        ],
        [
         "output",
-        " byd/create_csw_image_for_byd.sh                      | 2 +-"
+        " byd/create_image.sh                            | 2 +-"
        ],
        [
         "output",
-        " src/diagnostic.h                                     | 1 +"
+        " src/diagnostic.h                               | 1 +"
        ],
        [
         "output",
-        " src/timer.h                                          | 1 +"
+        " src/timer.h                                    | 1 +"
        ],
        [
         "output",
@@ -5065,7 +5065,7 @@
           "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
          ]
         ],
-        "sha": "3946065c8d22c989630173c6944f39cde8ff9645"
+        "sha": "920aa6a2cbc13308a029d109852b06f6b247a95d"
        }
       }
      }
@@ -5093,7 +5093,7 @@
      ],
      [
       "output",
-      "HEAD is now at 3946065 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at 920aa6a PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -5145,7 +5145,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "command",
@@ -5153,7 +5153,7 @@
      ],
      [
       "output",
-      "HEAD is now at be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at fee8649 Use neutral sample names"
      ],
      [
       "step",
@@ -5173,7 +5173,7 @@
      ],
      [
       "output",
-      "[detached HEAD 1a6b373] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[detached HEAD bde8eb7] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -5209,7 +5209,7 @@
      ],
      [
       "output",
-      "[detached HEAD f98b7f8] Add OTA retry (#3)"
+      "[detached HEAD 959b037] Add OTA retry (#3)"
      ],
      [
       "output",
@@ -5249,7 +5249,7 @@
      ],
      [
       "output",
-      "[detached HEAD dd3d523] Add logging"
+      "[detached HEAD 32b76b9] Add logging"
      ],
      [
       "output",
@@ -5273,7 +5273,7 @@
      ],
      [
       "output",
-      "[detached HEAD 7d18aa1] Raise log level"
+      "[detached HEAD e2b5d17] Raise log level"
      ],
      [
       "output",
@@ -5321,7 +5321,7 @@
      ],
      [
       "output",
-      "[detached HEAD 79e1c83] Add watchdog"
+      "[detached HEAD ef90b2e] Add watchdog"
      ],
      [
       "output",
@@ -5345,7 +5345,7 @@
      ],
      [
       "output",
-      "[detached HEAD 344d9eb] Raise watchdog time"
+      "[detached HEAD 096655d] Raise watchdog time"
      ],
      [
       "output",
@@ -5377,11 +5377,11 @@
      ],
      [
       "output",
-      "[detached HEAD 87e34f2] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[detached HEAD cca3e73] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:08:09 2026 +0000"
+      " Date: Wed Dec 30 08:29:55 2026 +0000"
      ],
      [
       "output",
@@ -5417,11 +5417,11 @@
      ],
      [
       "output",
-      "[detached HEAD f4fbf3c] Revert \"Raise brownout limit to 9\""
+      "[detached HEAD 3dbb354] Revert \"Raise brownout limit to 9\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:08:10 2026 +0000"
+      " Date: Wed Dec 30 08:29:56 2026 +0000"
      ],
      [
       "output",
@@ -5437,51 +5437,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "index f80bbd6..cb88a4e 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -5489,27 +5461,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -5517,27 +5489,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -5545,11 +5545,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "command",
@@ -5557,7 +5557,7 @@
      ],
      [
       "output",
-      "HEAD is now at f4fbf3c Revert \"Raise brownout limit to 9\""
+      "HEAD is now at 3dbb354 Revert \"Raise brownout limit to 9\""
      ],
      [
       "step",
@@ -5638,7 +5638,7 @@
      ],
      [
       "output",
-      "HEAD is now at f4fbf3c Revert \"Raise brownout limit to 9\""
+      "HEAD is now at 3dbb354 Revert \"Raise brownout limit to 9\""
      ],
      [
       "command",
@@ -5658,7 +5658,7 @@
      ],
      [
       "output",
-      "Warning: you are leaving 7 commits behind, not connected to"
+      "Warning: you are leaving 8 commits behind, not connected to"
      ],
      [
       "output",
@@ -5670,23 +5670,23 @@
      ],
      [
       "output",
-      "  f4fbf3c Revert \"Raise brownout limit to 9\""
+      "  3dbb354 Revert \"Raise brownout limit to 9\""
      ],
      [
       "output",
-      "  87e34f2 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "  cca3e73 Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      "  344d9eb Raise watchdog time"
+      "  096655d Raise watchdog time"
      ],
      [
       "output",
-      "  79e1c83 Add watchdog"
+      "  ef90b2e Add watchdog"
      ],
      [
       "output",
-      " ... and 3 more."
+      " ... and 4 more."
      ],
      [
       "output",
@@ -5706,7 +5706,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> f4fbf3c"
+      " git branch <new-branch-name> 3dbb354"
      ],
      [
       "output",
@@ -5746,7 +5746,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "step",
@@ -5874,7 +5874,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH d7b68d2] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[int/PLACEHOLDER-BRANCH 6b65dc0] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -5902,7 +5902,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH c2657cf] Add OTA retry (#3)"
+      "[int/PLACEHOLDER-BRANCH 1f0a9ec] Add OTA retry (#3)"
      ],
      [
       "output",
@@ -5930,7 +5930,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 56d2c7a] Add logging"
+      "[int/PLACEHOLDER-BRANCH a77b2a1] Add logging"
      ],
      [
       "output",
@@ -5954,7 +5954,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH f23950a] Raise log level"
+      "[int/PLACEHOLDER-BRANCH 52aa988] Raise log level"
      ],
      [
       "output",
@@ -5978,7 +5978,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH d06e2a7] Add watchdog"
+      "[int/PLACEHOLDER-BRANCH 886ca76] Add watchdog"
      ],
      [
       "output",
@@ -6002,7 +6002,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH ac6d384] Raise watchdog time"
+      "[int/PLACEHOLDER-BRANCH abc9c73] Raise watchdog time"
      ],
      [
       "output",
@@ -6026,11 +6026,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 8610b4e] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
+      "[int/PLACEHOLDER-BRANCH 2859ae4] Revert \"Merge pull request #1 from dinhthithuthuyduphong-bot/feature/raise-can-timeout\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:08:10 2026 +0000"
+      " Date: Wed Dec 30 08:29:56 2026 +0000"
      ],
      [
       "output",
@@ -6046,11 +6046,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH e972b4a] Revert \"Raise brownout limit to 9\""
+      "[int/PLACEHOLDER-BRANCH 8480d3c] Revert \"Raise brownout limit to 9\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:08:10 2026 +0000"
+      " Date: Wed Dec 30 08:29:57 2026 +0000"
      ],
      [
       "output",
@@ -6066,51 +6066,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "index f80bbd6..cb88a4e 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -6118,27 +6090,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -6146,27 +6118,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -6174,11 +6174,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "step",
@@ -6186,7 +6186,7 @@
      ],
      [
       "command",
-      "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "command",
@@ -6194,7 +6194,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 9b06b3b] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH f675338] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -6229,7 +6229,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "9b06b3b72ffee6cc30050e07dcbdaac84e1ad6ee"
+    "sha": "f6753384c1769b8ec02f8ca7ecbc2ebf007b0f12"
    }
   },
   "[\"release/2026.12\",[],[\"67fde4d8d93a7011ae36c0adb5abe3f835983266\",\"00734b6ee25e8c88eb56691de5595f4b503074df\"],[\"43893b6fd5cd47a17a3df6928ed2160a0b1456e6\"]]": {
@@ -6253,7 +6253,7 @@
      ],
      [
       "output",
-      "HEAD is now at 9b06b3b PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at f675338 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -6305,7 +6305,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "command",
@@ -6313,7 +6313,7 @@
      ],
      [
       "output",
-      "HEAD is now at be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at fee8649 Use neutral sample names"
      ],
      [
       "step",
@@ -6333,7 +6333,7 @@
      ],
      [
       "output",
-      "[detached HEAD 10f90f3] Raise timer period to 20"
+      "[detached HEAD e8b4c18] Raise timer period to 20"
      ],
      [
       "output",
@@ -6437,11 +6437,11 @@
      ],
      [
       "output",
-      "[detached HEAD e8a51e5] Revert \"Raise CAN timeout to 500\""
+      "[detached HEAD 4bc3a19] Revert \"Raise CAN timeout to 500\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:08:12 2026 +0000"
+      " Date: Wed Dec 30 08:29:58 2026 +0000"
      ],
      [
       "output",
@@ -6453,51 +6453,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "index f80bbd6..cb88a4e 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -6505,27 +6477,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -6533,27 +6505,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -6561,11 +6561,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "command",
@@ -6573,7 +6573,7 @@
      ],
      [
       "output",
-      "HEAD is now at e8a51e5 Revert \"Raise CAN timeout to 500\""
+      "HEAD is now at 4bc3a19 Revert \"Raise CAN timeout to 500\""
      ],
      [
       "step",
@@ -6630,7 +6630,7 @@
      ],
      [
       "output",
-      "HEAD is now at e8a51e5 Revert \"Raise CAN timeout to 500\""
+      "HEAD is now at 4bc3a19 Revert \"Raise CAN timeout to 500\""
      ],
      [
       "command",
@@ -6662,11 +6662,11 @@
      ],
      [
       "output",
-      "  e8a51e5 Revert \"Raise CAN timeout to 500\""
+      "  4bc3a19 Revert \"Raise CAN timeout to 500\""
      ],
      [
       "output",
-      "  10f90f3 Raise timer period to 20"
+      "  e8b4c18 Raise timer period to 20"
      ],
      [
       "output",
@@ -6686,7 +6686,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> e8a51e5"
+      " git branch <new-branch-name> 4bc3a19"
      ],
      [
       "output",
@@ -6726,7 +6726,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "step",
@@ -6786,7 +6786,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH fc57abc] Raise timer period to 20"
+      "[int/PLACEHOLDER-BRANCH 55e199f] Raise timer period to 20"
      ],
      [
       "output",
@@ -6878,11 +6878,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH aba089e] Revert \"Raise CAN timeout to 500\""
+      "[int/PLACEHOLDER-BRANCH 71aa424] Revert \"Raise CAN timeout to 500\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:08:12 2026 +0000"
+      " Date: Wed Dec 30 08:29:58 2026 +0000"
      ],
      [
       "output",
@@ -6894,51 +6894,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "index f80bbd6..cb88a4e 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -6946,27 +6918,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -6974,27 +6946,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -7002,11 +7002,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "step",
@@ -7014,7 +7014,7 @@
      ],
      [
       "command",
-      "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "command",
@@ -7022,7 +7022,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 60d5128] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH f741d12] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -7057,7 +7057,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "60d5128a0bf631674c9e45ce621bcfe71510b145"
+    "sha": "f741d12f8117b88982ac7f715dced9ef86a1bae3"
    }
   },
   "[\"release/2026.12\",[],[2,10,12],[11]]": {
@@ -7081,7 +7081,7 @@
      ],
      [
       "output",
-      "HEAD is now at 60d5128 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "HEAD is now at f741d12 PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "command",
@@ -7133,7 +7133,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "command",
@@ -7141,7 +7141,7 @@
      ],
      [
       "output",
-      "HEAD is now at be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh"
+      "HEAD is now at fee8649 Use neutral sample names"
      ],
      [
       "step",
@@ -7161,7 +7161,7 @@
      ],
      [
       "output",
-      "[detached HEAD 7bb9973] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[detached HEAD 8605d43] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -7197,7 +7197,7 @@
      ],
      [
       "output",
-      "[detached HEAD 8616a33] Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
+      "[detached HEAD 908757d] Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
      ],
      [
       "output",
@@ -7245,7 +7245,7 @@
      ],
      [
       "output",
-      "[detached HEAD 757aa78] Add boot timeout"
+      "[detached HEAD 2257063] Add boot timeout"
      ],
      [
       "output",
@@ -7281,11 +7281,11 @@
      ],
      [
       "output",
-      "[detached HEAD f8b1ee6] Revert \"Raise sleep delay (#11)\""
+      "[detached HEAD 7bdd0cd] Revert \"Raise sleep delay (#11)\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:08:14 2026 +0000"
+      " Date: Wed Dec 30 08:30:00 2026 +0000"
      ],
      [
       "output",
@@ -7301,51 +7301,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "index f80bbd6..cb88a4e 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -7353,27 +7325,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -7381,27 +7353,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -7409,11 +7409,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "command",
@@ -7421,7 +7421,7 @@
      ],
      [
       "output",
-      "HEAD is now at f8b1ee6 Revert \"Raise sleep delay (#11)\""
+      "HEAD is now at 7bdd0cd Revert \"Raise sleep delay (#11)\""
      ],
      [
       "step",
@@ -7486,7 +7486,7 @@
      ],
      [
       "output",
-      "HEAD is now at f8b1ee6 Revert \"Raise sleep delay (#11)\""
+      "HEAD is now at 7bdd0cd Revert \"Raise sleep delay (#11)\""
      ],
      [
       "command",
@@ -7518,19 +7518,19 @@
      ],
      [
       "output",
-      "  f8b1ee6 Revert \"Raise sleep delay (#11)\""
+      "  7bdd0cd Revert \"Raise sleep delay (#11)\""
      ],
      [
       "output",
-      "  757aa78 Add boot timeout"
+      "  2257063 Add boot timeout"
      ],
      [
       "output",
-      "  8616a33 Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
+      "  908757d Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
      ],
      [
       "output",
-      "  7bb9973 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "  8605d43 Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -7550,7 +7550,7 @@
      ],
      [
       "output",
-      " git branch <new-branch-name> f8b1ee6"
+      " git branch <new-branch-name> 7bdd0cd"
      ],
      [
       "output",
@@ -7590,7 +7590,7 @@
      ],
      [
       "output",
-      "Latest commit: be38af2 Use the BswParam_DiagCust JSON files and create_csw_image_for_byd.sh (Sample Dev, 2026-12-30 08:05:04 +0000)"
+      "Latest commit: fee8649 Use neutral sample names (Sample Dev, 2026-12-30 08:29:17 +0000)"
      ],
      [
       "step",
@@ -7674,7 +7674,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 37484a7] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
+      "[int/PLACEHOLDER-BRANCH 1ec5fcb] Merge pull request #2 from dinhthithuthuyduphong-bot/feature/add-diagnostics"
      ],
      [
       "output",
@@ -7702,7 +7702,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 9899934] Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
+      "[int/PLACEHOLDER-BRANCH d7b5250] Merge pull request #10 from dinhthithuthuyduphong-bot/feature/add-crash-counter"
      ],
      [
       "output",
@@ -7730,7 +7730,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 12a6bd6] Add boot timeout"
+      "[int/PLACEHOLDER-BRANCH d456bcc] Add boot timeout"
      ],
      [
       "output",
@@ -7758,11 +7758,11 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 68aaba0] Revert \"Raise sleep delay (#11)\""
+      "[int/PLACEHOLDER-BRANCH 33a3562] Revert \"Raise sleep delay (#11)\""
      ],
      [
       "output",
-      " Date: Wed Dec 30 08:08:15 2026 +0000"
+      " Date: Wed Dec 30 08:30:01 2026 +0000"
      ],
      [
       "output",
@@ -7778,51 +7778,23 @@
      ],
      [
       "command",
-      "git diff -U0 -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git diff -U0 -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "diff --git a/byd/config/sample_params.model_s6hc.value.json b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "index b7af78e..11bb0f5 100644"
+      "index 83059d5..bd9e47e 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
+      "--- a/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json"
-     ],
-     [
-      "output",
-      "@@ -3 +3 @@"
-     ],
-     [
-      "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
-     ],
-     [
-      "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
-     ],
-     [
-      "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "index f80bbd6..cb88a4e 100644"
-     ],
-     [
-      "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
-     ],
-     [
-      "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json"
+      "+++ b/byd/config/sample_params.model_s6hc.value.json"
      ],
      [
       "output",
@@ -7830,27 +7802,27 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "diff --git a/byd/config/sample_params.model_s7ev.value.json b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "index 0b2feb7..e48489f 100644"
+      "index d45a8db..d5f7101 100644"
      ],
      [
       "output",
-      "--- a/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "--- a/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json"
+      "+++ b/byd/config/sample_params.model_s7ev.value.json"
      ],
      [
       "output",
@@ -7858,27 +7830,55 @@
      ],
      [
       "output",
-      "-    \"DID_FD07_SupplierSoftwareVersionNumber\": \"SAMPLE_BSW_0.9.0  \""
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
      ],
      [
       "output",
-      "+    \"DID_FD07_SupplierSoftwareVersionNumber\": \"PLACEHOLDER_TAG   \""
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
      ],
      [
       "output",
-      "diff --git a/byd/create_csw_image_for_byd.sh b/byd/create_csw_image_for_byd.sh"
+      "diff --git a/byd/config/sample_params.model_s8ev.value.json b/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "index 671b4b9..3b75dcb 100644"
+      "index cc534d3..f10f51d 100644"
      ],
      [
       "output",
-      "--- a/byd/create_csw_image_for_byd.sh"
+      "--- a/byd/config/sample_params.model_s8ev.value.json"
      ],
      [
       "output",
-      "+++ b/byd/create_csw_image_for_byd.sh"
+      "+++ b/byd/config/sample_params.model_s8ev.value.json"
+     ],
+     [
+      "output",
+      "@@ -3 +3 @@"
+     ],
+     [
+      "output",
+      "-    \"SAMPLE_TAG_NAME\": \"SAMPLE_BSW_0.9.0\""
+     ],
+     [
+      "output",
+      "+    \"SAMPLE_TAG_NAME\": \"PLACEHOLDER_TAG \""
+     ],
+     [
+      "output",
+      "diff --git a/byd/create_image.sh b/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "index 7a0a3a2..a526668 100644"
+     ],
+     [
+      "output",
+      "--- a/byd/create_image.sh"
+     ],
+     [
+      "output",
+      "+++ b/byd/create_image.sh"
      ],
      [
       "output",
@@ -7886,11 +7886,11 @@
      ],
      [
       "output",
-      "-export BSW_IMAGE_PATH=\"\""
+      "-export BSW_PATH=\"\""
      ],
      [
       "output",
-      "+export BSW_IMAGE_PATH=\"/PLACEHOLDER/BSW\""
+      "+export BSW_PATH=\"/PLACEHOLDER/BSW\""
      ],
      [
       "step",
@@ -7898,7 +7898,7 @@
      ],
      [
       "command",
-      "git add -- byd/config/bsw_BswParam_DiagCust.byd_s6hc.value.json byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json byd/config/bsw_BswParam_DiagCust.byd_sc6h.value.json byd/create_csw_image_for_byd.sh"
+      "git add -- byd/config/sample_params.model_s6hc.value.json byd/config/sample_params.model_s7ev.value.json byd/config/sample_params.model_s8ev.value.json byd/create_image.sh"
      ],
      [
       "command",
@@ -7906,7 +7906,7 @@
      ],
      [
       "output",
-      "[int/PLACEHOLDER-BRANCH 7a8737a] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
+      "[int/PLACEHOLDER-BRANCH bddfd56] PLACEHOLDER-999 SW INT trigger auto for PLACEHOLDER_TAG"
      ],
      [
       "output",
@@ -7941,7 +7941,7 @@
       "Done: https://github.com/dinhthithuthuyduphong-bot/sample-bsw/tree/int/PLACEHOLDER-BRANCH"
      ]
     ],
-    "sha": "7a8737a0a3d8c736db9c240cd97ea15bf6d4c3f9"
+    "sha": "bddfd5689516d16f04b848e18fdd59eb0dcdcde6"
    }
   }
  }

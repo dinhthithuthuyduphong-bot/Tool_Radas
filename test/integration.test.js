@@ -51,7 +51,7 @@ test('conflict: every block must be resolved, and pushing needs confirmation', a
   const run = await env.answer('confirm', { promptId: review.prompt.id, user: 'An' });
   assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
   assert.equal(env.git('show', `int/TNR-102:${FILE}`), '#define VOLTAGE_LIMIT 13 // agreed ±1');
-  assert.match(env.git('show', 'int/TNR-102:byd/config/bsw_BswParam_DiagCust.byd_s7ev.value.json'), /"DID_F195_ECUSoftwareVersion": \[68, 85, 102\]/);
+  assert.match(env.git('show', 'int/TNR-102:byd/config/sample_params.model_s7ev.value.json'), /"SAMPLE_F195": \[68, 85, 102\]/);
   assert.match(env.git('log', '-1', '--format=%B', 'int/TNR-102~1'), /Conflict-resolved-by: An\nConflict-files: src\/voltage\.h/);
 
   const [log] = await env.get('/api/integration/logs');
@@ -233,7 +233,7 @@ test('reverting a rebased PR with several commits, and a second revert is skippe
 test('F195 for a model without a file fails and pushes nothing', async () => {
   const run = await env.integrate('TNR-103', { releaseBranch: 'int/x', tag: 'X', f195: 'missing = 11 22 33' });
   assert.equal(run.status, 'failure');
-  assert.match(run.lines.at(-1).text, /byd_missing\.json.*found 0/);
+  assert.match(run.lines.at(-1).text, /model_missing\.json.*found 0/);
   assert.ok(!branches().includes('int/x'));
 });
 
@@ -241,9 +241,10 @@ test('validates input', () => {
   const valid = { ticket: 'TNR-1', baseBranch: 'main', releaseBranch: 'int/a', tag: 'T1', bswPath: '/a b' };
   const parse = (changes) => parseInput({ ...valid, ...changes }, env.config);
   assert.deepEqual(parse({ f195: 's6hc = [66, 0x77, 88]' }).f195, [{ model: 's6hc', bytes: [66, 119, 88] }]);
+  assert.equal(parse({ tag: 'T'.repeat(16) }).tag.length, 16);
   for (const bad of [
     { ticket: '1' }, { baseBranch: '--upload-pack=x' }, { releaseBranch: 'a..b' }, { tag: '' },
-    { bswPath: '$(id)' }, { bswPath: '' }, { f195: 's6hc = zz' }, { f195: 's6hc = 256' }, { f195: 's6hc = 9C' }, { tag: 'T'.repeat(19) }, { cherryPick: 'https://example.com/a/b/pull/1' },
+    { bswPath: '$(id)' }, { bswPath: '' }, { f195: 's6hc = zz' }, { f195: 's6hc = 256' }, { f195: 's6hc = 9C' }, { tag: 'T'.repeat(17) }, { cherryPick: 'https://example.com/a/b/pull/1' },
   ]) assert.throws(() => parse(bad), { status: 400 }, JSON.stringify(bad));
 });
 

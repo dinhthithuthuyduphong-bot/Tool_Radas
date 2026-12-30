@@ -13,8 +13,8 @@ const LABELS = {
 const HELP = {
   baseBranch: 'The existing branch to start from. The tool uses its latest commit on GitHub.',
   releaseBranch: 'The name of the new branch to create. It must not exist on GitHub yet.',
-  tag: 'Written to every bsw_BswParam_DiagCust.byd_*.json file, filled up with spaces to 18 characters, and also pushed as a git tag.',
-  bswPath: 'Where the BSW is stored. The tool puts it between the quotes of BSW_IMAGE_PATH="" in create_csw_image_for_byd.sh.',
+  tag: 'At most 16 characters. Written to every model config file, filled up with spaces to 18 characters including the quotes, and also pushed as a git tag.',
+  bswPath: 'Where the BSW is stored. The tool puts it between the quotes of BSW_PATH="" in create_image.sh.',
   f195: 'Model, equals sign, then the decimal values. s6hc = 102 119 136 writes [102, 119, 136] to the byd_s6hc file. Values with 0x are converted. Press Enter for the next model.',
   cherryPick: 'PRs or commits to add to the release branch, applied from top to bottom. Press Enter for the next link.',
   revert: 'PRs or commits to undo on the release branch, after the cherry-picks.',

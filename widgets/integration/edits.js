@@ -3,6 +3,7 @@ import { basename, join } from 'node:path';
 
 // Edits the config files and the script. files: paths tracked by git. Returns the changed paths.
 export function applyEdits(dir, files, { tag, f195, bswPath }, options, warn) {
+  // tagLength counts the two quotes around the tag.
   const { configDir, configPrefix, tagField, tagLength, f195Field, pathScript, pathVariable } = options;
   const configs = files.filter((f) => f.split('/').slice(0, -1).includes(configDir)
     && basename(f).startsWith(configPrefix) && f.endsWith('.json'));
@@ -16,7 +17,7 @@ export function applyEdits(dir, files, { tag, f195, bswPath }, options, warn) {
 
   const tagLine = new RegExp(`("${tagField}"\\s*:\\s*)"[^"\\r\\n]*"`, 'g');
   const tagged = configs.filter((file) => {
-    const found = replace(file, tagField, tagLine, `"${tag.padEnd(tagLength)}"`);
+    const found = replace(file, tagField, tagLine, `"${tag.padEnd(tagLength - 2)}"`);
     if (!found) warn(`Tag not changed in ${file}: it has no ${tagField} field`);
     return found;
   });

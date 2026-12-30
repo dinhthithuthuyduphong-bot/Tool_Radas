@@ -14,13 +14,13 @@ test('a sample ticket goes through all 3 widgets', async () => {
   const show = (file) => env.git('show', `refs/heads/${branch}:${file}`);
   assert.equal(env.git('log', '-1', '--format=%s', branch), 'TNR-101 SW INT trigger auto for SAMPLE_BSW_1.0.0');
   assert.equal(env.git('rev-parse', 'SAMPLE_BSW_1.0.0^{commit}'), env.git('rev-parse', branch));
-  const config = (path) => JSON.parse(show(path.replace(/(\w+)$/, 'bsw_BswParam_DiagCust.byd_$1.value.json')));
-  const TAG = 'DID_FD07_SupplierSoftwareVersionNumber';
-  // The tag is filled up with spaces to 18 characters, and F195 is written in decimal.
-  assert.deepEqual(config('byd/config/s6hc'), { DID_F195_ECUSoftwareVersion: [102, 119, 136], [TAG]: 'SAMPLE_BSW_1.0.0  ' });
-  assert.deepEqual(config('byd/config/s7ev'), { DID_F195_ECUSoftwareVersion: [11, 22, 33], [TAG]: 'SAMPLE_BSW_1.0.0  ' });
+  const config = (path) => JSON.parse(show(path.replace(/(\w+)$/, 'sample_params.model_$1.value.json')));
+  const TAG = 'SAMPLE_TAG_NAME';
+  // The tag is filled up with spaces to 18 characters including the quotes, and F195 is written in decimal.
+  assert.deepEqual(config('byd/config/s6hc'), { SAMPLE_F195: [102, 119, 136], [TAG]: 'SAMPLE_BSW_1.0.0' });
+  assert.deepEqual(config('byd/config/s7ev'), { SAMPLE_F195: [11, 22, 33], [TAG]: 'SAMPLE_BSW_1.0.0' });
   assert.equal(config('other/demo')[TAG].trim(), 'KEEP_ME');
-  assert.match(show('byd/create_csw_image_for_byd.sh'), /^export BSW_IMAGE_PATH="\/srv\/bsw\/v1"$/m);
+  assert.match(show('byd/create_image.sh'), /^export BSW_PATH="\/srv\/bsw\/v1"$/m);
   assert.match(show('src/diagnostic.h'), /DIAG_LEVEL 2/); // PR 12
   assert.match(show('src/ota.h'), /OTA_RETRY 3/); // PR 13
   assert.match(show('src/can.h'), /CAN_TIMEOUT_MS 100/); // revert PR 10
@@ -86,6 +86,7 @@ test('the chain continues through all steps, and can also start at step 2', asyn
   await assert.rejects(start({ target: 'nope' }), /Select KmsOn/);
   await assert.rejects(start({ target: 'KmsOn', copy: true, destination: ' ' }), /destination/);
   await start({ target: 'KmsOn', copy: true, destination: '/mnt/chain' });
+  assert.match(env.git('show', 'int/chain:byd/config/sample_params.model_s7ev.value.json'), / "CHAIN {11}"\n/); // 18 with the quotes
   const job = await chainEnd('TNR-101');
   assert.equal(job.status, 'success', job.message);
   assert.deepEqual([job.step, job.run.status, job.build.status], ['jenkins', 'success', 'success']);

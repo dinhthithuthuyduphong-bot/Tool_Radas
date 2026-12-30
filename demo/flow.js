@@ -7,6 +7,8 @@ const ONLY_RECORDED = 'This demo cannot run git. It replays the sample tickets, 
 
 const createFill = (input) => (value) => {
   let text = JSON.stringify(value);
+  // In the config files the tag is filled up with spaces to a fixed length.
+  text = text.replace(new RegExp(`\\\\"(${PLACEHOLDERS.tag} *)\\\\"`, 'g'), (_, field) => `\\"${input.tag.padEnd(field.length)}\\"`);
   for (const name of Object.keys(PLACEHOLDERS)) {
     text = text.replaceAll(PLACEHOLDERS[name], () => JSON.stringify(input[name] ?? PLACEHOLDERS[name]).slice(1, -1));
   }
