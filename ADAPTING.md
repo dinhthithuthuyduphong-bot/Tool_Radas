@@ -61,8 +61,7 @@ Tạo `config/config.local.json`. File này và `.env` không bao giờ được
   "jira": {
     "baseUrl": "https://JIRA-CONG-TY",
     "searchPath": "/rest/api/2/search",
-    "jql": "project = KEY ORDER BY updated DESC",
-    "devApplicationType": "github"
+    "jql": "project = KEY ORDER BY updated DESC"
   },
   "jenkins": {
     "baseUrl": "https://JENKINS-CONG-TY",
@@ -83,7 +82,6 @@ Tạo `config/config.local.json`. File này và `.env` không bao giờ được
 | `integration.tagField` | Tên trường tag thật. `TAG_NAME` chỉ là tên tạm của bản mẫu |
 | `integration.gitUser` | Bỏ dòng này nếu muốn dùng tên git có sẵn trên server |
 | `jira.searchPath` | Server/Data Center: `/rest/api/2/search`. Cloud: `/rest/api/2/search/jql` |
-| `jira.devApplicationType` | Thường là `github`, `githube` hoặc `GitHub`. `npm run check` in ra giá trị mà Jira của công ty dùng |
 | `team.seed`, `machines.seed` | Chỉ dùng cho lần chạy đầu. Sau đó sửa ngay trên trang |
 
 Token đặt trong `.env`:
@@ -153,7 +151,7 @@ Dọn branch và tag thử bằng tay trên GitHub, tool không tự xóa.
 | `Could not connect to ...` | Sai địa chỉ, bị chặn mạng, thiếu proxy hoặc chứng chỉ nội bộ |
 | `git clone failed` | Server chưa có SSH key hoặc credential cho repo |
 | `git push failed` | Thiếu quyền push hoặc branch protection. GitHub chưa thay đổi gì |
-| `has no commits linked to this repo yet` | Jira chưa nối repo, chưa kịp đồng bộ, hoặc sai `devApplicationType` |
+| `has no commits linked to this repo yet` | Jira chưa nối repo, chưa kịp đồng bộ, hoặc commit không ghi mã ticket |
 | `No branch has a latest commit that belongs to ...` | Có người push thêm commit không ghi mã ticket lên branch |
 | `Expected exactly 1 ... with F195` | Tên model sai, hoặc F195 không nằm trên một dòng dạng `{..}` |
 | `Add ... to allowedHosts` | Tên miền chưa có trong config |
@@ -161,6 +159,6 @@ Dọn branch và tag thử bằng tay trên GitHub, tool không tự xóa.
 ## Đã kiểm chứng tới đâu
 
 - **Đã chạy với hệ thống thật của bản mẫu:** đọc PR và branch trên GitHub, 2 workflow, pipeline Jenkins copy một file thật, tạo và
-  đọc ticket trên Jira Cloud.
+  đọc ticket trên Jira Cloud, từ ticket tìm ra branch qua commit mà Jira đã nối.
 - **Chưa chạy thật:** push branch và tag cùng lúc của bước 1, cả chuỗi 3 bước liền nhau.
 - **Chưa thử:** GitHub Enterprise Server, Jira Server/Data Center, Azure Blob, reverse proxy và SSO.

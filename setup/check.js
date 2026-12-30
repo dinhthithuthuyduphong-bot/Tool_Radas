@@ -49,8 +49,8 @@ await check('Jira linked commits', async () => {
     const types = Object.keys(summary?.repository?.byInstanceType ?? {});
     if (!types.length) continue;
     const services = { jira: createJira({ config, env: process.env }), github: createGithub({ config, env: process.env }), webUrl: config.repo.webUrl };
-    const branches = await findTicketBranches(services, key).then((list) => list.map((b) => b.name).join(', '), (err) => err.message);
-    return `application types ${types.join(', ')} (config uses ${config.jira.devApplicationType}). ${key}: ${branches}`;
+    const branches = await findTicketBranches(services, key).then((list) => list.map((b) => b.name).join(', '));
+    return `${key} -> ${branches} (through ${types.join(', ')})`;
   }
   return 'the API answers, but no ticket has commits yet. Run step 1 for a ticket, then check again';
 });

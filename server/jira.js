@@ -2,7 +2,7 @@ import { callApi } from './call-api.js';
 import { HttpError } from './errors.js';
 
 export function createJira({ config, env }) {
-  const { baseUrl, searchPath, jql, devApplicationType } = config.jira;
+  const { baseUrl, searchPath, jql } = config.jira;
   // Jira Cloud: email + API token. Jira Server/Data Center: personal access token only.
   const auth = env.JIRA_USER
     ? `Basic ${Buffer.from(`${env.JIRA_USER}:${env.JIRA_TOKEN}`).toString('base64')}`
@@ -24,11 +24,12 @@ export function createJira({ config, env }) {
     // documentation, so it needs testing against the real Jira.
     async getLinkedCommits(key) {
       const { id } = await getIssue(key);
-      const query = new URLSearchParams({
-        issueId: id, applicationType: devApplicationType, dataType: 'repository',
-      });
-      const { detail = [] } = await get(`/rest/dev-status/1.0/issue/detail?${query}`);
-      return detail.flatMap((d) => d.repositories ?? []).flatMap((r) => r.commits ?? []);
+      // The name of the GitHub connection differs per Jira, for example "GitHub", "githube" or "oAuth-com.github...".
+      const { summary } = await get(`/rest/dev-status/1.0/issue/summary?issueId=${id}`);
+      const types = Object.keys(summary?.repository?.byInstanceType ?? {});
+      const answers = await Promise.all(types.map((applicationType) =>
+        get(`/rest/dev-status/1.0/issue/detail?${new URLSearchParams({ issueId: id, applicationType, dataType: 'repository' })}`)));
+      return answers.flatMap(({ detail = [] }) => detail).flatMap((d) => d.repositories ?? []).flatMap((r) => r.commits ?? []);
     },
   };
 }

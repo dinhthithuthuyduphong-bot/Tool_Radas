@@ -76,6 +76,7 @@ const toIssue = ({ key, summary, description, status, priority, assignee }) => (
 });
 function jira(path, query) {
   if (path.endsWith('/search')) return json({ issues: recording.tickets.map(toIssue) });
+  if (path.endsWith('/issue/summary')) return json({ summary: { repository: { byInstanceType: { GitHub: {} } } } });
   if (path.endsWith('/issue/detail')) {
     const commits = branches.filter((b) => b.ticket === query.get('issueId'))
       .map((b) => ({ id: b.sha, authorTimestamp: b.time, url: `${recording.repo.webUrl}/commit/${b.sha}` }));

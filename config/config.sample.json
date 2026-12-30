@@ -38,8 +38,7 @@
   "jira": {
     "baseUrl": "http://127.0.0.1:4003",
     "searchPath": "/rest/api/2/search",
-    "jql": "project = TNR ORDER BY updated DESC",
-    "devApplicationType": "github"
+    "jql": "project = TNR ORDER BY updated DESC"
   },
   "jenkins": {
     "baseUrl": "http://127.0.0.1:4002",

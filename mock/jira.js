@@ -31,13 +31,14 @@ export function createMockJira({ repoDir, webUrl }) {
     if (!ticket) return false;
     if (path.startsWith('/browse/')) return page(res, `${ticket.key} (mock)\n${ticket.summary}\n\n${ticket.description}`);
     if (key) return json(res, toIssue(ticket));
-    if (path !== '/rest/dev-status/1.0/issue/detail') return false;
+    if (!/^\/rest\/dev-status\/1\.0\/issue\/(summary|detail)$/.test(path)) return false;
 
     const log = gitRead(repoDir, 'log', '--branches', '--format=%H%x09%aI%x09%s', '--perl-regexp', `--grep=\\b${ticket.key}\\b`);
     const commits = log.split('\n').filter(Boolean).map((line) => {
       const [id, authorTimestamp, message] = line.split('\t');
       return { id, authorTimestamp, message, url: `${webUrl}/commit/${id}` };
     });
+    if (path.endsWith('/summary')) return json(res, { errors: [], summary: { repository: { byInstanceType: commits.length ? { GitHub: { count: 1, name: 'GitHub' } } : {} } } });
     return json(res, { errors: [], detail: [{ repositories: commits.length ? [{ name: 'sample-bsw', url: webUrl, commits }] : [] }] });
   });
 }

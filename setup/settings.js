@@ -22,7 +22,7 @@ export function saveSettings({ repo, site, project, env, allowedHosts }) {
     ...(allowedHosts && { allowedHosts }),
     repo: { owner, name, webUrl, cloneUrl: `${webUrl}.git` },
     github: { baseUrl: 'https://api.github.com' },
-    jira: { baseUrl: site.replace(/\/$/, ''), searchPath: '/rest/api/2/search/jql', jql: `project = ${project} ORDER BY updated DESC`, devApplicationType: config.jira?.devApplicationType ?? 'GitHub' },
+    jira: { baseUrl: site.replace(/\/$/, ''), searchPath: '/rest/api/2/search/jql', jql: `project = ${project} ORDER BY updated DESC` },
     jenkins: config.jenkins ?? { baseUrl: 'http://127.0.0.1:8080', path: 'sample-folder/copy-output', params: { source: 'SOURCE_URL', destination: 'DEST_PATH' } },
   });
   env.JENKINS_USER ||= 'tool';

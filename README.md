@@ -182,7 +182,7 @@ the first runs, and common errors.
 
 - **There is no login.** Anyone who can open the page can push code and start jobs with the server's access, so it only
   listens on `127.0.0.1` by default. Add authentication before opening it to more people.
-- Finding commits from a ticket uses an internal Jira API (`dev-status`) and needs testing on the real Jira.
+- Finding commits from a ticket uses an internal Jira API (`dev-status`). It works on Jira Cloud, but is not tested on Jira Server yet.
 - Azure links with a SAS signature (`sig=...`) grant download access, and they are visible in the Jenkins build
   parameters. If GitHub masks the link as `***` in the log, the tool cannot read it.
 - Automatic chains are kept in memory. Restarting the tool ends them, and the next step must be started by hand.
