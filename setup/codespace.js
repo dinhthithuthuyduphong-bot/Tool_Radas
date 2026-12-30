@@ -4,6 +4,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { chmodSync, existsSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { at, readSettings, saveSettings } from './settings.js';
 
+// A workflow passes a value that is not set as an empty text, which would hide the one in .env.
+for (const name of ['JENKINS_URL', 'JENKINS_PASSWORD']) if (!process.env[name]) delete process.env[name];
 const { BSW_REPO, JIRA_SITE = '', JIRA_USER, JIRA_TOKEN, GITHUB_TOKEN = '', JENKINS_URL, JENKINS_PASSWORD, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: domain } = process.env;
 const project = process.env.JIRA_PROJECT || 'TNR';
 const hasJira = Boolean(JIRA_SITE && JIRA_USER && JIRA_TOKEN);
