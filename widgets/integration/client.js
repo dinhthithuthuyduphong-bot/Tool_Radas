@@ -1,7 +1,7 @@
 import { formatTime, h, labeled, requiredNote, STATUS } from '/web/dom.js';
 import { createContinueOptions, refreshChain } from '/web/chain.js';
 import { createValueList } from '/web/value-list.js';
-import { ticketText } from '/web/ticket-text.js';
+import { ticketText, valueTable } from '/web/ticket-text.js';
 import { createTicketInput, getTicket, onTicketChange, onTicketOpen, refreshTicket } from '/web/ticket.js';
 import { conflictPanel, reportPanel, reviewPanel } from '/widgets/integration/client-panels.js';
 
@@ -24,6 +24,7 @@ const EXAMPLES = {
   f195: 's6hc = 66 77 88', cherryPick: 'https://github.com/owner/repo/pull/12', revert: 'https://github.com/owner/repo/commit/67fde4d',
 };
 const NAMES = [...Object.keys(LABELS), 'bswPath'];
+const INPUT_ORDER = ['baseBranch', 'releaseBranch', 'tag', 'bswPath', 'f195', 'cherryPick', 'revert'];
 
 export default async function render(el, api) {
   // ---------- form
@@ -97,9 +98,11 @@ export default async function render(el, api) {
   };
 
   // ---------- ticket, console and history
-  const ticketDetails = h('div', { className: 'ticket-box', tabIndex: 0, role: 'group', ariaLabel: 'Ticket details' });
+  const ticketDetails = h('div', { className: 'ticket-box', tabIndex: 0, role: 'group', ariaLabel: 'Original ticket text' });
+  const inputValues = h('div', { className: 'ticket-box' });
+  const inputBox = h('section', { hidden: true, ariaLabel: 'Your input' }, h('h3', {}, 'Your input'), inputValues);
   const ticketTitle = h('summary');
-  const ticketBox = h('details', { hidden: true, open: true }, ticketTitle, ticketDetails);
+  const ticketBox = h('details', { hidden: true }, ticketTitle, ticketDetails);
   const state = h('span', { className: 'status' }, 'No run yet');
   const output = h('pre', { className: 'console', tabIndex: 0, ariaLabel: 'Console output', hidden: true });
   const logs = h('ul', { className: 'runs' });
@@ -115,7 +118,8 @@ export default async function render(el, api) {
 
   const update = () => {
     const wrongTicket = isMismatch();
-    clearButton.hidden = !hasValues();
+    clearButton.hidden = inputBox.hidden = !hasValues();
+    inputValues.replaceChildren(valueTable(INPUT_ORDER.filter(valueOf).map((name) => [LABELS[name] ?? 'BSW path', valueOf(name)])));
     mismatch.hidden = !wrongTicket;
     if (wrongTicket) {
       mismatchText.textContent = getTicket()
@@ -141,7 +145,7 @@ export default async function render(el, api) {
 
   const showDescription = (description) => {
     ticketDetails.replaceChildren(ticketText(description));
-    ticketTitle.textContent = `Written in ${owner} on Jira`;
+    ticketTitle.textContent = `Original text of ${owner} on Jira`;
     ticketBox.hidden = false;
   };
   const load = async () => {
@@ -161,7 +165,7 @@ export default async function render(el, api) {
       setValues({ ...fields, bswPath });
       showDescription(description);
       const missing = Object.keys(LABELS).filter((name) => !fields[name]).map((name) => LABELS[name]);
-      loadMessage.textContent = `Loaded ${key}. Compare with the ticket details${bswPath ? '' : ', then enter the BSW path'}.`
+      loadMessage.textContent = `Loaded ${key}. Compare with the original text on the right${bswPath ? '' : ', then enter the BSW path'}.`
         + (missing.length ? ` Not in the ticket: ${missing.join(', ')}.` : '');
     } catch (err) {
       if (key === getTicket()) loadMessage.textContent = err.message;
@@ -360,7 +364,7 @@ export default async function render(el, api) {
 
   el.append(
     h('div', { className: 'split' }, form,
-      h('div', {}, ticketBox, h('h3', {}, 'Console output'), state, output, history)),
+      h('div', {}, inputBox, ticketBox, h('h3', {}, 'Console output'), state, output, history)),
     panel);
   if (!hasValues()) owner = getTicket();
   update();

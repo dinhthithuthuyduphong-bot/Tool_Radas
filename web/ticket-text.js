@@ -34,6 +34,13 @@ function value(text) {
   return items.map((item) => h('span', { className: 'ticket-link' }, ...inline(item)));
 }
 
+// Shows form values the same way. entries: [label, value], where value may hold several items joined with ";".
+export const valueTable = (entries) => h('div', { className: 'ticket-text' }, h('dl', {}, ...entries.flatMap(([label, text]) => [
+  h('dt', {}, label),
+  h('dd', {}, ...text.split(/;\s*/).filter(Boolean).map((item) => h('span', { className: 'ticket-link' },
+    /^https?:\/\/\S+$/.test(item) ? link(item, linkName(item)) : item))),
+])));
+
 export function ticketText(description) {
   const el = h('div', { className: 'ticket-text' });
   let list = null; // the table or bullets being filled

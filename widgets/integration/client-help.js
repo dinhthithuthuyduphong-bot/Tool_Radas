@@ -1,7 +1,7 @@
 export default {
   steps: [
     'Enter the ticket and select "Load details from ticket".',
-    'Compare the form with the ticket details, correct it if needed, and enter the BSW path.',
+    'Compare the form with the original ticket text, correct it if needed, and enter the BSW path.',
     'Select "Check". It is a trial run and pushes nothing.',
     'When there are no problems, select "Run and push". To start the next steps by themselves, tick "Continue automatically" first.',
   ],
