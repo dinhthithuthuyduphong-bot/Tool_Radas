@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { after, before, test } from 'node:test';
 import { createGithub } from '../server/github.js';
+import { compareNames, shortNames } from '../web/names.js';
 import { startEnvironment } from './helpers.js';
 
 let env;
@@ -83,4 +84,10 @@ test('GitHub answers are reused for a short time', async () => {
   assert.equal(calls, 2);
   server.close();
   server.closeAllConnections();
+});
+
+test('short Vietnamese names stay unique and sort by given name', () => {
+  const names = ['Nguyễn Thị Minh Anh', 'Phạm Ngọc Minh Anh', 'Trần Quốc Gia Bảo', 'Đặng An', 'Lê Bình'];
+  assert.deepEqual([...shortNames(names).values()], ['Thị Minh Anh', 'Ngọc Minh Anh', 'Gia Bảo', 'Đặng An', 'Lê Bình']);
+  assert.deepEqual([...names].sort(compareNames).map((n) => n.split(' ').at(-1)), ['An', 'Anh', 'Anh', 'Bảo', 'Bình']);
 });

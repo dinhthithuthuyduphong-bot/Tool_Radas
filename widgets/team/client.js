@@ -1,4 +1,5 @@
 import { h, labeled, poll } from '/web/dom.js';
+import { compareNames, shortNames } from '/web/names.js';
 
 const ME = 'teamMember';
 const LABELS = { office: 'Office', wfh: 'WFH', leave: 'Leave' };
@@ -72,10 +73,12 @@ export default async function render(el, api) {
     // The home page shows everyone, absences first, so nobody has to open this window.
     const inOffice = by('office').length;
     api.setStatus(inOffice === team.length ? `All ${team.length} are in the office` : `${inOffice} of ${team.length} in the office`);
+    const short = shortNames(team.map((m) => m.name));
     api.setTile(h('div', { className: 'people' }, ...['leave', 'wfh', 'office'].flatMap(by).map((m) => {
       const status = statusOn(m, day);
-      return h('span', { className: `badge ${status}${m.online ? ' online' : ''}` },
-        status === 'office' ? m.name : `${m.name} · ${LABELS[status]}`);
+      const name = short.get(m.name);
+      return h('span', { className: `badge ${status}${m.online ? ' online' : ''}`, title: `${m.name}: ${LABELS[status]}${m.online ? ', online' : ''}` },
+        status === 'office' ? name : `${name} · ${LABELS[status]}`);
     })));
   };
 
@@ -101,7 +104,7 @@ export default async function render(el, api) {
   const showGrid = (days, now) => {
     const inOffice = (day) => team.filter((m) => statusOn(m, day) === 'office').length;
     // Your own row comes first.
-    const rows = [...team].sort((a, b) => (b.id === me) - (a.id === me) || a.name.localeCompare(b.name));
+    const rows = [...team].sort((a, b) => (b.id === me) - (a.id === me));
     grid.replaceChildren(h('table', { className: 'team' },
       h('thead', {}, h('tr', {}, h('th', {}, 'Name'), ...days.map((day) => h('th', { className: day === now ? 'now' : '' },
         day === now ? 'Today' : format(day, { weekday: 'short' }), h('small', {}, format(day, { day: 'numeric', month: 'short' })))))),
@@ -118,12 +121,12 @@ export default async function render(el, api) {
     const from = first < now ? first : now;
     const horizon = addDays(now, 22); // far enough to say until when someone is away
     team = await api.get(`list?from=${from}&to=${last > horizon ? last : horizon}`);
+    team.sort((a, b) => compareNames(a.name, b.name));
     const key = JSON.stringify([now, first, me, team]);
     if (key === shown) return; // keeps the focus where it is
     shown = key;
     if (!team.some((m) => m.id === me)) me = '';
-    identity.replaceChildren(h('option', { value: '' }, 'Select your name'), ...[...team].sort((a, b) => a.name.localeCompare(b.name))
-      .map((m) => h('option', { value: m.id, selected: m.id === me }, m.name)));
+    identity.replaceChildren(h('option', { value: '' }, 'Select your name'), ...team.map((m) => h('option', { value: m.id, selected: m.id === me }, m.name)));
     planForm.hidden = removeButton.hidden = !me;
     tip.textContent = me ? 'Click a day in your row to change it: Office, WFH, Leave.' : 'Select your name to plan your days.';
     range.textContent = `${format(first, { day: 'numeric', month: 'short' })} to ${format(addDays(first, WEEKS * 7 - 3), { day: 'numeric', month: 'short', year: 'numeric' })}`;

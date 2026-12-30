@@ -55,7 +55,7 @@ export default function create({ config }) {
         return { ok: true };
       },
       'POST /add': ({ body }) => {
-        const name = String(body.name ?? '').replace(/\s+/g, ' ').trim();
+        const name = String(body.name ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
         if (!name || name.length > 60) throw new HttpError(400, 'Enter a name (60 characters at most)');
         if (members.some((m) => m.name.toLowerCase() === name.toLowerCase())) throw new HttpError(409, `${name} is already in the list`);
         const member = { id: randomUUID(), name };

@@ -94,7 +94,7 @@ h3 { margin: 24px 0 8px; font-size: 15px; }
 
 /* INT Team */
 #widget-team { width: min(1040px, 100vw - 32px); }
-.team-head { display: grid; grid-template-columns: 1fr 220px; gap: 24px; }
+.team-head { display: grid; grid-template-columns: 1fr 240px; gap: 24px; }
 .today { margin: 0 0 12px; font-size: 20px; }
 .presences { display: flex; flex-wrap: wrap; gap: 12px; }
 .presence { flex: 1 1 200px; padding: 14px 16px; background: var(--bg); border-radius: 10px; }
@@ -104,15 +104,15 @@ h3 { margin: 24px 0 8px; font-size: 15px; }
 .presence.wfh h3 { color: var(--wfh); }
 .presence.leave { background: var(--leave-soft); }
 .presence.leave h3 { color: var(--leave); }
-.presence .people { gap: 6px 16px; }
+.presence .people { flex-direction: column; gap: 6px; }
 .presence.leave small, .presence.wfh small { color: var(--text); }
 .person small { display: block; }
 .person.online::before, .badge.online::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: light-dark(#16895f, #5fd6a4); border-radius: 50%; }
 .week-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-top: 24px; }
 .week-bar .choices { margin: 0; }
 .team-scroll { position: relative; overflow-x: auto; }
-.team { min-width: 760px; table-layout: fixed; }
-.team th:first-child { width: 130px; }
+.team { min-width: 880px; table-layout: fixed; }
+.team th:first-child { width: 200px; }
 .team th, .team td { padding: 5px 3px; border-top: 1px solid var(--line); text-align: center; vertical-align: middle; }
 .team thead th { border-top: 0; }
 .team th small { display: block; }
