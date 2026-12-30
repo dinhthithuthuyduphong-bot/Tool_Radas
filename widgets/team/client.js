@@ -43,8 +43,9 @@ export default async function render(el, api) {
   };
 
   // ---------- today
-  const person = (member, note) => h('span', { className: `person${member.online ? ' online' : ''}` },
-    member.name, member.online ? h('span', { className: 'sr-only' }, ' (online)') : '', note ? h('small', {}, note) : '');
+  // The dot says "in the office today", which needs no action: it is there unless the day is marked WFH or Leave.
+  const person = (member, now, note) => h('span', { className: `person${!isWeekend(now) && statusOn(member, now) === 'office' ? ' here' : ''}` },
+    member.name, note ? h('small', {}, note) : '');
   // "until Fri 2 Jan", or "today only". Only looks at the days that are loaded.
   const until = (member, day) => {
     let last = day;
@@ -69,7 +70,7 @@ export default async function render(el, api) {
     // One seat per person, always in the same place, so an empty seat is found by position and colour.
     const seats = (nameOf, noteOf) => h('ul', { className: 'seats' }, ...team.map((m) => {
       const status = statusOn(m, day);
-      return h('li', { className: `seat ${status}${m.online ? ' online' : ''}`, title: `${m.name}: ${LABELS[status]}${m.online ? ', online' : ''}` },
+      return h('li', { className: `seat ${status}${status === 'office' ? ' here' : ''}`, title: `${m.name}: ${LABELS[status]}` },
         h('strong', {}, nameOf(m)), h('span', {}, noteOf(m, status)));
     }));
     today.replaceChildren(heading, headline(),
@@ -105,7 +106,7 @@ export default async function render(el, api) {
       h('thead', {}, h('tr', {}, h('th', {}, 'Name'), ...days.map((day) => h('th', { className: day === now ? 'now' : '' },
         day === now ? 'Today' : format(day, { weekday: 'short' }), h('small', {}, format(day, { day: 'numeric', month: 'short' })))))),
       h('tbody', {}, ...rows.map((m) => h('tr', { className: m.id === me ? 'me' : '' },
-        h('th', { scope: 'row' }, person(m, m.id === me ? 'You' : '')), ...days.map((day) => cell(m, day, now))))),
+        h('th', { scope: 'row' }, person(m, now, m.id === me ? 'You' : '')), ...days.map((day) => cell(m, day, now))))),
       h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, 'In the office'),
         ...days.map((day) => h('td', { className: day === now ? 'now' : '' }, `${inOffice(day)}/${team.length}`))))));
   };
@@ -135,20 +136,18 @@ export default async function render(el, api) {
   };
 
   // ---------- who am I, planning, members
-  const report = () => (me ? api.post('seen', { id: me }).catch(() => {}) : undefined);
-  identity.onchange = async () => {
+  identity.onchange = () => {
     me = identity.value;
     localStorage.setItem(ME, me);
     message.textContent = '';
-    await report();
     updates.now();
   };
   const tip = h('p', { className: 'muted' });
-  const status = h('select', {}, h('option', { value: 'leave' }, 'Leave'), h('option', { value: 'wfh' }, 'WFH'), h('option', { value: 'office' }, 'Office'));
+  const status = h('select', { required: true }, h('option', { value: 'leave' }, 'Leave'), h('option', { value: 'wfh' }, 'WFH'), h('option', { value: 'office' }, 'Office'));
   const from = h('input', { type: 'date', required: true, value: toIso(new Date()) });
   const to = h('input', { type: 'date', required: true, value: toIso(new Date()) });
   from.onchange = () => { if (to.value < from.value) to.value = from.value; };
-  const planForm = h('form', { className: 'plan', hidden: true }, h('h3', {}, 'Plan several days'),
+  const planForm = h('form', { className: 'plan with-button', hidden: true }, h('h3', {}, 'Plan several days'),
     h('div', { className: 'fields' }, labeled('Status', status), labeled('First day', from), labeled('Last day', to),
       h('button', {}, 'Save')));
   planForm.onsubmit = (event) => {
@@ -157,7 +156,7 @@ export default async function render(el, api) {
       ({ count }) => `Saved ${LABELS[status.value]} for ${count} working ${count === 1 ? 'day' : 'days'}. Weekends are skipped.`);
   };
   const name = h('input', { required: true, maxLength: 60, autocomplete: 'off' });
-  const addForm = h('form', { className: 'fields' }, labeled('New member', name), h('button', { className: 'plain' }, 'Add'));
+  const addForm = h('form', { className: 'fields with-button' }, labeled('New member', name), h('button', { className: 'plain' }, 'Add'));
   addForm.onsubmit = async (event) => {
     event.preventDefault();
     if (await act('add', { name: name.value }, `Added ${name.value.trim()}.`)) name.value = '';
@@ -180,7 +179,4 @@ export default async function render(el, api) {
 
   const updates = poll(load, () => 30_000, (err) => { message.textContent = err.message; });
   api.onShow(updates.now);
-  // Also while the tab is in the background: the person is still at their computer.
-  report();
-  setInterval(report, 60_000);
 }

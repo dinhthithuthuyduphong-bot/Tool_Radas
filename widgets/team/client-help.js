@@ -5,7 +5,7 @@ export default {
     'For a longer period, use "Plan several days".',
   ],
   topics: [
-    ['What does the green dot mean?', 'That person has this tool open in a browser and has selected their name. No dot does not mean they are absent. It is not connected to Teams or Outlook.'],
+    ['What does the green dot mean?', 'That person is in the office today. Everyone has it by default, and it goes away on a WFH or Leave day.'],
     ['Do I need to enter office days?', 'No. Everyone counts as in the office unless a day is marked WFH or Leave.'],
     ['Does this request leave officially?', 'No. It only informs the team. Request leave in the usual system as well.'],
   ],

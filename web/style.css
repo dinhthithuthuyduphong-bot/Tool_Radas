@@ -12,6 +12,7 @@
   --tint: light-dark(#dbe8e5, #1c2927);
   --mpc4: light-dark(#0b5648, #17463c);
   --radar: light-dark(#23446f, #21395a);
+  --step-2: light-dark(#14566a, #1b4553);
   --bad: light-dark(#b3261e, #ff9b92);
   --warn: light-dark(#8f5200, #f0b35f);
   --wfh: light-dark(#1f5aa8, #a3c8ff);
@@ -44,6 +45,7 @@ h3 { margin: 24px 0 8px; font-size: 15px; }
 .intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; margin-bottom: 40px; }
 .intro p { margin: 8px 0 0; color: var(--muted); }
 .current-ticket { width: 220px; }
+.current-ticket .field { margin: 0; }
 .flow, .tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
 .flow li { position: relative; display: flex; flex-direction: column; gap: 14px; }
 .flow li:not(:last-child)::before { content: ""; position: absolute; top: 16px; left: 34px; right: -20px; height: 2px; background: var(--line); }
@@ -57,11 +59,29 @@ h3 { margin: 24px 0 8px; font-size: 15px; }
 .tools li { display: flex; }
 .card { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 20px; color: var(--text); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; transition: border-color .15s; }
 .card:hover { border-color: var(--accent); }
+.card-head { display: flex; align-items: center; gap: 10px; }
 .card strong { font-size: 17px; }
+.card-tnr-tickets { background: var(--tint); border-color: transparent; }
+.card-tnr-tickets .icon { color: var(--accent); }
+
+/* Each step has its own colour, on its card and at the top of its window. Shared tools are tinted. */
+.card-integration, #widget-integration .window-head { background: var(--mpc4); }
+.card-github-actions, #widget-github-actions .window-head { background: var(--step-2); }
+.card-jenkins, #widget-jenkins .window-head, #widget-radar .window-head { background: var(--radar); }
+:is(#widget-machines, #widget-team, #widget-tnr-tickets) .window-head { background: var(--tint); }
+.card:is(.card-integration, .card-github-actions, .card-jenkins),
+:is(#widget-integration, #widget-github-actions, #widget-jenkins, #widget-radar) .window-head {
+  --text: #fff; --muted: #d3e1e4; --line: #ffffff66; --accent: #fff; --bad: #ffd0cb; --warn: #ffd99c; color: #fff;
+}
+.card:is(.card-integration, .card-github-actions, .card-jenkins) { border-color: transparent; }
+.card:is(.card-integration, .card-github-actions, .card-jenkins):is(:hover, :focus-visible) { border-color: light-dark(#14211e, #fff); outline-color: light-dark(#14211e, #fff); }
 .card-text { color: var(--muted); }
 .card-status { margin-top: auto; padding-top: 12px; font-weight: 600; overflow-wrap: anywhere; }
 
-.back { display: inline-block; margin-bottom: 6px; }
+.back { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px 6px 10px; color: var(--text); border: 1px solid var(--line); border-radius: 6px; font-size: 14px; text-decoration: none; }
+a.back { margin-bottom: 20px; background: var(--panel); }
+a.back:hover { border-color: var(--accent); }
+.back .icon { width: 18px; height: 18px; }
 .theme, .theme .icon { display: inline-flex; align-items: center; gap: 6px; }
 .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .theme .icon { width: 16px; height: 16px; }
@@ -94,7 +114,6 @@ h3 { margin: 24px 0 8px; font-size: 15px; }
 .seats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .seat { display: flex; flex-direction: column; justify-content: center; min-height: 54px; padding: 6px 10px; border-radius: 8px; font-size: 14px; line-height: 1.3; }
 .seat strong { font-weight: 600; }
-.seat:not(.office).online strong::before { background: currentColor; }
 .seat.office { color: var(--muted); border: 1px solid var(--line); }
 .seat.office strong { font-weight: 400; }
 .seat.wfh { color: light-dark(#fff, #0d1b30); background: var(--wfh-solid); }
@@ -106,7 +125,7 @@ h3 { margin: 24px 0 8px; font-size: 15px; }
 .team-head { display: grid; grid-template-columns: 1fr 240px; gap: 24px; }
 .today { margin: 0 0 12px; font-size: 20px; }
 .person small { display: block; }
-.person.online::before, .seat.online strong::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: light-dark(#16895f, #5fd6a4); border-radius: 50%; }
+.person.here::before, .seat.here strong::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; background: light-dark(#16895f, #5fd6a4); border-radius: 50%; }
 .week-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; margin-top: 24px; }
 .week-bar .choices { margin: 0; }
 .team-scroll { position: relative; overflow-x: auto; }
@@ -126,8 +145,8 @@ h3 { margin: 24px 0 8px; font-size: 15px; }
 .day.leave, button.day.leave { color: var(--leave); background: var(--leave-soft); border-color: transparent; }
 button.day.office { color: var(--muted); background: none; border: 1px dashed var(--line); }
 button.day:hover:not(:disabled) { border: 1px solid var(--accent); filter: none; }
-.plan .fields { align-items: end; }
-.plan .fields > button { margin-bottom: 14px; }
+.with-button.fields, .with-button .fields { align-items: end; }
+.with-button .field ~ button { margin-bottom: 14px; }
 
 /* The chain of steps */
 .flow-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
@@ -175,6 +194,10 @@ dd { margin: 0; overflow-wrap: anywhere; }
 
 /* Forms */
 label, .label { display: block; color: var(--muted); font-size: 13px; }
+label.required { color: var(--text); font-weight: 700; }
+label.required::after { content: " *" / ""; color: var(--bad); }
+.required-note { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+.required-note b { color: var(--bad); }
 .field { min-width: 0; margin-bottom: 14px; }
 .label-row { display: flex; align-items: center; gap: 6px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: start; gap: 0 14px; }
@@ -270,5 +293,10 @@ pre.code { max-height: 320px; }
   .current-ticket { width: 100%; }
   dialog { width: 100vw !important; height: 100dvh; max-height: none; border: 0; border-radius: 0; }
   .window-head, .window-body { padding-inline: 16px; }
+  .window-head { gap: 8px; }
+  .window-head h2 { flex: 1; font-size: 16px; line-height: 1.25; }
+  .window-head button { padding-block: 5px; }
+  .window-head button:not(.close, .back) { padding-inline: 10px; }
+  .window-status { flex: 1 0 100%; order: 1; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

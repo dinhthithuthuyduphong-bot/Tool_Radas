@@ -1,8 +1,8 @@
-import { h, formatTime, poll } from '/web/dom.js';
+import { formatTime, h, labeled, poll } from '/web/dom.js';
 
 export default async function render(el, api) {
   const message = h('p', { className: 'message', role: 'status' });
-  const user = h('input', { autocomplete: 'name', value: localStorage.getItem('user') ?? '' });
+  const user = h('input', { autocomplete: 'name', ariaRequired: 'true', value: localStorage.getItem('user') ?? '' });
   user.onchange = () => localStorage.setItem('user', user.value.trim());
   const note = h('input');
   const rows = h('tbody');
@@ -44,16 +44,16 @@ export default async function render(el, api) {
   }));
   };
 
-  const field = (name, label) => h('label', {}, label, h('input', { name, required: true }));
-  const form = h('form', { className: 'fields' },
-    field('name', 'Machine name'), field('address', 'Address'), field('type', 'Type'), h('div', {}, h('button', {}, 'Add')));
+  const field = (name, label) => labeled(label, h('input', { name, required: true }));
+  const form = h('form', { className: 'fields with-button' },
+    field('name', 'Machine name'), field('address', 'Address'), field('type', 'Type'), h('button', {}, 'Add'));
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (await act('add', Object.fromEntries(new FormData(form)))) form.reset();
   };
 
   el.append(
-    h('div', { className: 'fields' }, h('label', {}, 'Your name', user), h('label', {}, 'Purpose (optional)', note)),
+    h('div', { className: 'fields' }, labeled('Your name', user), labeled('Purpose (optional)', note)),
     message,
     h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Machine'), h('th', {}, 'User'), h('th'))), rows),
     h('details', {}, h('summary', {}, 'Add a machine'), form),

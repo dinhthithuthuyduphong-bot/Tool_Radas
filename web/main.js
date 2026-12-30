@@ -1,5 +1,5 @@
 import { createChainBar, selectAllSteps } from '/web/chain.js';
-import { h } from '/web/dom.js';
+import { h, labeled } from '/web/dom.js';
 import { icon } from '/web/icons.js';
 import { contactContent, guideContent, helpContent } from '/web/support.js';
 import { setUpThemeButton } from '/web/theme.js';
@@ -41,8 +41,8 @@ const showAttention = () => {
 // A step or tool on the MPC4 page.
 function createCard({ id, title, description, step }) {
   const status = h('span', { className: 'card-status' });
-  const card = h('a', { className: 'card', href: `#${id}` },
-    h('strong', {}, title), h('span', { className: 'card-text' }, description), status);
+  const card = h('a', { className: `card card-${id}`, href: `#${id}` },
+    h('span', { className: 'card-head' }, icon(id), h('strong', {}, title)), h('span', { className: 'card-text' }, description), status);
   const el = h('li', {}, step ? h('span', { className: 'marker', ariaHidden: 'true' }, String(step)) : '', card);
   return {
     el,
@@ -149,9 +149,9 @@ try {
     };
     mpc4.append(
       h('div', { className: 'intro' },
-        h('div', {}, h('a', { className: 'back', href: '#' }, 'Home'), h('h1', {}, 'MPC4'),
+        h('div', {}, h('a', { className: 'back', href: '#' }, icon('back'), 'Back to home'), h('h1', {}, 'MPC4'),
           h('p', {}, 'From Jira ticket to copied build. ', h('a', { href: '#help' }, 'New here? Read the guide'))),
-        h('label', { className: 'current-ticket' }, 'Current ticket', createTicketInput())),
+        h('div', { className: 'current-ticket' }, labeled('Current ticket', createTicketInput()))),
       h('div', { className: 'flow-head' },
         h('p', {}, 'Run the whole chain, or open any step on its own to run or retry only that one.'),
         steps.length === 3 ? h('button', { type: 'button', onclick: runAll }, 'Run all 3 steps') : ''),

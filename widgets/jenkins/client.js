@@ -1,4 +1,4 @@
-import { h, labeled, poll, pollSpeed, runItem, STATUS } from '/web/dom.js';
+import { h, labeled, poll, pollSpeed, requiredNote, runItem, STATUS } from '/web/dom.js';
 import { createDestinationInput, destinationField, onChainChange } from '/web/chain.js';
 import { createBranchPicker } from '/web/branch-picker.js';
 import { getTicket } from '/web/ticket.js';
@@ -65,7 +65,7 @@ export default async function render(el, api) {
   const outputUpdates = poll(loadOutputs, () => pollSpeed(isBuilding), (err) => clearOutputs(err.message));
   const buildUpdates = poll(loadBuilds, () => pollSpeed(isCopying()), (err) => builds.replaceChildren(h('li', {}, err.message)));
 
-  const form = h('form', {},
+  const form = h('form', {}, requiredNote(),
     h('div', { className: 'fields' }, picker.ticketField, destinationField(destination)),
     picker.branchField, labeled('Output', source, 'Read from the log of the latest passed build of each target, on the current commit of the branch.'), sourceInfo, button);
   form.onsubmit = async (event) => {

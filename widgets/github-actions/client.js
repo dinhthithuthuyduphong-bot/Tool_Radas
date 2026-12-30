@@ -1,4 +1,4 @@
-import { h, labeled, poll, pollSpeed, runItem, STATUS } from '/web/dom.js';
+import { h, labeled, poll, pollSpeed, requiredNote, runItem, STATUS } from '/web/dom.js';
 import { createContinueOptions, refreshChain } from '/web/chain.js';
 import { createBranchPicker } from '/web/branch-picker.js';
 import { getTicket } from '/web/ticket.js';
@@ -43,7 +43,7 @@ export default async function render(el, api) {
   });
   const updates = poll(loadRuns, () => pollSpeed(isActive), (err) => runs.replaceChildren(h('li', {}, err.message)));
 
-  const form = h('form', {},
+  const form = h('form', {}, requiredNote(),
     h('div', { className: 'fields' }, picker.ticketField, labeled('Target', target, 'KmsOn builds with byd.yaml, KmsOff builds with OTA.yaml.')),
     picker.branchField, api.hasWidget('jenkins') ? options.el : '', h('div', { className: 'choices' }, button, hint));
   form.onsubmit = async (event) => {

@@ -42,11 +42,16 @@ export function poll(load, getInterval, onError) {
 // Refresh quickly while something is running, and slowly otherwise.
 export const pollSpeed = (isActive) => (isActive ? 5000 : 30_000);
 
+// Placed above a form that has required fields. Their labels are bold with a *.
+export const requiredNote = () => h('p', { className: 'required-note' }, h('b', {}, '*'), ' Required');
+
 // A field with its label. help: explanation shown by the "?" button.
+// Set ariaRequired instead of required when the browser itself must not block the form.
 let fieldCount = 0;
 export function labeled(text, control, help, ...after) {
   control.id ||= `field-${++fieldCount}`;
-  const label = h('label', { htmlFor: control.id }, text);
+  const isRequired = control.required || control.ariaRequired === 'true';
+  const label = h('label', { htmlFor: control.id, className: isRequired ? 'required' : '' }, text);
   if (!help) return h('div', { className: 'field' }, label, control, ...after);
   const hint = h('p', { className: 'hint', hidden: true }, help);
   const tip = h('button', { type: 'button', className: 'tip', ariaLabel: `Help: ${text}`, ariaExpanded: 'false' }, '?');

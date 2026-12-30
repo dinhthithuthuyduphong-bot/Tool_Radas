@@ -5,7 +5,7 @@ const RETRY_MS = 30_000;
 
 // The ticket box and the branches found from that ticket. onChange is called when the branch changes.
 export function createBranchPicker(api, onChange) {
-  const branch = h('select', { disabled: true, onchange: () => onChange() });
+  const branch = h('select', { disabled: true, ariaRequired: 'true', onchange: () => onChange() });
   const info = h('small', { role: 'status' });
   let latest = 0;
   let searching = false;

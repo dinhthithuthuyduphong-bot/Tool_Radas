@@ -140,33 +140,16 @@ This uses a real GitHub repo, Jenkins and Jira, but only fictional content.
 1. **GitHub**: create an empty private repo, for example `sample-bsw`. Then run
    `GITHUB_TOKEN=... node setup/github.js <owner>/sample-bsw`. It pushes the sample base SW and creates real PRs: merged with
    a merge commit, by squash and by rebase, and not merged, for several branches. It stops if the repo has other content.
-2. **`.env`**: copy `.env.example` to `.env` and fill it in.
-3. **Jenkins**: `mkdir -p data/share`, then `docker compose --env-file .env -f jenkins/compose.yaml up -d --build`, then open http://127.0.0.1:8080. The
-   pipeline `sample-folder/copy-output` is created automatically. Use a destination such as `/mnt/share/ota`: the files
-   appear in `data/share/ota`.
-4. **Jira**: create a free Jira Cloud site and a project with the key `TNR`. Install the free app "GitHub for Atlassian" and
+2. **Jira**: create a free Jira Cloud site and a project with the key `TNR`. Install the free app "GitHub for Atlassian" and
    connect the repo, because the tool finds the branch through the commits Jira links to the ticket.
-5. **Config**: create `config/config.local.json`:
-
-   ```json
-   {
-     "repo": {
-       "owner": "<owner>", "name": "sample-bsw",
-       "webUrl": "https://github.com/<owner>/sample-bsw", "cloneUrl": "https://github.com/<owner>/sample-bsw.git"
-     },
-     "github": { "baseUrl": "https://api.github.com" },
-     "jenkins": {
-       "baseUrl": "http://127.0.0.1:8080", "path": "sample-folder/copy-output",
-       "params": { "source": "SOURCE_URL", "destination": "DEST_PATH" }
-     },
-     "jira": {
-       "baseUrl": "https://<site>.atlassian.net", "searchPath": "/rest/api/2/search/jql",
-       "jql": "project = TNR ORDER BY updated DESC", "devApplicationType": "GitHub"
-     }
-   }
-   ```
-6. `node setup/jira.js TNR` creates the sample tickets with links to the real PRs.
-7. `npm run check` tests every connection without starting or changing anything. Then `npm start`.
+3. **`npm run setup`** asks for the repo, the Jira site and the tokens, creates random Jenkins credentials, and writes `.env` and
+   `config/config.local.json`. Tokens needed: a fine-grained GitHub token for the BSW repo only, with Actions (read and write),
+   Contents (read) and Pull requests (read), and a Jira API token.
+4. **`npm run jenkins`** starts a real Jenkins in Docker at http://127.0.0.1:8080, with the pipeline `sample-folder/copy-output`.
+   Use a destination such as `/mnt/share/ota`: the files appear in `data/share/ota`. If the repo is private, first add
+   `OUTPUT_TOKEN` to `.env`, a token that can read Contents, so that Jenkins can download the output.
+5. `node setup/jira.js TNR` creates the sample tickets with links to the real PRs.
+6. `npm run check` tests every connection without starting or changing anything. Then `npm start`.
 
 Without an Azure account the sample workflows upload their output to a release of the repo and print that link. Set the
 secret `AZURE_STORAGE_KEY` and the variable `AZURE_STORAGE_ACCOUNT` in the repo to use Azure Blob instead.

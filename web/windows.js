@@ -1,4 +1,5 @@
 import { h } from '/web/dom.js';
+import { icon } from '/web/icons.js';
 
 // Pages (#mpc4) and the pop-up windows on top of them (#integration). The address decides what is
 // open, so links, reload and the browser's Back button all work.
@@ -11,11 +12,12 @@ export function createWindow(id, title, { narrow = false, page = null } = {}) {
   const status = h('span', { className: 'window-status', role: 'status' });
   const helpButton = h('button', { type: 'button', className: 'plain', hidden: true, ariaExpanded: 'false' }, 'Help');
   const close = h('button', { type: 'button', className: 'plain close', ariaLabel: `Close ${title}` }, '×');
+  const back = h('button', { type: 'button', className: 'plain back' }, icon('back'), 'Back');
   const heading = h('h2', { id: `title-${id}` }, title);
   const help = h('aside', { hidden: true, ariaLabel: `${title} help` });
   const content = h('div', { className: 'content' });
   const el = h('dialog', { id: `widget-${id}`, className: narrow ? 'narrow' : '' },
-    h('div', { className: 'window-head' }, heading, status, helpButton, close),
+    h('div', { className: 'window-head' }, back, heading, status, helpButton, close),
     h('div', { className: 'window-body' }, help, content));
   el.setAttribute('aria-labelledby', heading.id);
 
@@ -24,7 +26,7 @@ export function createWindow(id, title, { narrow = false, page = null } = {}) {
     helpButton.ariaExpanded = String(!help.hidden);
     if (!help.hidden) help.scrollIntoView({ block: 'nearest' });
   };
-  close.onclick = () => el.close();
+  close.onclick = back.onclick = () => el.close();
   // A click on the dark area around the window. mousedown, so that selecting text and
   // releasing the mouse outside does not close it.
   el.onmousedown = (event) => { if (event.target === el) el.close(); };

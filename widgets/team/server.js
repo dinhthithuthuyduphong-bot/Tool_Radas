@@ -4,7 +4,6 @@ import { createStore } from '../../server/store.js';
 
 // Without an entry for a day, a person is in the office.
 const AWAY = ['wfh', 'leave'];
-const ONLINE_MS = 150_000; // the page reports every minute
 const MAX_DAYS = 100;
 const DAY_MS = 24 * 3600_000;
 
@@ -14,7 +13,6 @@ export default function create({ config }) {
     members: (config.team?.seed ?? []).map((name) => ({ id: randomUUID(), name })), days: {},
   }));
   const { members, days } = store.data;
-  const lastSeen = new Map(); // member id -> time, only in memory
 
   const find = (id) => {
     const member = members.find((m) => m.id === id);
@@ -31,7 +29,6 @@ export default function create({ config }) {
         const dates = listDates(query.get('from'), query.get('to'));
         return members.map((m) => ({
           ...m,
-          online: Date.now() - (lastSeen.get(m.id) ?? 0) < ONLINE_MS,
           days: Object.fromEntries(dates.filter((d) => days[d]?.[m.id]).map((d) => [d, days[d][m.id]])),
         }));
       },
@@ -49,10 +46,6 @@ export default function create({ config }) {
         }
         store.save();
         return { count: workdays.length };
-      },
-      'POST /seen': ({ body }) => {
-        lastSeen.set(find(body.id).id, Date.now());
-        return { ok: true };
       },
       'POST /add': ({ body }) => {
         const name = String(body.name ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();

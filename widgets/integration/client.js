@@ -1,4 +1,4 @@
-import { formatTime, h, labeled, STATUS } from '/web/dom.js';
+import { formatTime, h, labeled, requiredNote, STATUS } from '/web/dom.js';
 import { createContinueOptions, refreshChain } from '/web/chain.js';
 import { createLinkList } from '/web/link-list.js';
 import { createTicketInput, getTicket, onTicketChange, onTicketOpen, refreshTicket } from '/web/ticket.js';
@@ -57,7 +57,7 @@ export default async function render(el, api) {
   const mismatchClear = h('button', { type: 'button', className: 'plain' }, 'Clear the form');
   const mismatch = h('div', { className: 'panel alert', hidden: true }, mismatchText,
     h('div', { className: 'choices' }, mismatchLoad, mismatchClear));
-  const form = h('form', {},
+  const form = h('form', {}, requiredNote(),
     h('div', { className: 'fields' }, field('ticket', 'Ticket', ticket)),
     loadButton, loadMessage,
     h('div', { className: 'fields' },

@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "node server/dev.js",
     "start": "node server/index.js",
+    "setup": "node setup/local.js",
+    "jenkins": "docker compose --env-file .env -f jenkins/compose.yaml up -d --build",
     "check": "node setup/check.js",
     "test": "node --test test/app.test.js test/integration.test.js test/pipeline.test.js"
   }

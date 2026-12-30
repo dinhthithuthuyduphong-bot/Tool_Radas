@@ -37,8 +37,9 @@ export function createContinueOptions({ targets, onChange }) {
   const checkbox = () => h('input', { type: 'checkbox', onchange: change });
   const build = checkbox();
   const copy = checkbox();
-  const target = h('select', {}, h('option', { value: '' }, 'Select'), ...(targets ?? []).map((t) => h('option', { value: t }, t)));
+  const target = h('select', { ariaRequired: 'true' }, h('option', { value: '' }, 'Select'), ...(targets ?? []).map((t) => h('option', { value: t }, t)));
   const destination = createDestinationInput();
+  destination.ariaRequired = 'true';
   const buildFields = h('div', { className: 'option-fields', hidden: true },
     labeled('Target', target, 'KmsOn builds with byd.yaml, KmsOff builds with OTA.yaml.'));
   const copyFields = h('div', { className: 'option-fields', hidden: true }, destinationField(destination));

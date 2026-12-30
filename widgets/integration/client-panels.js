@@ -1,9 +1,9 @@
-import { h } from '/web/dom.js';
+import { h, labeled } from '/web/dom.js';
 
 const link = (href, text) => h('a', { href, target: '_blank', rel: 'noreferrer' }, text);
 const code = (text) => h('pre', { className: 'code', tabIndex: 0 }, text || '(empty)');
 const userField = () => {
-  const input = h('input', { value: localStorage.getItem('user') ?? '', autocomplete: 'name' });
+  const input = h('input', { value: localStorage.getItem('user') ?? '', autocomplete: 'name', ariaRequired: 'true' });
   input.onchange = () => localStorage.setItem('user', input.value.trim());
   return input;
 };
@@ -139,7 +139,7 @@ export function conflictPanel(prompt, actions) {
       ...prompt.related.map((r) => h('div', { className: 'related' }, link(r.link, r.title), ` (${r.author})`)),
       h('small', {}, 'If one of these is missing, cancel, add its link to the form and run again.')] : []),
     ...prompt.files.map(fileView),
-    h('label', { className: 'user' }, 'Your name (recorded in the commit)', user),
+    h('div', { className: 'user' }, labeled('Your name (recorded in the commit)', user)),
     h('div', { className: 'choices' }, submit, copy, cancel, progress), message);
   update();
   return panel;
@@ -163,7 +163,7 @@ export function reviewPanel(prompt, actions) {
         h('div', {}, h('small', {}, 'Original change'), code(item.original)),
         h('div', {}, h('small', {}, 'Change after resolving'),
           code(item.result || 'No changes left, this commit is skipped'))))),
-    h('label', { className: 'user' }, 'Your name', user),
+    h('div', { className: 'user' }, labeled('Your name', user)),
     h('div', { className: 'choices' }, confirm, cancel), message);
 }
 
