@@ -151,6 +151,19 @@ This uses a real GitHub repo, Jenkins and Jira, but only fictional content.
 5. `node setup/jira.js TNR` creates the sample tickets with links to the real PRs.
 6. `npm run check` tests every connection without starting or changing anything. Then `npm start`.
 
+### On a server, with nothing to install
+
+A GitHub Codespace runs the tool and Jenkins on GitHub's servers. Do steps 1 and 2 above, then:
+
+1. Create a codespace from this repo (Code > Codespaces). Approve the access to the BSW repo, and fill in the secrets
+   `JIRA_SITE`, `JIRA_USER` and `JIRA_TOKEN`.
+2. It starts everything, creates the sample tickets and checks the connections. The first start takes a few minutes.
+3. Open the ports "Tool" and "Jenkins" from the Ports tab. They are private: only your GitHub account can open them.
+
+A codespace stops after 30 minutes without activity and starts everything again when it is opened. That is fine for a trial.
+For a team that needs it all day, use a server that is always on, with a login in front of the tool.
+To use another BSW repo, change both places in `.devcontainer/devcontainer.json`.
+
 Without an Azure account the sample workflows upload their output to a release of the repo and print that link. Set the
 secret `AZURE_STORAGE_KEY` and the variable `AZURE_STORAGE_ACCOUNT` in the repo to use Azure Blob instead.
 

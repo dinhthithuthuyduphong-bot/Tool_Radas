@@ -3,12 +3,17 @@ import com.cloudbees.hudson.plugins.folder.Folder
 import hudson.model.*
 import hudson.security.*
 import jenkins.model.Jenkins
+import jenkins.model.JenkinsLocationConfiguration
 import jenkins.security.ApiTokenProperty
 import org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition
 import org.jenkinsci.plugins.workflow.job.WorkflowJob
 
 def env = System.getenv()
 def jenkins = Jenkins.get()
+
+def location = JenkinsLocationConfiguration.get()
+location.url = env.JENKINS_PUBLIC_URL ?: 'http://127.0.0.1:8080/'
+location.save()
 
 def realm = new HudsonPrivateSecurityRealm(false)
 jenkins.securityRealm = realm

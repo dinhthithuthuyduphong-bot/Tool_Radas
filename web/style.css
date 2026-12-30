@@ -205,7 +205,8 @@ label.required::after { content: " *" / ""; color: var(--bad); }
 input, select, textarea { width: 100%; margin-top: 3px; padding: 8px 10px; color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 14px; }
 select { height: 39px; }
 textarea { display: block; resize: vertical; }
-input::placeholder, textarea::placeholder { color: var(--muted); opacity: .8; }
+input:not([type="checkbox"]), select { font-weight: 600; }
+input::placeholder, textarea::placeholder { color: var(--muted); font-weight: 400; opacity: .8; }
 button { padding: 8px 16px; color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; font: inherit; cursor: pointer; }
 button:hover:not(:disabled) { filter: brightness(1.08); }
 button.plain { color: var(--text); background: none; border-color: var(--line); }
@@ -222,7 +223,10 @@ button.tip[aria-expanded="true"] { background: var(--accent-soft); border-color:
 .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
 .link-row { display: flex; gap: 6px; }
 .link-row input { flex: 1; min-width: 0; }
-.link-row button { margin-top: 3px; }
+.link-row > button { margin-top: 3px; }
+.link-summary { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 39px; margin-top: 3px; padding: 4px 6px 4px 12px; background: var(--bg); border-radius: 6px; font-size: 14px; }
+.link-summary a { font-weight: 600; white-space: nowrap; }
+.link-summary small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .message { margin: 10px 0; }
 .message:empty { margin: 0; }
 .bad:empty { display: none; }

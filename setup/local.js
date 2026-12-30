@@ -1,18 +1,12 @@
-// Asks for everything the tool needs to use real systems from this computer.
+// Asks for everything the tool needs to use real systems from your own computer or server.
 //   npm run setup
 // Writes .env and config/config.local.json, which are never committed. Run it again to change an answer.
-import { randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { Writable } from 'node:stream';
-import { fileURLToPath } from 'node:url';
-import { parseEnv, styleText } from 'node:util';
+import { styleText } from 'node:util';
+import { readSettings, saveSettings } from './settings.js';
 
-const at = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url));
-const envFile = at('.env');
-const configFile = at('config/config.local.json');
-const env = existsSync(envFile) ? parseEnv(readFileSync(envFile, 'utf8')) : {};
-const config = existsSync(configFile) ? JSON.parse(readFileSync(configFile, 'utf8')) : {};
+const { env, config } = readSettings();
 
 let isHidden = false;
 const output = new Writable({ write(chunk, encoding, done) { if (!isHidden) process.stdout.write(chunk); done(); } });
@@ -50,22 +44,7 @@ env.JIRA_USER = await ask('Email of your Jira account', { required: true, curren
 env.JIRA_TOKEN = await ask('Token', { required: true, secret: true, current: env.JIRA_TOKEN });
 input.close();
 
-// The local Jenkins is created with these, so they can be random.
-env.JENKINS_USER ||= 'tool';
-env.JENKINS_PASSWORD ||= randomBytes(12).toString('hex');
-env.JENKINS_TOKEN ||= `11${randomBytes(16).toString('hex')}`;
-
-const webUrl = `https://github.com/${repo}`;
-const [owner, name] = repo.split('/');
-Object.assign(config, {
-  repo: { owner, name, webUrl, cloneUrl: `${webUrl}.git` },
-  github: { baseUrl: 'https://api.github.com' },
-  jira: { baseUrl: site.replace(/\/$/, ''), searchPath: '/rest/api/2/search/jql', jql: `project = ${project} ORDER BY updated DESC`, devApplicationType: config.jira?.devApplicationType ?? 'GitHub' },
-  jenkins: config.jenkins ?? { baseUrl: 'http://127.0.0.1:8080', path: 'sample-folder/copy-output', params: { source: 'SOURCE_URL', destination: 'DEST_PATH' } },
-});
-writeFileSync(configFile, `${JSON.stringify(config, null, 2)}\n`);
-writeFileSync(envFile, `${Object.entries(env).map(([key, value]) => `${key}=${value}`).join('\n')}\n`, { mode: 0o600 });
-mkdirSync(at('data/share'), { recursive: true });
+saveSettings({ repo, site, project, env });
 
 console.log(`
 Saved. Next:

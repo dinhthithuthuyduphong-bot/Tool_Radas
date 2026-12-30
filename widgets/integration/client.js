@@ -1,6 +1,6 @@
 import { formatTime, h, labeled, requiredNote, STATUS } from '/web/dom.js';
 import { createContinueOptions, refreshChain } from '/web/chain.js';
-import { createLinkList } from '/web/link-list.js';
+import { createValueList } from '/web/value-list.js';
 import { ticketText } from '/web/ticket-text.js';
 import { createTicketInput, getTicket, onTicketChange, onTicketOpen, refreshTicket } from '/web/ticket.js';
 import { conflictPanel, reportPanel, reviewPanel } from '/widgets/integration/client-panels.js';
@@ -15,7 +15,7 @@ const HELP = {
   releaseBranch: 'The name of the new branch to create. It must not exist on GitHub yet.',
   tag: 'Written to every bsw_config file in the byd folder, and also pushed as a git tag.',
   bswPath: 'Where the BSW is stored. The tool puts it between the quotes of bsw_path="" in create_ota.sh.',
-  f195: 'Model, equals sign, then the bytes. s6hc = 66 77 88 changes F195 in bsw_config_s6hc to {66,77,88}. Separate models with ;',
+  f195: 'Model, equals sign, then the bytes. s6hc = 66 77 88 changes F195 in bsw_config_s6hc to {66,77,88}. Press Enter for the next model.',
   cherryPick: 'PRs or commits to add to the release branch, applied from top to bottom. Press Enter for the next link.',
   revert: 'PRs or commits to undo on the release branch, after the cherry-picks.',
 };
@@ -31,14 +31,14 @@ export default async function render(el, api) {
     errors[name] = h('span', { className: 'field-error' });
     return labeled(label, control, HELP[name], errors[name]);
   };
-  const linkField = (name, label) => {
-    controls[name] = createLinkList(label);
+  const listField = (name, label, options) => {
+    controls[name] = createValueList(label, options);
     controls[name].el.dataset.field = name;
     errors[name] = h('span', { className: 'field-error' });
     return labeled(`${label} (optional)`, controls[name].el, HELP[name], errors[name]);
   };
   const text = () => h('input', { required: true, autocomplete: 'off' });
-  const area = (placeholder) => h('textarea', { rows: 2, placeholder });
+  const links = { separator: /[;\s]+/, placeholder: 'Paste a PR or commit link, then press Enter' };
   const ticket = createTicketInput();
   const loadButton = h('button', { type: 'button', className: 'plain' }, 'Load details from ticket');
   const loadMessage = h('p', { className: 'message', role: 'status' });
@@ -60,12 +60,13 @@ export default async function render(el, api) {
     h('div', { className: 'choices' }, mismatchLoad, mismatchClear));
   const form = h('form', {}, requiredNote(),
     h('div', { className: 'fields' }, field('ticket', 'Ticket', ticket)),
-    loadButton, loadMessage,
+    loadButton, loadMessage, h('h3', {}, 'Release'),
     h('div', { className: 'fields' },
       field('baseBranch', 'Base branch', text()), field('releaseBranch', 'Release branch', text()),
       field('tag', 'Tag name', text()), field('bswPath', 'BSW path', text())),
-    field('f195', 'F195 (optional)', area('s6hc = 66 77 88; s7ev = 11 22 33')),
-    linkField('cherryPick', 'Cherry-pick links'), linkField('revert', 'Revert links'),
+    h('h3', {}, 'Changes'),
+    listField('f195', 'F195', { separator: /[;\n]+/, placeholder: 's6hc = 66 77 88, then press Enter for the next model' }),
+    listField('cherryPick', 'Cherry-pick links', links), listField('revert', 'Revert links', links),
     options.el, mismatch, h('div', { className: 'choices' }, check, submit, stop, hint), outcome);
 
   const valueOf = (name) => controls[name].value.trim();

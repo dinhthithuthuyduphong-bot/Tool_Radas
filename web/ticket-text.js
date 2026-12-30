@@ -5,7 +5,8 @@ import { h } from '/web/dom.js';
 const LINK = String.raw`https?:\/\/[^\s|\];,<>"]*[^\s|\];,<>".)]`;
 const INLINE = new RegExp(String.raw`\[([^\]|]+)\|(${LINK})\]|(${LINK})|\{\{(.+?)\}\}|(?<![\w*])\*(\S(?:[^*]*\S)?)\*(?![\w*])`, 'g');
 
-const linkName = (url) => {
+// "PR 2" or "Commit 67fde4d" for a GitHub link, otherwise the address itself.
+export const linkName = (url) => {
   const [, type, id] = url.match(/\/(pull|commit)\/(\w+)/) ?? [];
   if (!type) return url.replace(/^https?:\/\//, '');
   return type === 'pull' ? `PR ${id}` : `Commit ${id.slice(0, 7)}`;
