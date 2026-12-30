@@ -151,8 +151,12 @@ const scenes = {
       if (last?.status === 'completed' && last.conclusion !== 'success') throw new Error(`run ended with ${last.conclusion}`);
       return last?.status === 'completed';
     });
-    await page.reload({ waitUntil: 'load' });
-    await page.waitForTimeout(1500);
+    // The page can lag behind the API.
+    await until('Success on the page', 3, async () => {
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForTimeout(1500);
+      return page.getByText('Success', { exact: true }).first().isVisible();
+    });
     await rec.show(page);
     await rec.tip(page.getByText('Success', { exact: true }), 'Build đã đạt', '', 2600);
   },
