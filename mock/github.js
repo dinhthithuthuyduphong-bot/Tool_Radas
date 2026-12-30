@@ -28,7 +28,7 @@ export function createMockGithub({ repoDir, queueMs = 2000, runMs = 8000 }) {
     }
     if ((m = path.match(/^\/commits\/([0-9a-f]+)\/pulls$/))) {
       const found = readPulls(repoDir).filter((p) => p.shas.includes(m[1]) || p.landed.includes(m[1]));
-      return json(res, found.map(({ number, title, merged }) => ({ number, title, merged_at: merged ? '2026-12-01T00:00:00Z' : null })));
+      return json(res, found.map(({ number, title, merged, state, base }) => ({ number, title, state, base, merged_at: merged ? '2026-12-01T00:00:00Z' : null })));
     }
     if ((m = path.match(/^\/commits\/([0-9a-f]+)\/branches-where-head$/))) {
       const names = git('for-each-ref', '--format=%(refname:lstrip=2)', `--points-at=${m[1]}`, 'refs/heads');

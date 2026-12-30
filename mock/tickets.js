@@ -73,4 +73,16 @@ Tag name: SAMPLE_BSW_1.5.0
 Cherry-pick: ${commit(17)}; ${commit(19)}
 Revert: ${commit(10)}`,
   },
+  {
+    number: 108, summary: 'SW Integration with PRs from several branches', status: 'Open', priority: 'High', assignee: 'Alex',
+    describe: (key) => `All PRs are in the same repo, but for different branches.
+Cherry-pick, in this order: merged into main, merged into develop, not merged into develop.
+Revert: merged into release/2026.11 and cherry-picked onto the base branch.
+
+Base branch: ${BASE_BRANCH}
+Release branch: int/${key}
+Tag name: SAMPLE_BSW_1.6.0
+Cherry-pick: ${pr(12)}; ${pr(20)}; ${pr(22)}
+Revert: ${pr(21)}`,
+  },
 ];

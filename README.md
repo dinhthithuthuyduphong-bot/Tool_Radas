@@ -26,6 +26,7 @@ Sample tickets:
 | TNR-105 | A conflict caused by a missing related PR, for the Check button |
 | TNR-106 | Every git syntax: merge commit, squash, rebase and unmerged PRs, for cherry-pick and revert |
 | TNR-107 | Links to merged and unmerged commits instead of PRs |
+| TNR-108 | PRs merged into, or meant for, different branches of the same repo |
 
 A BSW path containing `fail` makes the mock GitHub Actions run fail. A destination path that is not absolute makes the
 mock Jenkins build fail.
@@ -86,10 +87,15 @@ syntax in the console. Exactly those commands then run on the release branch.
 | PR merged with a merge commit | `git cherry-pick -x -m 1 <merge commit>` | `git revert --no-edit -m 1 <merge commit>` |
 | PR merged by squash | `git cherry-pick -x <squash commit>` | `git revert --no-edit <squash commit>` |
 | PR merged by rebase | `git cherry-pick -x <commit>` for each, oldest first | `git revert --no-edit <commit>` for each, newest first |
-| PR not merged | `git fetch origin refs/pull/<number>/head`, then `git cherry-pick -x <commit>` for each | Only if its commits are on the base branch, for example cherry-picked with `-x`. Then `git revert --no-edit <commit on the base branch>` |
+| PR not merged | `git fetch origin refs/pull/<number>/head`, then `git cherry-pick -x <commit>` for each | Only if its commits are on the base branch: `git revert --no-edit <commit on the base branch>` |
 | Commit, merged or not | `git cherry-pick -x <commit>` | `git revert --no-edit <commit>` |
 
 A link to a merge commit also gets `-m 1`.
+
+The tool does not have to be inside the BSW repo. It works on its own clone in `data/workspaces/`. PRs and commits may belong
+to any branch of that repo. For a revert, the tool first looks for the change on the base branch: the commit itself, or the
+copy made by `git cherry-pick -x`, which it then reverts. If it finds neither, it warns for a merged PR and stops for an
+unmerged one.
 
 ## Structure
 
@@ -120,7 +126,7 @@ This uses a real GitHub repo, Jenkins and Jira, but only fictional content.
 
 1. **GitHub**: create an empty private repo, for example `sample-bsw`. Then run
    `GITHUB_TOKEN=... node setup/github.js <owner>/sample-bsw`. It pushes the sample base SW and creates real PRs: merged with
-   a merge commit, by squash and by rebase, and not merged. It stops if the repo is not empty.
+   a merge commit, by squash and by rebase, and not merged, for several branches. It stops if the repo has other content.
 2. **`.env`**: copy `.env.example` to `.env` and fill it in.
 3. **Jenkins**: `mkdir -p data/share`, then `docker compose --env-file .env -f jenkins/compose.yaml up -d --build`, then open http://127.0.0.1:8080. The
    pipeline `sample-folder/copy-output` is created automatically. Use a destination such as `/mnt/share/ota`: the files

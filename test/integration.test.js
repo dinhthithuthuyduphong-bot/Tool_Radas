@@ -31,7 +31,7 @@ test('conflict: shows both versions, cancelling pushes nothing', async () => {
   assert.equal((await env.post('/api/integration/start', {})).status, 409);
 
   assert.equal((await env.answer('cancel', { promptId: run.prompt.id })).status, 'cancelled');
-  assert.deepEqual(branches(), ['main', 'release/2026.12']);
+  assert.deepEqual(branches(), ['develop', 'main', 'release/2026.11', 'release/2026.12']);
 });
 
 test('conflict: every block must be resolved, and pushing needs confirmation', async () => {
@@ -175,8 +175,8 @@ test('shows the git syntax for each way a PR or commit was merged, and runs exac
   const notes = texts('note');
   for (const text of [
     /^PR 12 is merged into main with a merge commit\. Syntax:$/, /^PR 13 is merged into main by squash, so its 2 commits became 1/,
-    /^PR 15 is merged into main by rebase.*oldest commit first/, /^PR 16 is not merged \(open\).*fetched from the PR/,
-    /^PR 10 is merged/, /^PR 19 is not merged.*cherry-picked onto release\/2026\.12/,
+    /^PR 15 is merged into main by rebase.*oldest commit first/, /^PR 16 into main is not merged \(open\).*fetched from the PR/,
+    /^PR 10 is merged/, /^PR 19 into main is not merged.*cherry-picked onto release\/2026\.12/,
   ]) assert.ok(notes.some((n) => text.test(n)), `${text}\n${notes.join('\n')}`);
   const shown = notes.filter((n) => n.startsWith('  git ')).map((n) => n.trim());
   const commands = texts('command');
@@ -195,11 +195,28 @@ test('shows the git syntax for each way a PR or commit was merged, and runs exac
 
   const commits = await env.integrate('TNR-107');
   assert.equal(commits.status, 'success', JSON.stringify(commits.lines, null, 1));
-  assert.ok(commits.lines.some((l) => /is merged into main\. Syntax/.test(l.text)));
-  assert.ok(commits.lines.some((l) => /is not merged into main\. Syntax/.test(l.text)));
+  assert.ok(commits.lines.some((l) => /belongs to PR 17, which is merged into main\. Syntax/.test(l.text)));
+  assert.ok(commits.lines.some((l) => /belongs to PR 19, which is not merged \(open\) into main\. Syntax/.test(l.text)));
 
   const refused = await env.integrate('TNR-103', { releaseBranch: 'int/refused', tag: 'REFUSED', revert: `${env.webUrl}/pull/16` });
   assert.match(refused.error, /PR 16 cannot be reverted: it is not merged/);
+});
+
+test('PRs from other branches: cherry-pick, and revert of the copy on the base branch', async () => {
+  const run = await env.integrate('TNR-108');
+  assert.equal(run.status, 'success', JSON.stringify(run.lines, null, 1));
+  const notes = run.lines.filter((l) => l.type === 'note').map((l) => l.text).join('\n');
+  assert.match(notes, /PR 20 is merged into develop with a merge commit/);
+  assert.match(notes, /PR 22 into develop is not merged \(open\)/);
+  assert.match(notes, /PR 21 is merged into release\/2026\.11 by squash.*cherry-picked onto release\/2026\.12/);
+  assert.match(env.git('show', 'int/TNR-108:src/crash.h'), /CRASH_LIMIT 5/);
+  assert.match(env.git('show', 'int/TNR-108:src/boot.h'), /900/);
+  const files = env.git('ls-tree', '-r', '--name-only', 'int/TNR-108');
+  assert.ok(env.git('ls-tree', '-r', '--name-only', 'release/2026.12').includes('src/sleep.h') && !files.includes('src/sleep.h'));
+
+  // Merged, but not on the base branch: warn instead of guessing.
+  const missing = await env.integrate('TNR-103', { baseBranch: 'release/2026.12', releaseBranch: 'int/missing', tag: 'MISSING', revert: `${env.webUrl}/pull/20` }, 'check');
+  assert.ok(missing.lines.some((l) => l.type === 'warning' && /was not found on release\/2026\.12/.test(l.text)));
 });
 
 test('reverting a rebased PR with several commits, and a second revert is skipped', async () => {

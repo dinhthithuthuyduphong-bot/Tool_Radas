@@ -14,32 +14,61 @@ export async function commandFor(git, action, sha) {
   return [action, action === 'revert' ? '--no-edit' : '-x', ...mainline, sha];
 }
 
-// Turns a link into { title, shas } and shows in the console how it was merged and which commands follow.
+// Turns a link into { title, shas } and shows in the console where it was merged and which commands follow.
+// PRs and commits may come from any branch of the repo.
 export async function resolveLink(git, github, item, action, { baseRef, log }) {
-  let title;
-  let found;
-  if (item.sha) {
-    await fetchCommit(git, item.sha);
-    title = (await git.read('show', '-s', '--format=%s', item.sha))[0];
-    found = { shas: [item.sha], note: `Commit ${item.sha.slice(0, 10)} is ${await describeCommit(git, item.sha)}.` };
-  } else {
+  let found; // { title, shas, note, isUnmergedPull }
+  if (item.sha) found = await resolveCommit(git, github, item.sha);
+  else {
     const pull = await github.getPull(item.pull);
-    title = pull.title;
-    found = pull.merged ? await resolveMerged(git, github, pull) : await resolveUnmerged(git, github, pull, action, baseRef);
+    found = { title: pull.title, ...(pull.merged ? await resolveMerged(git, github, pull) : await resolveUnmerged(git, github, pull)) };
   }
-  // Reverts go backwards from the newest commit.
-  const shas = action === 'revert' ? [...found.shas].reverse() : found.shas;
+  let { shas, note } = found;
+
+  if (action === 'revert') {
+    const base = baseRef.replace('refs/remotes/origin/', '');
+    const onBase = await findOnBase(git, shas, baseRef);
+    if (onBase.length) {
+      if (onBase.some((sha) => !shas.includes(sha))) note += ` It was cherry-picked onto ${base}, so the commit on ${base} is reverted.`;
+      if (onBase.length < shas.length) note += ` Only ${onBase.length} of ${shas.length} commits are on ${base}.`;
+      shas = onBase;
+    } else if (found.isUnmergedPull) {
+      throw new Error(`PR ${item.pull} cannot be reverted: it is not merged and none of its commits are on ${base}`);
+    } else log('warning', `${item.link} was not found on ${base}. Reverting it there may conflict or change nothing.`);
+    shas = [...shas].reverse(); // backwards from the newest commit
+  }
   const order = shas.length > 1 ? `, ${action === 'revert' ? 'newest' : 'oldest'} commit first` : '';
-  log('note', `${found.note} Syntax${order}:`);
+  log('note', `${note} Syntax${order}:`);
   for (const sha of shas) log('note', `  git ${(await commandFor(git, action, sha)).join(' ')}`);
-  return { ...item, action, title, shas };
+  return { ...item, action, title: found.title, shas };
 }
 
-async function describeCommit(git, sha) {
-  const main = 'refs/remotes/origin/HEAD';
-  const name = (await git.read('rev-parse', '--abbrev-ref', main))[0]?.replace('origin/', '') ?? 'the default branch';
-  const kind = (await parentsOf(git, sha)).length > 1 ? ' It is a merge commit' : '';
-  return `${await git.check('merge-base', '--is-ancestor', sha, main) ? 'merged into' : 'not merged into'} ${name}${kind && `.${kind}`}`;
+// The same changes as they exist on the base branch: the commit itself, or its copy made by cherry-pick -x.
+async function findOnBase(git, shas, baseRef) {
+  const found = [];
+  for (const sha of shas) {
+    const [copy] = await git.check('merge-base', '--is-ancestor', sha, baseRef)
+      ? [sha]
+      : await git.read('log', '-1', '--format=%H', '--fixed-strings', `--grep=cherry picked from commit ${sha}`, baseRef);
+    if (copy) found.push(copy);
+  }
+  return found;
+}
+
+async function resolveCommit(git, github, sha) {
+  await fetchCommit(git, sha);
+  const [title] = await git.read('show', '-s', '--format=%s', sha);
+  const isMerge = (await parentsOf(git, sha)).length > 1;
+  // Only for the explanation, so a failed lookup must not stop the run.
+  const pulls = await github.getCommitPulls(sha).catch(() => []);
+  const pull = pulls.find((p) => p.merged_at) ?? pulls[0];
+  let where;
+  if (pull) where = `belongs to PR ${pull.number}, which is ${pull.merged_at ? 'merged' : `not merged (${pull.state})`} into ${pull.base.ref}`;
+  else {
+    const branches = await git.read('for-each-ref', '--format=%(refname:lstrip=3)', `--contains=${sha}`, 'refs/remotes/origin');
+    where = `belongs to no PR and is on ${branches.filter((b) => b !== 'HEAD').join(', ') || 'no branch'}`;
+  }
+  return { title, shas: [sha], note: `Commit ${sha.slice(0, 10)} ${where}.${isMerge ? ' It is a merge commit.' : ''}` };
 }
 
 // How a merged PR ended up on the branch depends on the button used on GitHub.
@@ -59,22 +88,13 @@ async function resolveMerged(git, github, { number, merge_commit_sha: sha, commi
 }
 
 // The commits of an unmerged PR only exist on the PR itself, so they are fetched from there.
-async function resolveUnmerged(git, github, { number, state }, action, baseRef) {
+async function resolveUnmerged(git, github, { number, state, base }) {
   await git.run('fetch', 'origin', `refs/pull/${number}/head`);
   const shas = (await github.getPullCommits(number)).filter((c) => c.parents.length === 1).map((c) => c.sha);
-  const note = `PR ${number} is not merged (${state}), so its ${shas.length} commit(s) are fetched from the PR.`;
-  if (action !== 'revert') return { shas, note };
-
-  // Reverting only makes sense for changes that are on the base branch, e.g. cherry-picked there with -x.
-  const onBase = [];
-  for (const sha of shas) {
-    const isOnBase = await git.check('merge-base', '--is-ancestor', sha, baseRef);
-    const [copy] = isOnBase ? [sha] : await git.read('log', '-1', '--format=%H', '--fixed-strings', `--grep=cherry picked from commit ${sha}`, baseRef);
-    if (copy) onBase.push(copy);
-  }
-  const base = baseRef.replace('refs/remotes/origin/', '');
-  if (!onBase.length) throw new Error(`PR ${number} cannot be reverted: it is not merged and none of its commits are on ${base}`);
-  return { shas: onBase, note: `PR ${number} is not merged (${state}), but ${onBase.length} of its ${shas.length} commit(s) were cherry-picked onto ${base}.` };
+  return {
+    shas, isUnmergedPull: true,
+    note: `PR ${number} into ${base.ref} is not merged (${state}), so its ${shas.length} commit(s) are fetched from the PR.`,
+  };
 }
 
 // Changes to the same files that may explain a conflict:

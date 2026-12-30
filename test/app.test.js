@@ -50,7 +50,7 @@ test('team: planning days, weekends, presence and removal', async () => {
 
 test('reads tickets from Jira', async () => {
   const tickets = await env.get('/api/tnr-tickets/list');
-  assert.deepEqual(tickets.map((t) => t.id), ['TNR-101', 'TNR-102', 'TNR-103', 'TNR-104', 'TNR-105', 'TNR-106', 'TNR-107']);
+  assert.deepEqual(tickets.map((t) => t.id), ['TNR-101', 'TNR-102', 'TNR-103', 'TNR-104', 'TNR-105', 'TNR-106', 'TNR-107', 'TNR-108']);
   assert.match(tickets[0].url, /\/browse\/TNR-101$/);
 });
 
