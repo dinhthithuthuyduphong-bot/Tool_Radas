@@ -123,6 +123,8 @@ To add a widget, create a folder `widgets/<id>/` and add `<id>` to `widgets` in 
 
 ## Demo on GitHub Pages
 
+https://dinhthithuthuyduphong-bot.github.io/Tool_Radas/
+
 GitHub Pages only serves files, so it cannot run git or keep tokens. The demo runs the real pages and widgets in the browser
 with simulated GitHub Actions, Jenkins and Jira. Step 1 replays git runs that were recorded on the real sample repo, so it only
 accepts the base branch, F195 and links of the sample tickets. Nothing is pushed or started, and each visitor's changes stay
