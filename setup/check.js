@@ -3,6 +3,9 @@
 import '../server/env.js';
 import { spawnSync } from 'node:child_process';
 import { loadConfig } from '../server/config.js';
+import { createGithub } from '../server/github.js';
+import { createJira } from '../server/jira.js';
+import { findTicketBranches } from '../server/ticket-branches.js';
 import { createClient } from './api.js';
 
 const config = loadConfig();
@@ -41,11 +44,15 @@ await check('Jira tickets', async () => {
 });
 await check('Jira linked commits', async () => {
   if (!tickets.length) throw new Error('no ticket to try');
-  const { summary } = await jira(`/rest/dev-status/1.0/issue/summary?issueId=${tickets[0].id}`);
-  const types = Object.keys(summary?.repository?.byInstanceType ?? {});
-  return types.length
-    ? `application types ${types.join(', ')} (config uses ${config.jira.devApplicationType})`
-    : `the API answers, but ${tickets[0].key} has no commits yet. Run step 1 for a ticket, then check again`;
+  for (const { id, key } of tickets) {
+    const { summary } = await jira(`/rest/dev-status/1.0/issue/summary?issueId=${id}`);
+    const types = Object.keys(summary?.repository?.byInstanceType ?? {});
+    if (!types.length) continue;
+    const services = { jira: createJira({ config, env: process.env }), github: createGithub({ config, env: process.env }), webUrl: config.repo.webUrl };
+    const branches = await findTicketBranches(services, key).then((list) => list.map((b) => b.name).join(', '), (err) => err.message);
+    return `application types ${types.join(', ')} (config uses ${config.jira.devApplicationType}). ${key}: ${branches}`;
+  }
+  return 'the API answers, but no ticket has commits yet. Run step 1 for a ticket, then check again';
 });
 await check('Jenkins job', async () => {
   const path = config.jenkins.path.split('/').map((p) => `/job/${encodeURIComponent(p)}`).join('');

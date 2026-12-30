@@ -107,8 +107,8 @@ không có tác dụng. Nếu phải đi qua proxy, đặt thêm `NODE_USE_ENV_P
 | Nếu ở công ty | Tool hiện tại | Sửa ở |
 |---|---|---|
 | Workflow cần input khi chạy | Chỉ gửi tên branch | `dispatch` trong `server/github.js` |
-| F195 trong file ghi khác trong ticket | Ghi đúng như ticket: ticket có `0x9C` thì file là `{0x9C,...}`, ticket có `9C` thì file là `{9C,...}` | `parseF195` trong `widgets/integration/input.js` |
-| Tên model trong ticket khác tên file | Không phân biệt hoa thường: `S6HC` khớp `bsw_config_s6hc`, nhưng `SC6H` thì không | `widgets/integration/edits.js` |
+| F195 trong file ghi khác trong ticket | Ghi đúng như ticket: ticket có `0x0A` thì file là `{0x0A,...}`, ticket có `0A` thì file là `{0A,...}` | `parseF195` trong `widgets/integration/input.js` |
+| Tên model trong ticket khác tên file | Không phân biệt hoa thường: `S6HC` khớp `bsw_config_s6hc`, nhưng `SH6C` thì không | `widgets/integration/edits.js` |
 | Tên hoặc dạng file config khác | `bsw_config*.sh` hoặc `.json`, F195 nằm trên một dòng dạng `{66,77,88}`, script có đúng một dòng `bsw_path="..."` | `widgets/integration/edits.js` |
 | Muốn nội dung commit khác | `TNR-101 SW INT trigger auto for <tag>`. **Giữ mã ticket trong đó**, Jira cần nó để nối commit | `message` trong `widgets/integration/flow.js` |
 | Mô tả ticket viết kiểu khác | Đọc các bảng (Internal SW version, F195 theo model, Component/Branch/Tag, PR), dòng `Tên: giá trị`, và đoán với ticket viết tự do | `widgets/integration/description.js` |
@@ -160,6 +160,7 @@ Dọn branch và tag thử bằng tay trên GitHub, tool không tự xóa.
 
 ## Đã kiểm chứng tới đâu
 
-- **Đã chạy với hệ thống thật của bản mẫu:** đọc PR và branch trên GitHub, 2 workflow, pipeline Jenkins copy một file thật.
-- **Chưa chạy thật:** đọc ticket và commit từ Jira, push của bước 1, cả chuỗi 3 bước liền nhau.
+- **Đã chạy với hệ thống thật của bản mẫu:** đọc PR và branch trên GitHub, 2 workflow, pipeline Jenkins copy một file thật, tạo và
+  đọc ticket trên Jira Cloud.
+- **Chưa chạy thật:** push branch và tag cùng lúc của bước 1, cả chuỗi 3 bước liền nhau.
 - **Chưa thử:** GitHub Enterprise Server, Jira Server/Data Center, Azure Blob, reverse proxy và SSO.

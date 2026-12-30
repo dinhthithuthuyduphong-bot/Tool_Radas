@@ -2,9 +2,9 @@ import { h } from '/web/dom.js';
 import { parseBlocks } from '/web/wiki-table.js';
 
 // Shows a Jira description: "Label: value" lines as a small table, tables, links as "PR 2", and the usual
-// Jira formatting (*bold*, {{code}}, [text|link], lists). Everything else stays as written.
+// Jira formatting (*bold*, _italic_, {{code}}, [text|link], lists). Everything else stays as written.
 const LINK = String.raw`https?:\/\/[^\s|\];,<>"]*[^\s|\];,<>".)]`;
-const INLINE = new RegExp(String.raw`\[([^\]|]+)\|(${LINK})(?:\|[\w-]+)?\]|(${LINK})|\{\{(.+?)\}\}|(?<![\w*])\*(\S(?:[^*]*\S)?)\*(?![\w*])`, 'g');
+const INLINE = new RegExp(String.raw`\[([^\]|]+)\|(${LINK})(?:\|[\w-]+)?\]|(${LINK})|\{\{(.+?)\}\}|(?<![\w*])\*(\S(?:[^*]*\S)?)\*(?![\w*])|(?<!\w)_(\S(?:[^_]*\S)?)_(?!\w)`, 'g');
 
 // "PR 2" or "Commit 67fde4d" for a GitHub link, otherwise the address itself.
 export const linkName = (url) => {
@@ -18,11 +18,11 @@ function inline(text) {
   const parts = [];
   let end = 0;
   for (const match of text.matchAll(INLINE)) {
-    const [all, name, named, plain, code, bold] = match;
+    const [all, name, named, plain, code, bold, italic] = match;
     parts.push(text.slice(end, match.index));
     if (named) parts.push(link(named, /^https?:/.test(name) ? linkName(name) : name));
     else if (plain) parts.push(link(plain, linkName(plain)));
-    else parts.push(h(code ? 'code' : 'strong', {}, code ?? bold));
+    else parts.push(h(code ? 'code' : bold ? 'strong' : 'em', {}, code ?? bold ?? italic));
     end = match.index + all.length;
   }
   return [...parts, text.slice(end)];
