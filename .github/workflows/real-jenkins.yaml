@@ -1,0 +1,25 @@
+# Starts the tool with a real Jenkins, as a codespace does, and lets its pipeline copy a real file.
+name: Real Jenkins
+on:
+  push:
+    branches: [claude/nifty-cerf-slb6lw]
+    paths: [jenkins/**, setup/**, server/**, widgets/jenkins/**, .github/workflows/real-jenkins.yaml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BSW_REPO: dinhthithuthuyduphong-bot/sample-bsw
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node setup/codespace.js # Jira is not set up here, so its two checks fail
+      - run: npm run --silent try-copy
+      - if: failure()
+        run: docker compose --env-file .env -f jenkins/compose.yaml logs --tail 100; cat data/tool.log

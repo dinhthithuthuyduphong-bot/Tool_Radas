@@ -159,6 +159,8 @@ A GitHub Codespace runs the tool and Jenkins on GitHub's servers. Do steps 1 and
    `JIRA_SITE`, `JIRA_USER` and `JIRA_TOKEN`.
 2. It starts everything, creates the sample tickets and checks the connections. The first start takes a few minutes.
 3. Open the ports "Tool" and "Jenkins" from the Ports tab. They are private: only your GitHub account can open them.
+4. `npm run try-copy` in its terminal lets the Jenkins pipeline copy one real file and compares the result. The workflow
+   "Real Jenkins" does the same on GitHub Actions after every change to that part.
 
 A codespace stops after 30 minutes without activity and starts everything again when it is opened. That is fine for a trial.
 For a team that needs it all day, use a server that is always on, with a login in front of the tool.

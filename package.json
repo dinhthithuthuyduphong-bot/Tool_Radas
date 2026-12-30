@@ -10,6 +10,7 @@
     "setup": "node setup/local.js",
     "jenkins": "docker compose --env-file .env -f jenkins/compose.yaml up -d --build",
     "check": "node setup/check.js",
+    "try-copy": "node setup/try-copy.js",
     "test": "node --test test/app.test.js test/integration.test.js test/pipeline.test.js"
   }
 }
