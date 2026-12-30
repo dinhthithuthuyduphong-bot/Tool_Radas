@@ -223,10 +223,15 @@ button.tip[aria-expanded="true"] { background: var(--accent-soft); border-color:
 .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
 .link-row { display: flex; gap: 6px; }
 .link-row input { flex: 1; min-width: 0; }
-.link-row > button { margin-top: 3px; }
-.link-summary { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 39px; margin-top: 3px; padding: 4px 6px 4px 12px; background: var(--bg); border-radius: 6px; font-size: 14px; }
-.link-summary a { font-weight: 600; white-space: nowrap; }
-.link-summary small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-row > button, .link-open { margin-top: 3px; }
+button.add { margin-top: 4px; }
+button.link-summary { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; min-height: 39px; padding: 8px 10px; color: inherit; background: var(--panel); border: 1px solid var(--line); font-size: 14px; font-weight: 400; text-align: left; cursor: text; }
+button.link-summary:hover { border-color: var(--accent); }
+.link-summary strong { white-space: nowrap; }
+.link-summary small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.link-open { display: grid; place-items: center; width: 36px; color: var(--accent); border-radius: 6px; }
+.link-open:hover { background: var(--accent-soft); }
+.link-open .icon { width: 18px; height: 18px; }
 .message { margin: 10px 0; }
 .message:empty { margin: 0; }
 .bad:empty { display: none; }

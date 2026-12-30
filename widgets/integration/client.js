@@ -38,7 +38,7 @@ export default async function render(el, api) {
     return labeled(`${label} (optional)`, controls[name].el, HELP[name], errors[name]);
   };
   const text = () => h('input', { required: true, autocomplete: 'off' });
-  const links = { separator: /[;\s]+/, placeholder: 'Paste a PR or commit link, then press Enter' };
+  const links = { separator: /[;\s]+/, placeholder: 'Paste a PR or commit link' };
   const ticket = createTicketInput();
   const loadButton = h('button', { type: 'button', className: 'plain' }, 'Load details from ticket');
   const loadMessage = h('p', { className: 'message', role: 'status' });
@@ -65,8 +65,8 @@ export default async function render(el, api) {
       field('baseBranch', 'Base branch', text()), field('releaseBranch', 'Release branch', text()),
       field('tag', 'Tag name', text()), field('bswPath', 'BSW path', text())),
     h('h3', {}, 'Changes'),
-    listField('f195', 'F195', { separator: /[;\n]+/, placeholder: 's6hc = 66 77 88, then press Enter for the next model' }),
-    listField('cherryPick', 'Cherry-pick links', links), listField('revert', 'Revert links', links),
+    listField('f195', 'F195', { separator: /[;\n]+/, placeholder: 's6hc = 66 77 88, for example', addLabel: 'Add F195' }),
+    listField('cherryPick', 'Cherry-pick links', { ...links, addLabel: 'Add cherry-pick' }), listField('revert', 'Revert links', { ...links, addLabel: 'Add revert' }),
     options.el, mismatch, h('div', { className: 'choices' }, check, submit, stop, hint), outcome);
 
   const valueOf = (name) => controls[name].value.trim();
