@@ -98,7 +98,8 @@ export default async function render(el, api) {
 
   // ---------- ticket, console and history
   const ticketDetails = h('div', { className: 'ticket-box', tabIndex: 0, role: 'group', ariaLabel: 'Ticket details' });
-  const ticketBox = h('details', { hidden: true, open: true }, h('summary', {}, 'Ticket details'), ticketDetails);
+  const ticketTitle = h('summary');
+  const ticketBox = h('details', { hidden: true, open: true }, ticketTitle, ticketDetails);
   const state = h('span', { className: 'status' }, 'No run yet');
   const output = h('pre', { className: 'console', tabIndex: 0, ariaLabel: 'Console output', hidden: true });
   const logs = h('ul', { className: 'runs' });
@@ -140,6 +141,7 @@ export default async function render(el, api) {
 
   const showDescription = (description) => {
     ticketDetails.replaceChildren(ticketText(description));
+    ticketTitle.textContent = `Written in ${owner} on Jira`;
     ticketBox.hidden = false;
   };
   const load = async () => {
@@ -171,6 +173,7 @@ export default async function render(el, api) {
     owner = getTicket();
     loaded = {};
     loadMessage.textContent = '';
+    ticketBox.hidden = true;
     setValues({});
   };
   mismatchClear.onclick = clear;
@@ -183,6 +186,7 @@ export default async function render(el, api) {
     if (outcome.classList.contains('bad')) outcome.textContent = '';
     if (event.target === ticket) return;
     if (!owner || !hasValues()) owner = getTicket();
+    if (!hasValues()) ticketBox.hidden = true; // an empty form next to a full ticket looks filled in
     const name = event.target.closest('[data-field]')?.dataset.field ?? event.target.name;
     if (errors[name]) errors[name].textContent = '';
     if (!controls[name]?.setError) event.target.ariaInvalid = 'false';
@@ -363,7 +367,7 @@ export default async function render(el, api) {
   showStatus();
   if (owner && owner === getTicket() && hasValues()) {
     api.get(`ticket?ticket=${encodeURIComponent(owner)}`).then((t) => {
-      if (owner === getTicket()) showDescription(t.description);
+      if (owner === getTicket() && hasValues()) showDescription(t.description);
     }, () => {});
   }
   // The console cannot scroll while its window is closed.
