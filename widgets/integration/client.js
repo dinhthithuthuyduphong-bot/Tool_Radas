@@ -19,6 +19,10 @@ const HELP = {
   cherryPick: 'PRs or commits to add to the release branch, applied from top to bottom. Press Enter for the next link.',
   revert: 'PRs or commits to undo on the release branch, after the cherry-picks.',
 };
+const EXAMPLES = {
+  baseBranch: 'release/2026.12', releaseBranch: 'int/TNR-101', tag: 'SAMPLE_BSW_1.0.0', bswPath: '/srv/bsw/1.0.0',
+  f195: 's6hc = 66 77 88', cherryPick: 'https://github.com/owner/repo/pull/12', revert: 'https://github.com/owner/repo/commit/67fde4d',
+};
 const NAMES = [...Object.keys(LABELS), 'bswPath'];
 
 export default async function render(el, api) {
@@ -27,20 +31,22 @@ export default async function render(el, api) {
   const controls = {}; // every field by name, each with a value
   const field = (name, label, control) => {
     control.name = name;
+    if (EXAMPLES[name]) control.dataset.example = EXAMPLES[name];
     controls[name] = control;
     errors[name] = h('span', { className: 'field-error' });
     return labeled(label, control, HELP[name], errors[name]);
   };
   const listField = (name, label, options) => {
     controls[name] = createValueList(label, options);
-    controls[name].el.dataset.field = name;
+    Object.assign(controls[name].el.dataset, { field: name, example: EXAMPLES[name] });
     errors[name] = h('span', { className: 'field-error' });
     return labeled(`${label} (optional)`, controls[name].el, HELP[name], errors[name]);
   };
   const text = () => h('input', { required: true, autocomplete: 'off' });
-  const links = { separator: /[;\s]+/, placeholder: 'Paste a PR or commit link' };
+  const links = { separator: /[;\s]+/ };
   const ticket = createTicketInput();
   const loadButton = h('button', { type: 'button', className: 'plain' }, 'Load details from ticket');
+  const clearButton = h('button', { type: 'button', className: 'plain', hidden: true }, 'Clear form');
   const loadMessage = h('p', { className: 'message', role: 'status' });
   const check = h('button', { className: 'plain', value: 'check' }, 'Check');
   const submit = h('button', { value: 'start' }, 'Run and push');
@@ -60,12 +66,12 @@ export default async function render(el, api) {
     h('div', { className: 'choices' }, mismatchLoad, mismatchClear));
   const form = h('form', {}, requiredNote(),
     h('div', { className: 'fields' }, field('ticket', 'Ticket', ticket)),
-    loadButton, loadMessage, h('h3', {}, 'Release'),
+    h('div', { className: 'choices' }, loadButton, clearButton), loadMessage, h('h3', {}, 'Release'),
     h('div', { className: 'fields' },
       field('baseBranch', 'Base branch', text()), field('releaseBranch', 'Release branch', text()),
       field('tag', 'Tag name', text()), field('bswPath', 'BSW path', text())),
     h('h3', {}, 'Changes'),
-    listField('f195', 'F195', { separator: /[;\n]+/, placeholder: 's6hc = 66 77 88, for example', addLabel: 'Add F195' }),
+    listField('f195', 'F195', { separator: /[;\n]+/, addLabel: 'Add F195' }),
     listField('cherryPick', 'Cherry-pick links', { ...links, addLabel: 'Add cherry-pick' }), listField('revert', 'Revert links', { ...links, addLabel: 'Add revert' }),
     options.el, mismatch, h('div', { className: 'choices' }, check, submit, stop, hint), outcome);
 
@@ -108,6 +114,7 @@ export default async function render(el, api) {
 
   const update = () => {
     const wrongTicket = isMismatch();
+    clearButton.hidden = !hasValues();
     mismatch.hidden = !wrongTicket;
     if (wrongTicket) {
       mismatchText.textContent = getTicket()
@@ -160,10 +167,15 @@ export default async function render(el, api) {
   };
   loadButton.onclick = load;
   mismatchLoad.onclick = load;
-  mismatchClear.onclick = () => {
+  const clear = () => {
     owner = getTicket();
     loaded = {};
+    loadMessage.textContent = '';
     setValues({});
+  };
+  mismatchClear.onclick = clear;
+  clearButton.onclick = () => {
+    if (!(isEdited() || valueOf('bswPath')) || confirm('Clear everything except the ticket?')) clear();
   };
 
   form.oninput = (event) => {

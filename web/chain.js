@@ -13,7 +13,8 @@ onTicketChange((ticket) => {
 });
 
 export function createDestinationInput() {
-  const input = h('input', { placeholder: '/mnt/share/ota', autocomplete: 'off', value: destinations[0]?.value ?? '' });
+  const input = h('input', { autocomplete: 'off', value: destinations[0]?.value ?? '' });
+  input.dataset.example = '/mnt/share/ota';
   input.addEventListener('input', () => setDestination(input.value));
   destinations.push(input);
   return input;

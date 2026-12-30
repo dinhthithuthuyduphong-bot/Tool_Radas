@@ -48,8 +48,15 @@ export const requiredNote = () => h('p', { className: 'required-note' }, h('b', 
 // A field with its label. help: explanation shown by the "?" button.
 // Set ariaRequired instead of required when the browser itself must not block the form.
 let fieldCount = 0;
+// control.dataset.example: how to write the value. It is shown under the box, because text inside an empty box looks
+// like a value that is already filled in.
 export function labeled(text, control, help, ...after) {
   control.id ||= `field-${++fieldCount}`;
+  if (control.dataset.example) {
+    const example = h('small', { className: 'example', id: `${control.id}-example` }, 'Example: ', h('span', {}, control.dataset.example));
+    control.setAttribute('aria-describedby', example.id);
+    after.unshift(example);
+  }
   const isRequired = control.required || control.ariaRequired === 'true';
   const label = h('label', { htmlFor: control.id, className: isRequired ? 'required' : '' }, text);
   if (!help) return h('div', { className: 'field' }, label, control, ...after);

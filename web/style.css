@@ -218,6 +218,8 @@ button.tip { display: grid; place-items: center; width: 20px; height: 20px; padd
 button.tip[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
 .hint { margin: 4px 0; padding: 8px 10px; background: var(--accent-soft); border-radius: 6px; font-size: 13px; }
 .field > small { display: block; min-height: 1.5em; }
+.example { margin-top: 3px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.example span { font-family: ui-monospace, Consolas, monospace; }
 .field-error { display: block; color: var(--bad); font-size: 13px; }
 [aria-invalid="true"] { border-color: var(--bad); }
 .choices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }

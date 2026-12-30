@@ -13,7 +13,7 @@ for (const type of ['pointerup', 'pointercancel']) document.addEventListener(typ
 // separator: what ends a value while typing or pasting. A PR or commit link is shown as "PR 2".
 // Clicking it selects the whole link, ready to be replaced.
 // value is everything joined with "; ". Changes are announced with a bubbling input event.
-export function createValueList(label, { separator, placeholder, addLabel }) {
+export function createValueList(label, { separator, addLabel }) {
   const split = (text) => text.split(separator).map((part) => part.trim()).filter(Boolean);
   const rows = h('div', { className: 'link-rows' });
   const add = h('button', { type: 'button', className: 'plain small add' }, `+ ${addLabel}`);
@@ -48,7 +48,7 @@ export function createValueList(label, { separator, placeholder, addLabel }) {
   add.onclick = () => openNext();
 
   function createRow(value = '') {
-    const input = h('input', { value, placeholder, autocomplete: 'off', spellcheck: false });
+    const input = h('input', { value, autocomplete: 'off', spellcheck: false });
     const remove = h('button', { type: 'button', className: 'plain small' }, '×');
     const summary = h('button', { type: 'button', className: 'link-summary', title: 'Click to change' });
     const open = h('a', { className: 'link-open', target: '_blank', rel: 'noreferrer' }, icon('open'));

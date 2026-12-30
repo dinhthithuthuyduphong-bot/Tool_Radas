@@ -27,7 +27,8 @@ export const onTicketChange = (listener) => changeListeners.push(listener);
 export const onTicketOpen = (listener) => openListeners.push(listener);
 
 export function createTicketInput() {
-  const input = h('input', { value: current, required: true, placeholder: 'TNR-101', autocomplete: 'off' });
+  const input = h('input', { value: current, required: true, autocomplete: 'off' });
+  input.dataset.example = 'TNR-101';
   input.onchange = () => {
     setTicket(input.value);
     input.value = current;
