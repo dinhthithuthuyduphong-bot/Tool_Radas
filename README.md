@@ -108,6 +108,7 @@ sample-repo/     content of the sample BSW repo, including byd.yaml and OTA.yaml
 jenkins/         sample Jenkinsfile, and a real Jenkins to run locally
 setup/           scripts that fill real systems with sample data and check the connections
 mock/            mock GitHub, Jenkins and Jira
+demo/            the static demo for GitHub Pages
 ```
 
 To add a widget, create a folder `widgets/<id>/` and add `<id>` to `widgets` in the config:
@@ -119,6 +120,16 @@ To add a widget, create a folder `widgets/<id>/` and add `<id>` to `widgets` in 
   `api.setTile(node)` puts live content in a home page block. Icons are in `web/icons.js`. Name extra
   files `client-*.js`.
 - `client-help.js` (optional): default export is `{ steps, topics }`, shown by the Help button of the window.
+
+## Demo on GitHub Pages
+
+GitHub Pages only serves files, so it cannot run git or keep tokens. The demo runs the real pages and widgets in the browser
+with simulated GitHub Actions, Jenkins and Jira. Step 1 replays git runs that were recorded on the real sample repo, so it only
+accepts the base branch, F195 and links of the sample tickets. Nothing is pushed or started, and each visitor's changes stay
+in their own browser.
+
+Turn it on once under Settings > Pages > Source: GitHub Actions. After that, `.github/workflows/pages.yaml` publishes every push.
+After changing step 1 or the sample tickets, record again: `GITHUB_TOKEN=... node demo/record.js <owner>/sample-bsw`.
 
 ## Trying it with real systems
 
