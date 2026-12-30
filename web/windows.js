@@ -1,11 +1,13 @@
 import { h } from '/web/dom.js';
 
-// Pop-up windows. The address decides which one is open (#integration), so links, reload and the
-// browser's Back button all work.
+// Pages (#mpc4) and the pop-up windows on top of them (#integration). The address decides what is
+// open, so links, reload and the browser's Back button all work.
 const windows = new Map();
 let current = null;
+let currentPage = '';
 
-export function createWindow(id, title, { narrow = false } = {}) {
+// page: the page behind the window ('' for home). null keeps the page the user is on.
+export function createWindow(id, title, { narrow = false, page = null } = {}) {
   const status = h('span', { className: 'window-status', role: 'status' });
   const helpButton = h('button', { type: 'button', className: 'plain', hidden: true, ariaExpanded: 'false' }, 'Help');
   const close = h('button', { type: 'button', className: 'plain close', ariaLabel: `Close ${title}` }, '×');
@@ -35,7 +37,7 @@ export function createWindow(id, title, { narrow = false } = {}) {
 
   document.body.append(el);
   const window = {
-    el, content, returnTo: '',
+    el, content, page, returnTo: '',
     setStatus(text, kind) {
       status.textContent = text;
       status.dataset.kind = kind;
@@ -49,8 +51,19 @@ export function createWindow(id, title, { narrow = false } = {}) {
   return window;
 }
 
+function showPage(name) {
+  const isNew = name !== currentPage;
+  currentPage = name;
+  for (const el of document.querySelectorAll('.page')) el.hidden = el.id !== `page-${name || 'home'}`;
+  if (isNew) scrollTo(0, 0);
+}
+
 function route() {
-  const next = windows.get(location.hash.slice(1)) ?? null;
+  const hash = location.hash.slice(1);
+  const next = windows.get(hash) ?? null;
+  if (!next) showPage(document.querySelector(`#page-${CSS.escape(hash)}`) ? hash : '');
+  else if (next.page !== null) showPage(next.page);
+  else showPage(currentPage);
   if (next === current) return;
   const previous = current;
   current = next;
@@ -59,7 +72,7 @@ function route() {
   // Help and contact go back to the window they were opened from.
   const isSupport = (w) => w === windows.get('help') || w === windows.get('contact');
   const from = [...windows].find(([, w]) => w === previous)?.[0] ?? '';
-  next.returnTo = isSupport(next) && previous && !isSupport(previous) ? from : '';
+  next.returnTo = isSupport(next) && previous && !isSupport(previous) ? from : currentPage;
   next.el.showModal();
   next.el.dispatchEvent(new Event('window:show'));
 }

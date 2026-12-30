@@ -1,21 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { HttpError } from '../../server/errors.js';
+import { createStore } from '../../server/store.js';
 
 export default function create({ config }) {
-  const file = join(config.dataDir, 'machines.json');
   const newMachine = ({ name, address, type }) => ({
     id: randomUUID(), name, address, type, usedBy: null, note: '', since: null,
   });
-  const machines = existsSync(file)
-    ? JSON.parse(readFileSync(file, 'utf8'))
-    : config.machines.seed.map(newMachine);
-
+  const store = createStore(config.dataDir, 'machines.json', () => config.machines.seed.map(newMachine));
+  const machines = store.data;
   const save = () => {
-    mkdirSync(config.dataDir, { recursive: true });
-    writeFileSync(`${file}.tmp`, JSON.stringify(machines, null, 2));
-    renameSync(`${file}.tmp`, file);
+    store.save();
     return machines;
   };
   const find = (id) => {

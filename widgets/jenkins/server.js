@@ -69,6 +69,7 @@ export default function create({ config, env, github, jira }) {
   return {
     title: 'Jenkins Copy',
     description: 'Copy the build output to a destination path through the Jenkins pipeline.',
+    page: 'mpc4',
     step: 3,
     actions: { getLinks, startCopy, listBuilds },
     routes: {

@@ -84,6 +84,7 @@ export default function create({ config, github, jira, chain }) {
   return {
     title: 'Trigger Integration',
     description: 'Create the release branch, apply PRs, update the config and push the tag.',
+    page: 'mpc4',
     step: 1,
     actions: {},
     routes: {

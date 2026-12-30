@@ -20,6 +20,9 @@ export default async function render(el, api) {
   };
 
   const show = (machines) => {
+    const used = machines.filter((m) => m.usedBy);
+    api.setTile(used.length ? h('div', { className: 'people' }, ...used.slice(0, 4).map((m) => h('span', { className: 'badge' }, `${m.name} · ${m.usedBy}`)),
+      used.length > 4 ? h('span', { className: 'badge' }, `+${used.length - 4} more`) : '') : undefined);
     api.setStatus(`${machines.filter((m) => !m.usedBy).length} of ${machines.length} free`);
     rows.replaceChildren(...machines.map((m) => {
     const buttons = m.usedBy

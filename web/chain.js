@@ -75,7 +75,7 @@ export const onChainChange = (listener) => listeners.push(listener);
 let updates;
 export const refreshChain = () => updates?.now();
 
-// Shows the automatic runs on the home page. setLinks(ids): the steps that will start automatically.
+// Shows the automatic runs on the MPC4 page. setLinks(ids): the steps that will start automatically.
 export function createChainBar(request, setLinks) {
   const el = h('div', { role: 'status' });
   let jobs = [];

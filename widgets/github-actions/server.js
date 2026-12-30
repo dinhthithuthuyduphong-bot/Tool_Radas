@@ -26,6 +26,7 @@ export default function create({ config, github, jira, chain }) {
   return {
     title: 'GitHub Actions',
     description: 'Build the release branch with KmsOn or KmsOff and follow the result.',
+    page: 'mpc4',
     step: 2,
     actions: { startRun },
     routes: {

@@ -41,7 +41,7 @@ export async function createApp(config, env) {
 async function handleApi(widgets, { config, chain }, req, url) {
   if (req.method === 'GET' && url.pathname === '/api/widgets') {
     return [...widgets].map(([id, w]) => ({
-      id, title: w.title, description: w.description, step: w.step ?? null,
+      id, title: w.title, description: w.description, page: w.page ?? 'home', step: w.step ?? null,
     }));
   }
   if (req.method === 'GET' && url.pathname === '/api/contact') return config.contact ?? {};

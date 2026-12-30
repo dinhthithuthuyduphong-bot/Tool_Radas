@@ -32,7 +32,8 @@ mock Jenkins build fail.
 
 ## The flow
 
-Every widget opens in its own window from the home page. The three steps form one chain, but each can be run on its own,
+The home page has four blocks: **RADAR** (empty for now), **MPC4** (the chain below and the TnR tickets), **Machines** and
+**INT Team**. The button at the top switches between light and dark. Everything opens in its own window. The three steps form one chain, but each can be run on its own,
 so a failed step can be retried without starting over. The ticket is shared: entering it in one widget fills in the others.
 
 "Continue automatically" starts the next step when the current one passes: 1 → 2, 1 → 2 → 3, or 2 → 3. It runs on the
@@ -66,6 +67,13 @@ Cherry-pick: <link>; <link>
 Revert: <link>
 ```
 
+### INT Team
+
+Shows who is on leave, working from home or in the office today, and a calendar of two weeks. Select your name once, then
+click a day in your own row or plan a longer period. Everyone counts as in the office unless a day says otherwise. The home
+page shows everyone with today's status, absences first. The green dot means that person has the tool open. It is not
+connected to Teams or Outlook. For a team, the tool has to run in one shared place, so that everyone sees the same list.
+
 ### Git syntax for merged and unmerged changes
 
 Before applying anything, the tool checks out the base branch, pulls the latest commit, looks up every link and shows the
@@ -97,8 +105,10 @@ mock/            mock GitHub, Jenkins and Jira
 To add a widget, create a folder `widgets/<id>/` and add `<id>` to `widgets` in the config:
 
 - `server.js`: default export is a function that takes `{ config, env, github, jira, chain }` and returns
-  `{ title, description, routes }`. `step` puts it in the chain on the home page.
-- `client.js`: default export is `render(el, api)`. `api.setStatus(text, kind)` updates the card on the home page. Name extra
+  `{ title, description, routes }`. `step` puts it in the chain, and
+  `page: 'mpc4'` puts it on the MPC4 page instead of the home page.
+- `client.js`: default export is `render(el, api)`. `api.setStatus(text, kind)` updates its block or card, and
+  `api.setTile(node)` puts live content in a home page block. Icons are in `web/icons.js`. Name extra
   files `client-*.js`.
 - `client-help.js` (optional): default export is `{ steps, topics }`, shown by the Help button of the window.
 
@@ -110,7 +120,7 @@ This uses a real GitHub repo, Jenkins and Jira, but only fictional content.
    `GITHUB_TOKEN=... node setup/github.js <owner>/sample-bsw`. It pushes the sample base SW and creates real PRs: merged with
    a merge commit, by squash and by rebase, and not merged. It stops if the repo is not empty.
 2. **`.env`**: copy `.env.example` to `.env` and fill it in.
-3. **Jenkins**: `docker compose --env-file .env -f jenkins/compose.yaml up -d --build`, then open http://127.0.0.1:8080. The
+3. **Jenkins**: `mkdir -p data/share`, then `docker compose --env-file .env -f jenkins/compose.yaml up -d --build`, then open http://127.0.0.1:8080. The
    pipeline `sample-folder/copy-output` is created automatically. Use a destination such as `/mnt/share/ota`: the files
    appear in `data/share/ota`.
 4. **Jira**: create a free Jira Cloud site and a project with the key `TNR`. Install the free app "GitHub for Atlassian" and
@@ -146,6 +156,7 @@ Create `config/config.local.json` (gitignored). Each top-level key replaces the 
 
 - `contact`: who to ask for help, shown on the Contact page: `{ "name": "", "email": "", "chatUrl": "" }`. `npm run dev` reads
   only this key from the local config.
+- `team.seed`: the names to start with. Later changes are made on the page.
 - `allowedHosts`: host names people use to open the tool, when it is not `localhost`.
 - `repo`: the real `webUrl` and `cloneUrl`. Git uses the access already set up on the machine (SSH key or credential helper).
 - `integration`: `tagField` is the name of the tag field in `bsw_config*.sh` or `bsw_config*.json`. Files without it are
@@ -179,4 +190,5 @@ GitHub only allows starting a workflow by hand when its file also exists on the 
 - No conflicts does not mean the code is right. It still needs a build and a review by someone who knows the change.
 - `data/logs/` contains code diffs and is never cleaned up automatically.
 - The form is remembered in the browser's local storage.
-- The machine list is entered by hand and stored in `data/machines.json`.
+- The machine list is entered by hand and stored in `data/machines.json`, the team and its days in `data/team.json`. Without a
+  login, anyone can select any name.

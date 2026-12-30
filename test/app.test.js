@@ -22,6 +22,31 @@ test('reserving a machine: no double booking, data survives a restart', async ()
   assert.equal(released.data[0].usedBy, null);
 });
 
+test('team: planning days, weekends, presence and removal', async () => {
+  const from = '2026-12-28';
+  const list = (to = '2027-01-10') => env.get(`/api/team/list?from=${from}&to=${to}`);
+  const [{ id, online }, other] = await list();
+  assert.equal(online, false);
+  const plan = (body) => env.post('/api/team/plan', { id, status: 'leave', from: '2026-12-31', to: '2027-01-04', ...body });
+  assert.deepEqual((await plan()).data, { count: 3 }); // Thursday, Friday, Monday
+  assert.deepEqual((await list())[0].days, { '2026-12-31': 'leave', '2027-01-01': 'leave', '2027-01-04': 'leave' });
+  await plan({ status: 'office', to: '2026-12-31' });
+  await plan({ status: 'wfh', from: '2027-01-01', to: '2027-01-01' });
+  assert.deepEqual((await list())[0].days, { '2027-01-01': 'wfh', '2027-01-04': 'leave' });
+  assert.deepEqual((await list())[1].days, {});
+  for (const wrong of [{ status: 'x' }, { from: '2026-02-30' }, { to: '2026-12-01' }, { to: '2028-01-01' }, { from: '2027-01-02', to: '2027-01-03' }]) {
+    assert.equal((await plan(wrong)).status, 400, JSON.stringify(wrong));
+  }
+  assert.equal((await env.post('/api/team/seen', { id })).status, 200);
+  assert.deepEqual((await list()).slice(0, 2).map((m) => m.online), [true, false]);
+
+  assert.equal((await env.post('/api/team/add', { name: other.name.toUpperCase() })).status, 409);
+  assert.equal((await env.post('/api/team/add', { name: 'New Person' })).status, 200);
+  assert.equal((await env.post('/api/team/remove', { id })).status, 200);
+  const saved = await (await fetch(`${await env.startApp()}/api/team/list?from=${from}&to=${from}`)).json();
+  assert.ok(saved.some((m) => m.name === 'New Person') && !saved.some((m) => m.id === id));
+});
+
 test('reads tickets from Jira', async () => {
   const tickets = await env.get('/api/tnr-tickets/list');
   assert.deepEqual(tickets.map((t) => t.id), ['TNR-101', 'TNR-102', 'TNR-103', 'TNR-104', 'TNR-105', 'TNR-106', 'TNR-107']);

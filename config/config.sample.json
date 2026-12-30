@@ -4,11 +4,13 @@
   "dataDir": "data",
   "contact": { "name": "", "email": "", "chatUrl": "" },
   "widgets": [
+    "radar",
     "integration",
     "github-actions",
     "jenkins",
+    "tnr-tickets",
     "machines",
-    "tnr-tickets"
+    "team"
   ],
   "repo": {
     "owner": "sample-org",
@@ -46,6 +48,9 @@
       "source": "SOURCE_URL",
       "destination": "DEST_PATH"
     }
+  },
+  "team": {
+    "seed": ["Alex", "Blake", "Casey", "Dana", "Evan", "Finn", "Gray"]
   },
   "machines": {
     "seed": [

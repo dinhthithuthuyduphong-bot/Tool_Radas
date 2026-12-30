@@ -18,8 +18,8 @@ if (!tokens) {
   tokens = new ApiTokenProperty()
   user.addProperty(tokens)
 }
-tokens.tokenStore.revokeAllTokens()
-tokens.tokenStore.addFixedNewToken('tool', env.JENKINS_TOKEN)
+tokens.revokeAllTokens()
+tokens.addFixedNewToken('tool', env.JENKINS_TOKEN)
 user.save()
 
 def access = new FullControlOnceLoggedInAuthorizationStrategy()

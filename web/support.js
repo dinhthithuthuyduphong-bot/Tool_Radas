@@ -22,6 +22,9 @@ const GLOSSARY = [
 
 // The general guide for new users.
 export const guideContent = (steps) => h('div', {},
+  h('h3', {}, 'The home page'),
+  h('p', {}, 'MPC4 holds the integration chain and its tickets. Machines shows who is using which machine. INT Team shows who is in the office today.'),
+  h('h3', {}, 'The MPC4 chain'),
   h('p', {}, 'The three steps form one chain and share one ticket. Run them all, one after another, or only the one you need.'),
   h('ol', { className: 'guide' }, ...steps.map(({ id, title, description }) =>
     h('li', {}, h('a', { href: `#${id}` }, title), h('p', {}, description)))),

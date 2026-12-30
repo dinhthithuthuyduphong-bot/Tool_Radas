@@ -2,6 +2,7 @@ export default function create({ jira }) {
   return {
     title: 'TnR Tickets',
     description: 'Browse Jira tickets and open one in Trigger Integration.',
+    page: 'mpc4',
     routes: {
       'GET /list': async () => (await jira.search()).map(({ key, fields }) => ({
         id: key,
