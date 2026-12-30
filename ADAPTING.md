@@ -1,7 +1,7 @@
 # Đưa tool vào dự án thật
 
 Hướng dẫn chuyển từ repo mẫu này sang hệ thống của công ty. Phần lớn chỉ cần sửa **một file config**, không phải sửa code.
-Mục 4 liệt kê những chỗ có thể phải sửa code.
+Mục 4 liệt kê những chỗ có thể phải sửa code. Thứ tự làm từng giai đoạn và cách dùng ID nhân viên nằm trong [MIGRATION.md](MIGRATION.md).
 
 **Hai nguyên tắc:**
 
@@ -26,7 +26,7 @@ Mục 4 liệt kê những chỗ có thể phải sửa code.
 1. Tải repo này dạng ZIP (Code > Download ZIP) rồi tạo repo **private** mới ở công ty. Cách này không kéo theo lịch sử commit.
 2. **Xóa ngay, trước lần push đầu tiên:**
    - `.github/workflows/pages.yaml`: nó đưa trang web lên GitHub Pages, có thể thành công khai.
-   - `.github/workflows/real-jenkins.yaml` và `.devcontainer/`: chỉ dùng cho repo mẫu.
+   - `.github/workflows/real-jenkins.yaml`, `.github/workflows/record-clip.yaml`, `clip/` và `.devcontainer/`: chỉ dùng cho repo mẫu.
 3. Server cần Node.js 20.12 trở lên và git, truy cập được GitHub, Jira, Jenkins. Không cần cài thêm package.
 4. Chạy `npm test` và `npm run dev`. Bản này dùng dữ liệu giả nên an toàn, chỉ để chắc tool chạy được trên server đó.
 
@@ -229,7 +229,7 @@ Dọn branch và tag thử bằng tay trên GitHub, tool không tự xóa.
 
 ## Đã kiểm chứng tới đâu
 
-- **Đã chạy với hệ thống thật của bản mẫu:** đọc PR và branch trên GitHub, 2 workflow, pipeline Jenkins copy một file thật, tạo và
+- **Đã chạy với hệ thống thật của bản mẫu:** push branch và tag của bước 1, đọc PR và branch trên GitHub, 2 workflow, pipeline Jenkins copy một file thật, tạo và
   đọc ticket trên Jira Cloud, từ ticket tìm ra branch qua commit mà Jira đã nối.
-- **Chưa chạy thật:** push tag của bước 1, cả chuỗi 3 bước liền nhau.
+- **Chưa chạy thật:** chuỗi tự động **Run all 3 steps** (từng bước bấm riêng thì đã chạy).
 - **Chưa thử:** GitHub Enterprise Server, Jira Server/Data Center, Azure Blob, reverse proxy và SSO.

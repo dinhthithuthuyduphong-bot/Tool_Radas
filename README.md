@@ -188,6 +188,7 @@ secret `AZURE_STORAGE_KEY` and the variable `AZURE_STORAGE_ACCOUNT` in the repo 
 
 ## Using the company's systems
 
+The plan, phase by phase, is in [MIGRATION.md](MIGRATION.md) (in Vietnamese).
 See [ADAPTING.md](ADAPTING.md) (in Vietnamese): what to ask first, the config, where code may have to change, a safe order for
 the first runs, and common errors.
 
