@@ -1,6 +1,7 @@
 import { formatTime, h, labeled, requiredNote, STATUS } from '/web/dom.js';
 import { createContinueOptions, refreshChain } from '/web/chain.js';
 import { createLinkList } from '/web/link-list.js';
+import { ticketText } from '/web/ticket-text.js';
 import { createTicketInput, getTicket, onTicketChange, onTicketOpen, refreshTicket } from '/web/ticket.js';
 import { conflictPanel, reportPanel, reviewPanel } from '/widgets/integration/client-panels.js';
 
@@ -89,8 +90,8 @@ export default async function render(el, api) {
   };
 
   // ---------- ticket, console and history
-  const ticketText = h('p', { className: 'description', tabIndex: 0 });
-  const ticketBox = h('details', { hidden: true, open: true }, h('summary', {}, 'Ticket details'), ticketText);
+  const ticketDetails = h('div', { className: 'ticket-box', tabIndex: 0, role: 'group', ariaLabel: 'Ticket details' });
+  const ticketBox = h('details', { hidden: true, open: true }, h('summary', {}, 'Ticket details'), ticketDetails);
   const state = h('span', { className: 'status' }, 'No run yet');
   const output = h('pre', { className: 'console', tabIndex: 0, ariaLabel: 'Console output', hidden: true });
   const logs = h('ul', { className: 'runs' });
@@ -130,7 +131,7 @@ export default async function render(el, api) {
   };
 
   const showDescription = (description) => {
-    ticketText.textContent = description || 'This ticket has no description';
+    ticketDetails.replaceChildren(ticketText(description));
     ticketBox.hidden = false;
   };
   const load = async () => {

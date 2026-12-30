@@ -246,7 +246,15 @@ summary { cursor: pointer; }
 .tickets summary small { display: block; }
 .tickets p { margin: 0 0 8px; }
 .tickets details > button { margin-bottom: 8px; }
-.description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ticket-box { margin: 10px 0 16px; padding: 14px 16px; background: var(--bg); border-radius: 8px; overflow-wrap: anywhere; }
+.ticket-text > * { margin: 0 0 12px; }
+.ticket-text > :last-child { margin-bottom: 0; }
+.ticket-text dl { grid-template-columns: minmax(90px, max-content) 1fr; gap: 8px 16px; font-size: 14px; }
+.ticket-text dt { color: var(--muted); font-weight: 400; }
+.ticket-text dd { font-weight: 600; }
+.ticket-text ul { padding-left: 20px; }
+.ticket-link { display: inline-block; margin-right: 14px; }
+code { padding: 1px 5px; background: var(--panel); border-radius: 4px; font: 13px ui-monospace, Consolas, monospace; }
 
 /* Trigger Integration */
 .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 32px; }
@@ -254,7 +262,7 @@ summary { cursor: pointer; }
 .split .fields { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-top: 14px; }
 .split .fields:first-child { margin-top: 0; }
 .split details:first-child { margin-top: 0; }
-details > .description { max-height: 220px; margin: 8px 0 20px; overflow: auto; }
+details > .ticket-box { max-height: 300px; overflow: auto; }
 .console { height: 420px; margin: 10px 0 0; padding: 14px; overflow: auto; color: #dbe5e2; background: #141918; border-radius: 6px; font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .console .step { color: #7fd6c1; font-weight: bold; }
 .console .command { color: #f0d58a; }

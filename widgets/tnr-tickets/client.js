@@ -1,4 +1,5 @@
 import { h, formatTime } from '/web/dom.js';
+import { ticketText } from '/web/ticket-text.js';
 import { openTicket } from '/web/ticket.js';
 
 export default async function render(el, api) {
@@ -18,7 +19,7 @@ export default async function render(el, api) {
     list.replaceChildren(...found.map((t) => h('details', {},
       h('summary', {}, h('strong', {}, t.id), ` ${t.title}`,
         h('small', {}, `${t.status}, ${t.priority} priority, ${t.assignee ?? 'unassigned'}`)),
-      h('p', { className: 'description' }, t.description),
+      h('div', { className: 'ticket-box' }, ticketText(t.description)),
       h('button', { className: 'small', onclick: () => openTicket(t.id) }, 'Use this ticket'),
       h('p', {}, h('a', { href: t.url, target: '_blank', rel: 'noreferrer' }, 'Open in TnR'),
         ` updated ${formatTime(t.updatedAt)}`))));
